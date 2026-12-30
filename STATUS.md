@@ -18,9 +18,9 @@
   `web/playwright.config.ts`, `README.md`, `STATUS.md`; Akzeptanzfälle +
   Testergebnisse im B05-Prüfprotokoll). Danach nächste Aufgabe: C01 (Simulator).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: Commit 97bdf85 (B05-Plan Rev 4, gepusht). Uncommitet:
-  `web/playwright.config.ts` (Override), `README.md` (Architektur-Abschnitt),
-  `STATUS.md` (B05-Umsetzung + Protokoll). Nächster Test: Abschlussreview.
+- Letzter stabiler Stand: Commit 30a26b5 (B05-Umsetzung, gepusht). Arbeitsbaum
+  clean (diese Hash-Zeile wird mit dem Übergabe-Finalisierungs-Commit nachgezogen).
+  Nächster Test: B05-Abschlussreview (zwei kritische Subagenten parallel).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
