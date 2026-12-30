@@ -4,9 +4,9 @@
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
 - Aktive Aufgabe: A02 — Valetudo und OpenClaw prüfen; Architektur und Codeübernahme begründen. Vorarbeit erledigt (Klone + Erstbefunde im Prüfprotokoll).
-- Nächste Aktion: A02-Plan in STATUS.md formulieren (Ziel, Grenzen, Dateien, max. 3 Akzeptanzfälle, Prüfkommandos), Planreview-Subagent starten, dann Vergleich dokumentieren.
+- Nächste Aktion: A02-Plan steht in STATUS.md; Planreview-Subagent (frischer Kontext, nur lesend) starten, Befunde prüfen, dann `docs/architektur.md` schreiben.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: 08f45c8 + A01-Arbeitsstand (docs/datenwege.md, STATUS.md, .gitignore, .env ungetrackt). Nächster Test: A02-Quellenvergleich der vier Referenzen.
+- Letzter stabiler Stand: Commit 33414be (A01 GEPRÜFT, gepusht zu origin/main). A02-Plan unvercommitet in STATUS.md. Nächster Test: A02-Quellenvergleich der vier Referenzen.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -18,7 +18,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | ID | Status | Beobachtbares Ergebnis |
 |---|---|---|
 | A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
-| A02 | OFFEN | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
+| A02 | AKTIV | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | OFFEN | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | OFFEN | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
@@ -105,6 +105,39 @@ ohne erneuten Review freigabefähig → **A01 GEPRÜFT**.
 
 - UI-Bezug: entfällt — A01 ist reine Recherche ohne sichtbare Änderung. Alle UI-Punkte (Entwurf, Freigabe, Safari-Test) bleiben für den ersten UI-Schritt (B01a) offen.
 
+### A02 · Projektvergleich und Architekturentscheidung (AKTIV seit 2026-12-30)
+
+**Beobachtbares Ergebnis**: `docs/architektur.md` mit (1) Vergleichstabelle der vier Referenzprojekte
+(python-roborock, local_roborock_server, Valetudo, openclaw-roborock-cli) je mit Modellunterstützung
+für Qrevo Pro, Lizenz, Nutzen und Cloud-Abhängigkeit — jeweils mit Code-/Doku-Beleg; (2) begründeter
+Architekturentscheidung: Basis des eigenen Dienstes (paketierte Bibliothek vs. Codeübernahme),
+Weg für Status/Steuerung und Weg für Karte; (3) Entscheidung zur Codeübernahme (ja/nein, mit
+Quelle/Revision/Lizenz oder Begründung „kein Takeover").
+
+**Grenzen**: Nur Recherche + Entscheidungsdokument; kein Servicecode, keine Geräteaufrufe, keine UI.
+Alle vier Klone liegen in `.references/` (Revisionen im Prüfprotokoll).
+
+**Betroffene Dateien**: `.references/*` (nur Forschung), `docs/architektur.md` (neu),
+`THIRD_PARTY.md` (neu, falls Takeover entschieden wird), STATUS.md.
+
+**Akzeptanzfälle** (max. 3):
+1. Vergleichstabelle: alle vier Projekte mit Modellunterstützung (Qrevo-Beleg), Lizenzdatei+Revision,
+   Nutzen und Cloud-Abhängigkeit (LAN/Broker/Cloud) — jede Zelle mit konkreter Quelle.
+2. Architekturentscheidung: Servicebasis und Kartenweg begründet, offene Gerätefrage (C03) benannt,
+   Konsequenzen (Was wird übernommen, was wird zur gepinnten Depedendency) klar.
+3. Takeover-Entscheidung dokumentiert: bei „ja" Quelle/Revision/Pfad/Lizenz/Änderungen in
+   THIRD_PARTY.md; bei „nein" Begründung in docs/architektur.md.
+
+**Prüfkommandos**:
+- `git -C .references/<projekt> rev-parse HEAD` für alle vier (83980b0…, d8f2f3f…, 4552000…, d0a3b40…).
+- `head -2 .references/<projekt>/LICENSE` je Projekt.
+- `grep -rin "qrevo" .references/valetudo | wc -l` → 0 (Nichtunterstützung).
+- `grep -n "QREVO_PRO" .references/python-roborock/roborock/const.py` → a101.
+- `grep -n "QRevo Pro" .references/local_roborock_server/docs/tested_vacuums.md` → ✅.
+
+**Planreview**: Subagent (frischer Kontext, nur lesend) — Urteil und Befunde hier eintragen.
+**Änderungen nach Review**: hier eintragen.
+
 ## Entscheidungen und Quellen
 
 Datum | ID | Entscheidung oder offene Annahme | Begründung | Quelle mit Revision und Pfad | Auswirkung
@@ -113,6 +146,7 @@ Datum | ID | Entscheidung oder offene Annahme | Begründung | Quelle mit Revisio
 2026-12-30 | A01 | Offene Annahme Pi: linux/arm64 — **vom Nutzer bestätigt** (Pi 4/5, Raspberry Pi OS 64-bit) | AGENTS: fehlende Angaben mit linux/arm64 als offener Annahme; Nutzerantwort 2026-12-30 | Fragebogen im Prüfprotokoll | B05/B01 gegen arm64 testen
 2026-12-30 | A01 | Roborock-Kontozugangsdaten liegen in `.env` (nicht committet, per .gitignore ausgeschlossen); Nutzer will sie nie im Repo | Nutzeranweisung 2026-12-30 | `.env`, `.gitignore` | C02/Einrichtung liest aus `.env`; kein Passwort in getrackten Dateien
 2026-12-30 | A01 | Fabians Roboter: Qrevo Pro (App 4.78.02), im WLAN. Qrevo Pro = V1-Protokollfamilie | Direkter Beleg: `roborock/const.py:54` (`ROBOROCK_QREVO_PRO = "roborock.vacuum.a101"`), `roborock/data/code_mappings.py:216` (a101 → PEARLS) | Nutzerantwort + Beleg | LAN-Statusweg S1 gilt; Kartenweg A02-Entscheidung; Roboter-Firmware noch offen
+2026-12-30 | Workflow | Jedes Frontend-Inkrement bekommt Playwright-Integrationstests (Touch- und Desktop-Viewport) als dauerhafte Abdeckung | Nutzeranweisung 2026-12-30; ergänzt in AGENTS.md Schritt 4 | AGENTS.md, STATUS.md | B01a/B02/B03 und alle weiteren UI-Schritte brauchen die Playwright-Suite im Repo; `task test` bzw. ein eigener Test-Task muss sie einschließen
 
 ## Prüfprotokoll und Fortschritt
 
@@ -165,6 +199,22 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
   (const.py:54, code_mappings.py:216, tested_vacuums.md:158 ✅/02.15.26) und umgesetzt;
   neue grep-Kommandos in docs/datenwege.md ergänzt. Reviewer stuft Stand nach Korrekturen
   als freigabefähig ohne erneuten Review ein.
-- Ergebnis: A01 → **GEPRÜFT**. Alle drei Akzeptanzfälle erfüllt; jeder Beleg codegestützt.
-- Remote origin eingerichtet: github.com/FabianSieper/my-roborock (Nutzer: Commit+Push jederzeit).
-- Nächste Aktion: Commit des A01-Stands + Push, dann A02-Plan.
+- Ergebnis: A01 → **GEPRÜFT**. Commit 33414be + Push zu origin/main. Remote: github.com/FabianSieper/my-roborock.
+
+2026-12-30 / A02 / 33414be + Arbeitsstand / STATUS.md (Belege, kein Deliverable)
+- Alle Plan-Prüfkommandos selbst ausgeführt: 4 Revisionen korrekt; Lizenzen:
+  python-roborock = Apache-2.0 (LICENSE + pyproject), local_roborock_server = MIT,
+  Valetudo = Apache-2.0, openclaw-roborock-cli = MIT; Valetudo-Qrevo-Treffer = 0;
+  QREVO_PRO = a101 (const.py:54); QRevo Pro getestet ✅ Firmware 02.15.26 (tested_vacuums.md:158).
+- Architekturentscheidungs-Belege:
+  - local_roborock_server pinned `python-roborock==4.20.0` (pyproject.toml), nutzt die Library nur
+    für Web-API (cloud.py:15-24: UserData/RoborockApiClient) — Geräteweg ist die eigene
+    bundled_backend-MQTT-Emulation, **kein LocalChannel/58867** (grep: keine Treffer).
+  - Beide Python-Basis requiring `>=3.11` (local_roborock_server `<3.14`, python-roborock `<4`);
+    System-Python 3.9.6 → uv-Venv mit 3.11+ nötig (uv verfügbar).
+  - openclaw-roborock-cli Bedienabläufe als Referenz: rooms.py `discover_rooms`/`clean_rooms`/
+    `resolve_room_names` (Zeilen 14/42/68), commands.py Status-/Verbrauchsdarstellung (118/150/187).
+  - Konsequenz: Status/Steuerung = python-roborock als gepinnte Dependency (LocalChannel, direktes
+    LAN); Kartenweg = Angleichung an local_roborock_server (K3) oder C03-abhängig — Entscheidung
+    im Deliverable.
+- Planreview-Subagent (frischer Kontext) läuft; Deliverable-Start erst nach Urteil.
