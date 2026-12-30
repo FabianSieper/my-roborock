@@ -136,76 +136,104 @@ den Fehler-Bannern), neu health.spec Test 6 (kein Punkt vor erstem Response)
 Re-Check-Korrekturen (R1-N1/N2/N3, R2-N1) sind in Rev 3 eingearbeitet;
 Urteil je Reviewer: freigabefähig ohne erneuten Vollreview.
 
-### B06 · Coding-Standards-Werkzeuge verankern (ruff/mypy/eslint) — PLAN (Review ausstehend)
+### B06 · Coding-Standards-Werkzeuge verankern (ruff/mypy/eslint/prettier) — PLAN (Rev 2, Review FREIGEGEBEN)
 
 **Beobachtbares Ergebnis**: `task test` führt zusätzlich Lint + Typprüfung aus
 und ist grün:
-- Python: `uv run ruff check .` (+ `ruff format --check .`, falls das
-  Format-Gate übernommen wird) und `uv run mypy` (Scope `server/` + `tests/`)
+- Python: `uv run ruff check .` (+ `ruff format --check .`) und
+  `uv run mypy` (Scope über `[tool.mypy] files = ["server", "tests"]`)
   laufen vor pytest; beide fehlerfrei. Bestand ohne neue Fehler — bekannter
   Fix: `spa_or_asset`-Return-Annotation in `server/app.py` (Z. 142).
 - Frontend: `npm run lint` (eslint + angular-eslint 22.x Flat-Config,
   recommended + template-recommended) läuft vor `npm run build` in `web/`;
-  fehlerfrei.
-- Testzahl unverändert zur vorherigen `task test`-Run (Regressionssicherung):
-  aktuell 66; nach D00-Landung 70.
+  `npx prettier --check .` als Format-Gate dahinter; beide fehlerfrei.
+- Testzahl unverändert zur **zuletzt recordeden** `task test`-Run in
+  STATUS.md (Regressionssicherung, S3): Bestandteile einzeln ausweisen
+  (pytest / Playwright-Fälle × Viewports) gegen genau diesen Record.
+  Heutig: 66 = pytest 20 + Playwright 46; nach D00-Landung: 70.
 
 **Betroffene Dateien**:
 - Geändert: `pyproject.toml` (Dev-Gruppe: ruff + mypy; `[tool.ruff]` /
-  `[tool.mypy]`-Config), `uv.lock`, `Taskfile.yml` (test-Task: Gate-Reihenfolge),
-  `web/package.json` (`lint`-Script + eslint/angular-eslint-Dev-Deps),
+  `[tool.mypy]`-Config inkl. `files`), `uv.lock`, `Taskfile.yml`
+  (test-Task: Gate-Reihenfolge + lock-aware npm-ci-Bedingung),
+  `web/package.json` (`lint`/`format`/`format:check`-Scripts +
+  eslint/angular-eslint/typescript-eslint-Dev-Deps, exakt gepinnt),
   `web/package-lock.json`, `server/app.py` (Annotation-Fix), ggf. `tests/`,
-  `ANFORDERUNGEN.md` (§S4: offene Lücke → geschlossen), STATUS.md.
-- Neu: `web/eslint.config.js`, ggf. `web/.prettierrc`.
+  `README.md` (Z. 44 „pytest + Playwright" wird unvollständig),
+  `ANFORDERUNGEN.md` (§S4: offene Lücke → geschlossen; P2.1-Pipeline-
+  Erweiterung als Entscheidungseintrag), STATUS.md.
+- Neu: `web/eslint.config.js`, `web/.prettierignore` (Scope:
+  `test-results/`, `.angular/`, `dist/`). `web/.prettierrc` existiert
+  bereits (Scaffold `e93715c`: printWidth 100, singleQuote,
+  angular-HTML-Parser-Override) → wird übernommen, nicht neu angelegt.
 - Unverändert (Belegpflicht): Dockerfile (`uv sync --frozen --no-dev` →
   Dev-Deps landen nicht im Image), Runtime-Deps, compose.yaml.
 
 **Akzeptanzfälle** (max. 3):
 1. `task test` grün mit allen Gates in fail-fast-Reihenfolge: ruff check →
-   ruff format --check (falls Gate) → mypy → pytest → `cd web` → npm ci
-   (falls nötig) → eslint → build → Playwright. Exit 0; Testzahl wie im
-   vorherigen Lauf.
-2. Bestand ohne neue Fehler: ruff/mypy/eslint auf dem Current State → 0
-   Findings, oder Befunde im selben Inkrement behoben (bekannt:
-   `spa_or_asset`-Annotation; prettier-Entscheidung s.u.).
+   ruff format --check → mypy → pytest → `cd web` → npm ci (nur bei
+   fehlendem/stale `node_modules`) → eslint → build → prettier --check →
+   Playwright. Exit 0; Testzahl wie im zuletzt recordeden Lauf (Baseline
+   s.o., Bestandteile einzeln ausgewiesen).
+2. Bestand ohne neue Fehler: ruff/mypy/eslint/prettier auf dem Current
+   State → 0 Findings, oder Befunde im selben Inkrement behoben (bekannt:
+   `spa_or_asset`-Annotation; 18 unformatierte Dateien gegen prettier).
 3. Keine Runtime-/Image-Regression: `task build` bleibt erfolgreich und das
    Image behält seine Deps (`--no-dev`); `task run/status/stop` unverändert.
 
 **Prüfkommandos**: `uv run ruff check .`; `uv run ruff format --check .`;
-`uv run mypy`; `cd web && npm run lint`; `npx prettier --check .` (falls
-verdrahtet); `task test`; `task build`; `grep -n "no-dev" Dockerfile`.
+`uv run mypy`; `cd web && npm run lint`; `npx prettier --check .`;
+`task test`; `task build`; `grep -n "no-dev" Dockerfile`.
 
 **Entscheidungen im Plan** (für Reviewer):
-- mypy: `strict = true` für `server/` + `tests/`; dokumentierter Fallback:
-  strict nur für `server/`, Tests per Override gelockert — falls der
-  Strict-Lauf eine Flut an Findings in Test-Fixtures liefert.
+- mypy: `strict = true` über `files = ["server", "tests"]`; dokumentierter
+  Fallback: strict nur für `server/`, Tests per Override gelockert — falls
+  der Strict-Lauf eine Flut an Findings in Test-Fixtures liefert.
 - ruff: Start-Regelsatz `E,F,I,UP,B` (inkl. Import-Sortierung); einmaliger
-  Normalisierungs-Commit erlaubt. `ruff format --check` als Gate nur nach
+  Normalisierungs-Commit erlaubt. `ruff format --check` als Gate erst nach
   einmaliger `ruff format`-Normierung (Konsistenz schlägt Churn).
-- prettier (3.8.1 ist installiert, aber ungenutzt — kein Config, kein
-  Script): Entweder verdrahten (`.prettierrc` mit `singleQuote`,
-  `format`/`format:check`-Scripts, `--check` als Gate, einmalige
-  Normierung) oder entfernen. Planung tendiert zu **verdrahten**
-  (Formatierungs-Gate, N07); Reviewer entscheiden.
-- eslint: angular-eslint 22.x (Kompatibilität zu Angular 22.3.4),
-  Flat-Config, recommended + template-recommended; eslint explizit als
-  Dev-Dep (Peer von angular-eslint).
-- Kein separates `tsc --noEmit`: `ng build` prüft Typen inkl. Templates
-  (`strictTemplates` bereits an) — der Build ist das Typprüfungs-Gate;
-  eslint deckt die Specs ab. (Reviewer können `tsc --noEmit` als zusätzliches
-  billiges Gate fordern.)
+- prettier: **verdrahten** (N07), aber mit der **vorhandenen** `.prettierrc`
+  als Baseline (Beide Reviewer F1 — Plan-Fakt „kein Config" war falsch).
+  Messung: `npx prettier --check .` meldet aktuell 18 unformatierte Dateien
+  (inkl. `src/app/app.ts`/`app.html` — genau die D00-Dateien) → Normierung
+  explizit **nach D00-Landung** sequenzieren; `.prettierignore` für
+  generierte Dateien (`test-results/`); `--check` als Gate in Fall 1.
+- eslint: angular-eslint 22.9.0 (Peers: eslint ^9‖^10, typescript-eslint
+  ^8 → deckt TS 6.0.3 ab); Flat-Config, recommended +
+  template-recommended; eslint + typescript-eslint explizit als Dev-Deps,
+  exakt gepinnt wie alle anderen Deps (Repo-Stil).
+- Kein separates `tsc --noEmit`: `ng build` ist das Typprüfungs-Gate für die
+  App (strictTemplates an). **Ehrliche Lücke (R2-F3, §S4)**: die Playwright-
+  Specs haben kein Typ-Gate — `tsconfig.app.json` schließt Specs aus,
+  `tsconfig.spec.json` ist ein Phantom (vitest-Referenz ohne Dep),
+  `web/tests/` liegt in keinerlei tsconfig. Bewusst offen, hier dokumentiert;
+  billiges Zusatz-Gate (tsconfig-Include für `tests/` + `tsc --noEmit`)
+  bleibt Optionsfall, kein Bestandteil von B06.
+- npm-ci-Bedingung lock-aware (R2-F2): `[ ! -d node_modules ] ||
+  [ package-lock.json -nt node_modules/.package-lock.json ]` → sonst trifft
+  der eslint-Gate nach Dep-Änderung ein stale `node_modules` und der erste
+  Post-B06-Lauf wird verwirrenderweise rot. Python-Seite ist sauber
+  (`uv run` synct bei Lockfile-Änderung selbst).
 - Gate-Reihenfolge in `task test`: billigster Check zuerst
-  (ruff → mypy → pytest → eslint → build → Playwright); `|| exit 1` je Gate.
+  (ruff → mypy → pytest → eslint → build → prettier → Playwright);
+  `|| exit 1` je Gate.
 
 **Teilaufgaben**:
 - B06.1 Python: Dev-Deps + Config + uv.lock + Erstlauf + Fixes (+ einmalige
-  ruff-format-Normierung, falls Gate übernommen).
-- B06.2 Frontend: eslint-Config + Deps + Script (+ prettier-Entscheidung) +
-  Fixes.
-- B06.3 Wiring: task-test-Gates + `task test` grün + `task build`-Check +
-  ANFORDERUNGEN §S4-Sync + STATUS.
+  ruff-format-Normierung, da Format-Gate übernommen).
+- B06.2 Frontend: eslint-Config + Deps + Scripts + prettier-Verdrahtung +
+  Fixes; Normierung nach D00-Landung sequenziert.
+- B06.3 Wiring: task-test-Gates (inkl. lock-aware npm-ci) + `task test`
+  grün + `task build`-Check + README-Z. 44 + ANFORDERUNGEN §S4/P2.1-Sync +
+  STATUS.
 
-**Planreview**: ausstehend (zwei kritische Reviewer parallel).
+**Planreview (2026-12-30, zwei kritische Subagenten parallel)**: beide
+**ÄNDERN (eng)** — R1: F1 prettier-Config existiert (falsche Prämisse),
+F2 Baseline-Pinning fehlt, F3 README/P2.1-Sync fehlt; R2: F1 wie R1-F1
+(+ Messung 18 unformatierte Dateien), F2 npm-ci-Staleness-Bedingung,
+F3 Specs-Typlücke überzeichnet. Judge-Bewertung: alle Befunde gültig,
+reine Plan-/Textkorrekturen, kein Befund widerlegt den Gesamtschnitt →
+Korrekturen oben adopted; **FREIGEGEBEN ohne Vollreview**.
 
 ### C01 · Simulator hinter dem Gerätevertrag — wechselnder Status, reproduzierbarer Abbruch, Modus-Kennzeichnung — GEPRÜFT (Rev 2)
 
