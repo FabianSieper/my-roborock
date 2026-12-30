@@ -1,0 +1,21 @@
+# Forschungszweige der Referenzprojekte (nur zur Quellenprüfung, nicht Teil des Builds)
+.references/
+
+# Zugangsdaten (Roborock-Konto) — nie committen
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Test- und Build-Artefakte
+coverage/
+playwright-report/
+test-results/

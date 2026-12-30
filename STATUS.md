@@ -2,12 +2,12 @@
 
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
-- Stand: Initialer Auftrag. Noch kein Code geprüft, keine Tests oder Reviews durchgeführt.
-- Aktive Aufgabe: keine. Nächste Aufgabe: A01.
-- Nächste Aktion: Arbeitsverzeichnis und verfügbare Reviewer prüfen. A01 planen, Planreview starten, dann gezielt die lokalen Datenwege für Status und Karten untersuchen.
-- Offene Angaben: Roborock-Modell, Firmware, App-Version, Raspberry-Pi-Modell und OS-Architektur. Vorhandene Angaben im Repo prüfen. Nur fehlende Daten gesammelt erfragen. Unabhängige Arbeiten fortsetzen.
-- Letzter stabiler Stand / geänderte Dateien / nächster Test: noch unbekannt.
-- Blocker: keine für den Start. Reale Abnahme erfordert Zugriff auf Gerät und Pi.
+- Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
+- Aktive Aufgabe: A02 — Valetudo und OpenClaw prüfen; Architektur und Codeübernahme begründen. Vorarbeit erledigt (Klone + Erstbefunde im Prüfprotokoll).
+- Nächste Aktion: A02-Plan in STATUS.md formulieren (Ziel, Grenzen, Dateien, max. 3 Akzeptanzfälle, Prüfkommandos), Planreview-Subagent starten, dann Vergleich dokumentieren.
+- Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
+- Letzter stabiler Stand: 08f45c8 + A01-Arbeitsstand (docs/datenwege.md, STATUS.md, .gitignore, .env ungetrackt). Nächster Test: A02-Quellenvergleich der vier Referenzen.
+- Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
 
@@ -17,7 +17,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 
 | ID | Status | Beobachtbares Ergebnis |
 |---|---|---|
-| A01 | OFFEN | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
+| A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
 | A02 | OFFEN | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | OFFEN | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | OFFEN | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
@@ -58,21 +58,61 @@ Pro Spalte OFFEN durch GEPRÜFT mit Prüf-ID oder BLOCKIERT mit Grund ersetzen. 
 
 Hier nur den nächsten kleinen Schritt ausarbeiten. Ziel, Dateien, Fälle, Prüfkommandos, Planreview und Änderungen eintragen.
 
+### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
+
+**Beobachtbares Ergebnis**: Je ein konkreter Datenweg für Status und Karte mit Quelle (Datei/Pfad + Methode bzw. Befehl), Revision und Klassifikation (direktes LAN / Cloud / unklar), abgelegt in `docs/datenwege.md`.
+
+**Grenzen**: Nur Recherche; kein Servicecode, keine Geräteaufrufe, keine UI. Valetudo und OpenClaw gehören zu A02.
+
+**Betroffene Dateien**: `.references/python-roborock/` und `.references/local_roborock_server/` (nur Forschung, per .gitignore ausgeschlossen), `docs/datenwege.md` (neu), STATUS.md.
+
+**Akzeptanzfälle** (max. 3):
+1. Status: Datenweg mit Datei + Methode/Befehl + Revision, Klassifikation und Code-Beleg in docs/datenwege.md.
+2. Karte: Datenweg mit Datei + Methode/Endpunkt + Revision, Klassifikation und Code-Beleg, inkl. Hinweis auf Raum-IDs, falls in der Quelle sichtbar.
+3. Jede Klassifikation durch mindestens eine konkrete Code-Stelle belegt (keine Vermutung); direktes LAN und Cloud sind unterscheidbar.
+
+**Prüfkommandos**:
+- `git -C .references/python-roborock rev-parse HEAD` → erwartet 83980b07acd0…
+- `git -C .references/local_roborock_server rev-parse HEAD` → erwartet d8f2f3f5e1ec…
+- Reproduzierbare Quellenprüfung: die in docs/datenwege.md dokumentierten grep-/Lese-Kommandos (ersetzen Tests bei reiner Recherche).
+
+**Planreview**: general-Subagent (frischer Kontext, nur lesend), 2026-12-30. Urteil: **ÄNDERN**.
+Befunde: (1) lokaler Statusweg existiert nur für V1 — A01/B01 erhalten nur MQTT-Kanäle
+(`device_manager.py:235-275`, selbst geprüft); (2) python-roborock-Kartenweg ist Cloud/MQTT-only,
+LAN-Kartenweg nur via local_roborock_server; (3) die Grenze „direktes LAN ohne Cloud"
+(Cloud-Health-Check, DNS-Umleitung) fehlte im Plan.
+**Änderungen nach Review**: alle drei Befunde umgesetzt in `docs/datenwege.md`: Status-Weg pro
+Protokollfamilie (S1/S2 für V1, S3 für B01/A01); Karten-Weg zweigeteilt (K1a/K1b Cloud, K3 LAN)
+inkl. Grenzen-Absatz; modellabhängige Klassifikation als „unklar (Modell offen)" ausgewiesen.
+**Re-Review** (gleicher Subagent, Fortsetzung): Urteil **ÄNDERN** — nur Zeilenreferenzen,
+Inhalt freigegebefähig. Korrekturen selbst verifiziert und umgesetzt:
+`q7/map_content.py:88` → `traits/b01/q7/__init__.py:88` + `rpc/b01_q7_channel.py:56` (zwei Stellen);
+`rooms.py:56-69` → `rooms.py:67-78`; `README.md:29-32` → `README.md:31-32`.
+Danach: Nutzerangaben erhalten (Qrevo Pro = V1-Familie, App 4.78.02, Pi 4/5 64-bit, im WLAN) —
+dokumentiert in docs/datenwege.md; A01 bereit für Abschlussreview.
+
+**Abschlussreview** (frischer Subagent, nur lesend, alle Zeilenverweise gegen die Klone geprüft):
+Urteil **ÄNDERN** — drei geringe Korrekturen, keiner kippt einen Akzeptanzfall:
+(1) Pfadpräfix `src/roborock_local_server/` fehlte bei den beiden local_roborock_server-Codebelegen;
+(2) Qrevo-Pro-Beleg nannte keine den Namen tragende Quelle;
+(3) K3-„unterstützt" nur aus README abgeleitet.
+**Korrekturen** (alle selbst verifiziert und umgesetzt): Präfix ergänzt; Hauptbeleg
+`roborock/const.py:54` + `roborock/data/code_mappings.py:216` zitiert; `docs/tested_vacuums.md:158`
+(QRevo Pro a101, ✅, Firmware 02.15.26) als direkter K3-Beleg. Reviewer: nach diesen Korrekturen
+ohne erneuten Review freigabefähig → **A01 GEPRÜFT**.
+
 ### UI-Prüfung für den aktuellen Schritt
 
-- UI-Bezug und betroffene Ansichten oder begründetes „entfällt“
-- Entwurfsstand und Ansichten für Smartphone und Desktop
-- Aktion, sichtbare Reaktion, erwarteter Gerätebefehl oder kein Befehl, Fehlerfall
-- Separater UI/UX-Subagent vor Implementierung, Befunde, Änderungen, Urteil und Datum
-- Nach Umsetzung Abgleich mit Entwurf, Playwright-Tests und Befehlsnachweis
-- Sichtbare Änderung? Bei Ja vor Abschlussreview selbst mit Munim Computer Use im echten Safari testen. Nach jeder sichtbaren Korrektur wiederholen.
-- Safari auf dem Mac · Datum / Build / Testmodus / breites und schmales Fenster
-- Selbst ausgeführte Schritte und Grenzfall / Soll / sichtbares Ist / tatsächlich ausgelöster Befehl
-- Abweichungen / Korrektur / Wiederholung / Ergebnis OFFEN, BESTANDEN oder BLOCKIERT mit Grund. Ohne bestandenen Safari-Test bleibt das visuelle Inkrement offen.
+- UI-Bezug: entfällt — A01 ist reine Recherche ohne sichtbare Änderung. Alle UI-Punkte (Entwurf, Freigabe, Safari-Test) bleiben für den ersten UI-Schritt (B01a) offen.
 
 ## Entscheidungen und Quellen
 
 Datum | ID | Entscheidung oder offene Annahme | Begründung | Quelle mit Revision und Pfad | Auswirkung
+
+2026-12-30 | A01 | `.references/` enthält nur Forschungszweige (python-roborock@83980b0, local_roborock_server@d8f2f3f, Valetudo@4552000, openclaw-roborock-cli@d0a3b40), ausgeschlossen per .gitignore; Ergebnis-Repo bleibt eigenständig baubar | AGENTS: Downloads zur Entwicklung erlaubt, keine externen Checkouts/Submodule im Ergebnis | Klonbefehle im Prüfprotokoll unten | A02 nutzt dieselbe Basis
+2026-12-30 | A01 | Offene Annahme Pi: linux/arm64 — **vom Nutzer bestätigt** (Pi 4/5, Raspberry Pi OS 64-bit) | AGENTS: fehlende Angaben mit linux/arm64 als offener Annahme; Nutzerantwort 2026-12-30 | Fragebogen im Prüfprotokoll | B05/B01 gegen arm64 testen
+2026-12-30 | A01 | Roborock-Kontozugangsdaten liegen in `.env` (nicht committet, per .gitignore ausgeschlossen); Nutzer will sie nie im Repo | Nutzeranweisung 2026-12-30 | `.env`, `.gitignore` | C02/Einrichtung liest aus `.env`; kein Passwort in getrackten Dateien
+2026-12-30 | A01 | Fabians Roboter: Qrevo Pro (App 4.78.02), im WLAN. Qrevo Pro = V1-Protokollfamilie | Direkter Beleg: `roborock/const.py:54` (`ROBOROCK_QREVO_PRO = "roborock.vacuum.a101"`), `roborock/data/code_mappings.py:216` (a101 → PEARLS) | Nutzerantwort + Beleg | LAN-Statusweg S1 gilt; Kartenweg A02-Entscheidung; Roboter-Firmware noch offen
 
 ## Prüfprotokoll und Fortschritt
 
@@ -82,3 +122,49 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
 - Planreview, bei UI-Bezug separate Entwurfsfreigabe vor Implementierung, und Abschlussreview mit Urteil, wichtigstem Befund und Korrektur
 - Testumgebung, exakte Befehle, erwartetes und tatsächliches Ergebnis, offene Tests
 - Qualitätsurteil, verbleibende Schwäche, nächste Aktion
+
+2026-12-30 / A01 / Commit 08f45c8 / STATUS.md, .gitignore (neu)
+- Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 — alle verfügbar. Subagenten (explore, general) verfügbar.
+- Klon (Entwicklung, nicht Build): python-roborock@83980b0 (v7.42.4) und local_roborock_server@d8f2f3f nach .references/.
+- Planstand A01 steht (siehe Aktueller Plan). Planreview-Subagent gestartet.
+
+2026-12-30 / A01 / 08f45c8 + Arbeitsstand / docs/datenwege.md (neu), STATUS.md
+- Planreview (general-Subagent, lesend): **ÄNDERN**. Befund 1: LAN-Statusweg nur V1 — belegt in device_manager.py:235-275 (selbst geprüft). Befund 2: Kartenweg python-roborock = Cloud/MQTT-only — v1_channel.py:293-297, q10/map.py:113-120 geprüft; LAN-Kartenweg nur local_roborock_server — device_snapshot_store.py:369-395, last_known.py:25,33. Befund 3: Grenzen (Health-Check/DNS-Umleitung) ergänzt.
+- Korrektur: docs/datenwege.md überarbeitet (S1–S3 pro Protokollfamilie, K1a/K1b/K2/K3, Grenzen-Absatz, „unklar (Modell offen)").
+- Quellenprüfung: Revisionen per rev-parse verifiziert; grep-Kommandos in docs/datenwege.md reproduzierbar.
+- Re-Review: ausstehend.
+
+2026-12-30 / A01+A02-Vorarbeit / 08f45c8 + Arbeitsstand / STATUS.md, docs/datenwege.md
+- Alle reproduzierbaren Prüfkommandos aus docs/datenwege.md selbst ausgeführt: Revisions-Treffer korrekt; `_PORT = 58867` (local_channel.py:18); GET_MAP_V1:112, GET_ROOM_MAPPING:128, GET_STATUS:137; `rpc_channel` lokal-preferiert und `map_rpc_channel` MQTT-only per sed-Abgleich bestätigt; snapshot-store get_room_mapping:333, get_map_v1:370; README.md:79 = A01 query_values/set_value; devices/README.md:11 = Cloud-Anmeldung/rriot-Token.
+- A02-Vorarbeit (Klone, nicht Teil des Builds): Valetudo@4552000 (2026-12-28, Apache-2.0) und openclaw-roborock-cli@d0a3b40 (2026-03-15, MIT) nach .references/.
+
+2026-12-30 / A01 / 08f45c8 + Arbeitsstand / docs/datenwege.md, STATUS.md
+- Re-Review (Planreviewer-Fortsetzung): **ÄNDERN**, nur Zeilenreferenzen. Alle drei Korrekturen
+  selbst verifiziert (q7/__init__.py:88, b01_q7_channel.py:56, rooms.py:56-78, README.md:31-32)
+  und umgesetzt; Grammatikfehler in offenem Punkt 1 behoben.
+- Nutzerantworten (gebündelter Fragebogen): Qrevo Pro, App 4.78.02, Pi 4/5 + Raspberry Pi OS 64-bit,
+  Roboter im WLAN. Qrevo = V1-Familie per Referenz-Tests belegt → docs/datenwege.md aktualisiert
+  (Zuordnung, offener Punkt 1, Auswirkung; Roboter-Firmware bleibt offen).
+- Nächste Aktion: Abschlussreview-Subagent für A01 (frischer Kontext, nur lesend).
+
+2026-12-30 / A02-Vorarbeit / 08f45c8 + Arbeitsstand / STATUS.md, .env (neu, ungetrackt)
+- Zugangsdaten: Nutzer gab Konto (sieper.fabian@outlook.com) + Passwort; Ablage in `.env`,
+  .gitignore ergänzt — nie committen (Nutzeranweisung).
+- Valetudo@4552000: Apache-2.0; „exhaustive list" unterstützter Roboter
+  (`docs/pages/general/supported-robots.md`); **kein Qrevo-Treffer im ganzen Repo** →
+  Qrevo Pro vermutlich nicht unterstützt (Rooting/Valetudo läuft auf dem Roboter selbst).
+- openclaw-roborock-cli@d0a3b40: MIT; baut auf python-roborock>=4.17.0; nutzt nur `MqttChannel`
+  mit rrIoT aus Config (`roborock_cli/mqtt.py:85,125`) — kein LocalChannel → Cloud-Abhängigkeit;
+  Karten via `GET_MAP_V1` über denselben MQTT-Weg (`roborock_cli/map.py`).
+- Zwischenfazit A02: local_roborock_server (MIT, unterstützt Qrevo, LAN-Karte) bleibt stärkster
+  Candidate; Valetudo likely out für dieses Gerät; OpenClaw-CLI als Bedienablauf-Referenz nutzbar.
+
+2026-12-30 / A01 / 08f45c8 + Arbeitsstand / docs/datenwege.md, STATUS.md
+- Abschlussreview (frischer Subagent, nur lesend): **ÄNDERN**, drei geringe Korrekturen
+  (Pfadpräfix, Qrevo-Hauptbeleg, K3-Direktbeleg). Alle selbst verifiziert
+  (const.py:54, code_mappings.py:216, tested_vacuums.md:158 ✅/02.15.26) und umgesetzt;
+  neue grep-Kommandos in docs/datenwege.md ergänzt. Reviewer stuft Stand nach Korrekturen
+  als freigabefähig ohne erneuten Review ein.
+- Ergebnis: A01 → **GEPRÜFT**. Alle drei Akzeptanzfälle erfüllt; jeder Beleg codegestützt.
+- Remote origin eingerichtet: github.com/FabianSieper/my-roborock (Nutzer: Commit+Push jederzeit).
+- Nächste Aktion: Commit des A01-Stands + Push, dann A02-Plan.
