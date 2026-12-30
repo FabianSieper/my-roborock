@@ -3,10 +3,10 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: A03 — modellbezogene App-Funktionen erfassen (AKTIV). Beide Planreviews erledigt (je **ÄNDERN**, alle Befunde übernommen und umgesetzt: Quellen-Ebene in Akzeptanzfall 1, Prüfkommandos ersetzt/ergänzt, FlexiArm als F33, Dock-Typ-Formulierung). Deliverable-Entwurf steht: `docs/funktionen.md` (F14–F33) + Matrix-Erweiterung in STATUS.md.
-- Nächste Aktion: Abschlussreview mit zwei frischen kritischen Reviewern gegen `docs/funktionen.md` + Matrix; Befunde bewerten, korrigieren, dann GEPRÜFT + Commit/Push. Danach B01 (Health-Endpoint, erster Code-Task).
+- Aktive Aufgabe: B01 — Health-Endpoint (erster Code-Task). A01–A03 GEPRÜFT (`docs/datenwege.md`, `docs/architektur.md`, `docs/funktionen.md` F14–F34 + Matrix F01–F34).
+- Nächste Aktion: B01-Plan steht (Health-Endpunkt, siehe Aktueller Plan). Zwei kritische Planreviewer laufen parallel. Nach FREIGABE: TDD (erst rotender Test `tests/test_health.py`), dann Implementierung, Abschlussreview mit zwei Reviewern. Danach B01a (UI-Entwurf).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 2bd9e81 (A03-Plan + Review 1 + Zwei-Reviewer-Regel). Uncommitet: Review-2-Urteil, Planrevision, docs/funktionen.md, Matrix F14–F33. Nächster Test: A03-Quellenprüfung der Trait-Belege (im docs/Quellenprüfung-Abschnitt).
+- Letzter stabiler Stand: Commit 6cd662c (A03 GEPRÜFT, gepusht zu origin/main). Arbeitsbaum sauber. Nächster Test: B01-Health-Test (pytest, rot zuerst).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -20,7 +20,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
 | A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | GEPRÜFT | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
-| B01 | OFFEN | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
+| B01 | AKTIV | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | OFFEN | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | OFFEN | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
@@ -286,6 +286,42 @@ aufgenommen; „Home-Daten" → „Geräte-Status (runtime, LAN)" in docs/funkti
   B6: irreführendes `:854`-Zitat bei F27 entfernt. Alle selbst verifiziert.
 - Beide Reviewer: nach Korrekturen freigabefähig ohne erneuten Voll-Review. Alle Befunde übernommen
   und umgesetzt → **A03 GEPRÜFT**.
+
+### B01 · Health-Endpunkt (AKTIV seit 2026-12-30)
+
+**Beobachtbares Ergebnis**: Erster Code-Task. Ein FastAPI-Dienst (Python ≥ 3.11 per uv-Venv,
+gepinnte Dependencies) liefert `GET /api/health`: ohne Roboter, ohne Internet und ohne
+Geräteverbindung HTTP 200 mit JSON-Body `{"status": "ok"}`. Der Health-Check prüft nur den Dienst
+(AGENTS: „Healthcheck prüft den Dienst. Zeige Geräteverbindung separat") — Gerätezustand ist
+**nicht** Teil von `/api/health` und kommt erst mit C01/B02 als eigener Endpoint/Feld.
+Ein pytest-Test prüft die Antwort automatisiert (rot → grün).
+
+**Betroffene Dateien** (alle neu): `pyproject.toml` (Dependencies gepinnt: fastapi, uvicorn,
+pytest, httpx; requires-python >= 3.11), `server/__init__.py`, `server/app.py`
+(HTTP-API-Schicht; Gerätekommunikation/Fachlogik bleiben leer bis C01), `tests/test_health.py`,
+`.gitignore` (`.venv/`, `__pycache__/` ergänzt), STATUS.md.
+
+**Akzeptanzfälle** (max. 3):
+1. `GET /api/health` liefert 200 mit `{"status": "ok"}` — Test besteht ohne Roboter, ohne
+   Netzwerk-Fixture und ohne Geräteanmeldung (TestClient direkt auf die App).
+2. Health enthält keinen Gerätezustand: Antwort-Schlüssel sind genau `{"status"}`; kein
+   `device`/`mode`-Feld (Geräteverbindung separat, C01/B02).
+3. `uv run pytest` läuft reproduzierbar aus dem Repo ohne globale Pakete; Fehlerfall sichtbar:
+   vor Implementierung schlägt der Test fehl (404 statt 200).
+
+**Prüfkommandos**:
+- `uv run pytest -q` → alle Tests grün (nach Implementierung).
+- `uv run python -c "import fastapi, httpx"` → Abhängigkeiten im Venv verfügbar.
+- Rot-Prüfung vor Implementierung: `uv run pytest -q` → Fehlschlag mit 404-Assertion.
+
+**Grenzen**: Kein Compose, kein Taskfile, keine Angular-App, kein Gerätecode, keine UI (B03/B04/B01a).
+Keine Cloud-Zugriffe im Test. Simulator kommt mit C01.
+
+### B01a · UI-Gesamtentwurf (vor erstem UI-Code)
+
+Siehe Arbeitsliste: Gesamtentwurf Smartphone + Desktop samt Bedienabläufen durch zwei kritische
+UI/UX-Subagenten prüfen lassen, dann Munim/Safari-Durchlauf und Playwright-Suite bei Umsetzung.
+Plan folgt nach B01-Freigabe.
 
 ## Entscheidungen und Quellen
 
