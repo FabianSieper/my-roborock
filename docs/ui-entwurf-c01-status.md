@@ -1,9 +1,11 @@
 # C01.2 UI-Entwurf — Statuskarte, Simulator-Badge, Roboter-Banner
 
-Entwurfsstand: 2026-12-30, **vor Umsetzung** (kein Produktivcode). Geltungsbereich: nur
-der C01-Ausschnitt (Statusanzeige + Modus-Kennzeichnung + Roboter-Verbindung) im Kontext
-des freigegebenen Gesamtentwurfs `docs/ui-entwurf.md` (Rev 3). Alles Weitere (Aktionen,
-Karte, Einstellungen) bleibt dort, wo es ist — C01 fügt nichts Erfindetes hinzu.
+Entwurfsstand: 2026-12-30, **Revision 2 (vor Umsetzung)** — nach UI-Review 1+2
+(beide ÄNDERN; alle Befunde übernommen, siehe Review-Protokoll unten). Kein
+Produktivcode; nur Entwurf. Geltungsbereich: nur der C01-Ausschnitt (Status-
+anzeige + Modus-Kennzeichnung + Roboter-Verbindung) im Kontext des freigegebenen
+Gesamtentwurfs `docs/ui-entwurf.md` (Rev 3). Alles Weitere (Aktionen, Karte,
+Einstellungen) bleibt dort, wo es ist — C01 fügt nichts Erfindetes hinzu.
 
 ## 1. Nutzerziel und Rahmen
 
@@ -31,18 +33,18 @@ returning_home/charging; Batterie 0–100, nie None im Simulator).
 - **Platzierung (B01a, unverändert):** Smartphone rechts in der Titelzeile; Desktop in der
   Seitenleiste unter dem App-Titel „Roborock Local".
 - **Sichtbarkeit:** nur wenn `mode === "simulator"` — aus einem **persistierten
-  Modus-Signal**: jeder Response-Body (200 und 503) trägt `mode`; das Signal wird beim
-  ersten Response gesetzt und bei 503 **nicht** geräumt (Badge bleibt sichtbar). Vor dem
-  ersten Response: kein Badge (ehrlich: Modus noch nicht bestätigt). `mode === "device"`
-  (ab C02) → kein Badge.
-- Kontrast: Text `#374151` auf Weiß ≥ 7:1 (AA/AAA); Outline-Huell ist Dekoration, kein
-  Kontrast-Zwang.
+  Modus-Signal**: das Signal wird aus dem **ersten gültigen Body mit `mode`-Feld**
+  gesetzt (200 **und** 503 tragen `mode`) und bei 503 **nicht** geräumt (Badge bleibt
+  sichtbar). Vor dem ersten gültigen Response: kein Badge (ehrlich: Modus noch nicht
+  bestätigt). Ein Abort oder ein 200-Body ohne `mode`-Feld setzt **kein** Signal.
+  `mode === "device"` (ab C02) → kein Badge.
+- Kontrast: Text `#374151` auf Weiß ≈ 10,3:1 (AA/AAA, rechnerisch geprüft); Outline-
+  Hülle ist Dekoration, kein Kontrast-Zwang.
 
 ### 2b. Statuskarte (Start-Ansicht)
 
 ```
-Smartphone (390 px):                      Desktop (1280 px, Start = zweispaltig,
-                                          links Statuskarte größer — Entwurf §3):
+Smartphone (390 px):                      Desktop (1280 px):
 ┌───────────────────────────┐             ┌────────────────────────────────────┐
 │ ● Reinigt                 │             │ ● Reinigt                          │
 │          Batterie 99 %    │             │              Batterie 99 %         │
@@ -51,34 +53,55 @@ Smartphone (390 px):                      Desktop (1280 px, Start = zweispaltig,
 ```
 
 - **Zustand** links (Punkt + deutsches Label), **Batterie** rechts als Text
-  („Batterie 99 %" — **kein Balken in C01**; der Entwurf-Balken für Desktop folgt mit
-  D01, wo er Auftragskontext hat — bewusst vereinfacht, siehe §5).
+  („Batterie 99 %" — **kein Balken in C01**; der Entwurf-Balken für Desktop folgt
+  mit D01, wo er Auftragskontext hat — bewusst vereinfacht, siehe §5).
+- **Desktop-Breite (C01):** Statuskarte allein, **volle Breite der Content-Spalte**.
+  Die Zweispaltigkeit des Gesamtentwurfs (Statuskarte links, Aktionen rechts) folgt
+  mit D01, wo die rechte Spalte Inhalt hat — eine halbe leer gebliebene Spalte ließe
+  die Startseite unfertig wirken.
 - **Stand-Zeile**: absoluter Zeitstempel `HH:MM:SS` der **letzten erfolgreichen**
   Statusabfrage (Client-Uhrzeit beim Erfolg). Fixiert bei 503 (der Wert stammt aus dem
   letzten Erfolg); bei Erholung springt er auf den neuen Erfolg.
-- **Punktfarbe** (Vorschlag, Reviewer-Prüfung): `idle` neutralgrau `#9ca3af`,
-  `cleaning`/`returning_home` Akzentblau `#2563eb` (aktive Arbeit), `charging`
-  Erfolg-Grün `#166534`. Nur der Punkt trägt Farbe — die Karte bleibt visuell ruhig.
+- **Punktfarbe** je Zustand: `idle` neutralgrau `#9ca3af`, `cleaning`/`returning_home`
+  Akzentblau `#2563eb` (aktive Arbeit), `charging` Erfolg-Grün `#166534`. Nur der
+  Punkt trägt Farbe — die Karte bleibt visuell ruhig.
 - **Fehlerzustand (503):** Karte bleibt mit **letztem bekanntem Stand** sichtbar, aber
-  **ausgegraut** (Text `#5b6472`, Punkt ausgegraut) — Gesamtentwurf §3 „Verbindung
-  verloren: Statuskarte ausgegraut, Banner Offline, letzter Stand sichtbar".
-- **Vor dem ersten Response:** Kartenbereich zeigt „Status wird geladen …"
+  **ausgegraut** — Gesamtentwurf §3 „Verbindung verloren: Statuskarte ausgegraut,
+  Banner Offline, letzter Stand sichtbar". Prüfbarer Vertrag:
+  - Karten-Root trägt die Klasse **`status-card--offline`** (bei 200 fehlt sie);
+  - Text `#5b6472` (≈ 6:1), Punkt `#9ca3af` (identisch mit idle-Punkt — bleibt im
+   vorhandenen Farbvokabular, keine neue Farbe).
+- **Vor dem ersten gültigen Response:** Kartenbereich zeigt „Status wird geladen …"
   (Platzhaltertext, keine Werte, kein Badge). Ehrlich statt leer.
 - Karte ist **kein Live-Region-Element** (Polling alle 5 s würde Screenreader spammen);
   nur die Roboter-Banner sind `role="alert"`/`role="status"`.
 
 ### 2c. Roboter-Banner (Verbindungsabbruch)
 
-- Erscheint bei 503, verschwindet beim nächsten 200. **Kein Retry-Button** — das
-  Polling läuft im Fehlerfall alle 5 s weiter und erholt sich automatisch
-  (bewusste Vertragsteilung zu B02, STATUS.md C01 Rev 2).
-- Text (Offline-Paar, BG `#e5e7eb`, Text `#374151`):
-  **„Roboter nicht erreichbar — letzter bekannter Stand: HH:MM:SS"**.
-- `role="alert"` (Zustandswechsel, den man wissen muss).
-- **Platzierung:** oberster Banner im Banner-Bereich, direkt unter der Titelzeile —
-  der Health-Banner (B02, mit „Erneut versuchen") steht **darunter**. Beide können
-  gleichzeitig erscheinen (Roboter abgebrochen UND Dienst weg) und sind gestapelt,
-  keiner verdeckt den anderen. Erfolgsmeldung „Dienst ok" (B02) bleibt wie bisher.
+- **Fehlerpfad (spiegelt B02):** alles außer **200 + gültigem Body** landet im
+  Fehlerpfad — also 503, Route-Abort und 200 mit fremdem Body. Nur gültige Bodies
+  mit `mode`-Feld setzen das Modus-Signal (§2a).
+- **Text (Offline-Paar, BG `#e5e7eb`, Text `#374151`):**
+  **„Keine Verbindung zum Roboter — letzter bekannter Stand: HH:MM:SS"** — Wording
+  wie im freigegebenen Gesamtentwurf §2 („Keine Verbindung zum Roboter"), differenziert
+  damit den Health-Banner („Dienst nicht erreichbar"); bei gestapelten Bannern keine
+  Wortverwechslung Roboter/Dienst. Gibt es **keinen bekannten Stand** (P5), nennt der
+  Banner keinen Zeitstempel: „Keine Verbindung zum Roboter" — statt „00:00:00" erfinden.
+- **Kein Retry-Button** — das Polling läuft im Fehlerfall alle 5 s weiter und erholt
+  sich automatisch (bewusste Vertragsteilung zu B02, STATUS.md C01 Rev 2).
+- **Persistenz:** bei fortgesetztem Fehler bleibt **ein** Banner-Element sichtbar —
+  kein Re-Erzeugen pro Poll, kein Screenreader-Spam im 5-s-Takt. Neueinsetzung nur
+  beim Zustandswechsel (online → offline). `role="alert"` bleibt: der Eintritt ist
+  ein echter Zustandswechsel, den man wissen muss; der fortlaufende Fehler
+  erneut ansagen zu lassen, wäre Lärm ohne Information.
+- **Platzierung + Gating:** Der Banner-Bereich rendert, wenn **entweder** der
+  Dienst-Zustand gesetzt ist (`serviceState() !== null`) **oder** der Roboter-Banner
+  aktiv ist — sonst könnte bei verzögertem Health-Check der Roboter-Fehler unsichtbar
+  bleiben (Befund R1-1). Innerhalb des Bereichs steht der Roboter-Banner **oben**,
+  der Health-Banner (B02, mit „Erneut versuchen") **darunter**. Beide können
+  gleichzeitig erscheinen und sind gestapelt; der Bereich wird zu einem Stack
+  (`flex-direction: column; gap: 12px`) — kein Verdecken, sichtbarer Abstand.
+  Erfolgsbereich „Dienst ok" (B02) bleibt wie bisher.
 
 ## 3. Bedienabläufe (Ausgangszustand → sichtbare Reaktion → Befehl → Rückmeldung)
 
@@ -88,49 +111,66 @@ erfundenen Kommandos vor D01.
 
 | # | Ablauf | Sichtbare Reaktion | Befehl | Erfolg | Fehler |
 |---|---|---|---|---|---|
-| P1 | App lädt | „Status wird geladen …"; nach erstem 200: Karte mit Zustand/Batterie/Stand, Badge erscheint (Modus aus Body) | `GET /api/status` | Karte gefüllt | — |
+| P1 | App lädt | „Status wird geladen …"; nach erstem gültigem 200: Karte mit Zustand/Batterie/Stand, Badge erscheint (Modus aus Body) | `GET /api/status` | Karte gefüllt | — |
 | P2 | Poll läuft (alle 5 s) | Werte springen deterministisch (Simulator); Stand-Zeitstempel aktualisiert sich | `GET /api/status` | — | — |
-| P3 | 503 eintrifft | Roboter-Banner oben (letzter bekannter Stand), Karte ausgegraut, **Badge bleibt**, Polling läuft weiter | `GET /api/status` (weiter) | nächster 200: Banner weg, Karte aktiv, Stand neu | Banner bleibt bis 200 |
-| P4 | Health-Fehler zusätzlich | Health-Banner **unter** Roboter-Banner gestapelt, je eigener Button/Text | — | Health-Erfolg räumt nur seinen Banner ab | — |
-| P5 | Erster Response ist 503 | Banner sofort, Karte bleibt „Status wird geladen …" (kein letzter Stand vorhanden → Banner ohne Zeitangabe: „Roboter nicht erreichbar") | — | — | — |
-
-**Grenzfall P5 bewusst:** gibt es keinen bekannten Stand, nennt der Banner keinen
-Zeitstempel („Roboter nicht erreichbar —" ohne Stand-Zeile), statt „00:00:00" zu
-erfinden.
+| P3 | Fehlerpfad (503/Abort/fremder Body) eintrifft | Roboter-Banner oben (letzter bekannter Stand), Karte `status-card--offline` ausgegraut, **Badge bleibt**, Polling läuft weiter | `GET /api/status` (weiter) | nächster 200: Banner weg, Karte aktiv, Stand neu | Banner bleibt bis 200 |
+| P4 | Health-Fehler zusätzlich | Health-Banner **unter** Roboter-Banner gestapelt (Gap 12 px), je eigener Text/Button | — | Health-Erfolg räumt nur seinen Banner ab | — |
+| P5 | Erster gültiger Response ist 503 | **Badge erscheint** (Modus aus 503-Body), Roboter-Banner ohne Zeitangabe, Karte bleibt „Status wird geladen …" | — | — | — |
+| P6 | Health-Check langsam, Status sofort 503 | Roboter-Banner sichtbar, **während** noch kein Health-Banner da ist (Gating §2c) | — | Health-Erfolg erscheint später darunter | — |
 
 ## 4. Daraus abgeleitete Abnahmetests (C01 Akzeptanzfall 2, beide Viewports)
 
 1. **Badge:** gemocktes `mode:"simulator"` → Badge „Simulator" in beiden Viewports an
    der richtigen Stelle (Smartphone Titelzeile rechts, Desktop Seitenleiste);
-   gemocktes `mode:"device"` → kein Badge; vor erstem Response → kein Badge.
+   gemocktes `mode:"device"` → kein Badge; vor erstem Response → kein Badge;
+   erster Response = 503 mit `mode:"simulator"` → Badge sichtbar (P5).
 2. **Karte:** gemockter 200 → Zustand-Label (deutsch), Batterie-Prozent, Stand-Zeile
    mit Zeitstempel sichtbar; Werte kommen aus dem Body (keine erfundenen Felder).
-3. **503-Pfad:** gemockter 503 → Roboter-Banner mit „Roboter nicht erreichbar" +
-   letztem bekannten Stand; **kein Retry-Button im Roboter-Banner**; Badge bleibt
-   sichtbar (Explizit-Assert); Karte ausgegraut; gemockter Erfolg → Banner weg,
-   Karte aktiv.
+3. **503-Pfad:** gemockter 503 → Roboter-Banner mit exaktem Satz
+   „Keine Verbindung zum Roboter — letzter bekannter Stand: HH:MM:SS" (letzter
+   bekannter Stand = Stand des letzten Erfolgs); Karten-Root trägt
+   `status-card--offline`, Punkt `#9ca3af`; **kein Retry-Button — Assert nur
+   innerhalb des Roboter-Banner-Containers**; Badge bleibt sichtbar (Explizit-
+   Assert); gemockter Erfolg → Banner weg, Hook weg, Punkt zurück in Zustandsfarbe,
+   **Stand-Zeile zeigt den neuen Zeitstempel** (nicht den alten).
 4. **Banner-Koexistenz:** Health-Fehler + Roboter-Fehler gemockt → zwei Banner
-   gestapelt, Roboter-Banner oben; Health-„Erneut versuchen" bedient nur den
-   Health-Pfad.
+   gestapelt, Roboter-Banner oben (Bounding-Box-Y-Vergleich), vertikaler Abstand
+   ≥ 8 px; im Roboter-Banner kein Button, im Health-Banner Button „Erneut versuchen".
 5. **Persistenz des Modussignals:** 200(simulator) → 503 → Badge noch sichtbar;
    der Modus wechselt nie durch einen Fehler (kein Fallback).
-6. **Polling-Verhalten:** im Fehlerfall wird weiter gepollt (Mock zählt Aufrufe:
+6. **Banner-Persistenz:** nach erstem 503 zwei weitere 503-Polls → genau **ein**
+   Roboter-Banner im DOM (Anzahl-Assert).
+7. **Polling-Verhalten:** im Fehlerfall wird weiter gepollt (Mock zählt Aufrufe:
    nach 503 kommt ein weiterer Request) — belegt den „kein Retry-Button"-Entscheid.
-7. **Ladezustand:** vor erstem Response „Status wird geladen …", kein Badge, keine
+8. **Ladezustand:** vor erstem Response „Status wird geladen …", kein Badge, keine
    erfundenen Werte.
+9. **Deterministischer Sprung (P2):** zwei aufeinanderfolgende Mock-Bodies
+   (z. B. cleaning/99 → returning_home/98) → zweiter Poll zeigt geänderten Zustand
+   und Batterie.
+10. **Abort als erster Response:** `route.abort()` → Roboter-Banner sichtbar,
+    **kein** Badge (kein mode im Abort), Karte im Ladeplatzhalter.
+11. **Verzögertes Health (P6):** `/api/status` sofort 503, `/api/health` um ~300 ms
+    verzögert → Roboter-Banner sichtbar, **während** weder „Dienst ok" noch
+    „Dienst nicht erreichbar" erschienen ist.
 
-## 5. Bewusste Vereinfachungen / Abweichungen (Reviewer-Prüfung)
+## 5. Bewusste Vereinfachungen / Abweichungen (deklariert)
 
-- **Batterie als Text, kein Balken** (Entwurf §3-Desktop nennt einen Balken): ohne
-  Auftragskontext in C01 ist der Balken Dekoration; Text ist ehrlicher und testbarer.
-  Balken folgt mit D01 — Abweichung bewusst deklariert.
-- **Stand als absoluter Zeitstempel** (Entwurf-Mockup zeigt „vor 3 s"): relative Zeit
-  bräuchte einen tickenden Timer; absolut ist testbar und bei 503 eindeutig fixiert.
-  Der Veraltet-Banner (D01/F01) führt relative Zeit ein, wo sie Aufgabe ist.
-- **Punktfarbe je Zustand** ist ein Vorschlag (ruhige Karte, Farbe nur am Punkt) —
-  Reviewer können auf-neutral-farben-Variante verlangen.
+- **Batterie als Text, kein Balken** (Gesamtentwurf §3-Desktop nennt einen Balken):
+  ohne Auftragskontext in C01 ist der Balken Dekoration; Text ist ehrlicher und
+  testbarer. Balken folgt mit D01.
+- **Stand als absoluter Zeitstempel HH:MM:SS** (Gesamtentwurf-Mockup zeigt „vor 3 s"
+  bzw. HH:MM): relative Zeit bräuchte einen tickenden Timer; absolut ist testbar und
+  bei 503 eindeutig fixiert. Der Veraltet-Banner (D01/F01) führt relative Zeit ein,
+  wo sie Aufgabe ist.
+- **Banner-Wording:** „Keine Verbindung zum Roboter" wie der Gesamtentwurf (nicht
+  „Roboter nicht erreichbar" aus dem STATUS-Planentwurf) — Differenzierung zum
+  Health-Banner „Dienst nicht erreichbar" bei Stapelung (Befund R2-F3). Der
+  Zeitanteil HH:MM:SS statt HH:MM folgt der Stand-Zeile (oben).
+- **Punktfarbe je Zustand** bleibt im Farbvokabular des Entwurfs (idle `#9ca3af`,
+  Arbeit `#2563eb`, Laden `#166534`); offline wiederverwendet idle-Grau.
 - **Kein Auto-Retry-Button** beim Roboter-Banner weicht von B02 ab — belegt in
   STATUS.md C01 Rev 2 (Polling läuft weiter, manuelle Retry wäre doppertätig).
+- **Desktop-Zweispaltigkeit** folgt mit D01 (C01: Karte allein, volle Breite — §2b).
 
 ## 6. Offene Punkte (ehrlich)
 
@@ -138,3 +178,37 @@ erfinden.
 - `mode:"device"`-Badge-Verhalten: heute nicht erreichbar (C01-Backend kippt bei
   `device`); der Test mockt den Body trotzdem (Vorbereitung C02).
 - Dark Theme: nicht enthalten (kein Bedarf belegt, wie im Gesamtentwurf §8).
+
+## 7. Review-Protokoll (Entwurfsstand → Urteile)
+
+**Review 1+2 (2026-12-30, zwei kritische UI-Reviewer parallel, frischer Kontext,
+nur lesend):** beide **ÄNDERN** (eng). Verifiziert ohne Befund (R1): Badge-Kontrast
+≈ 10,3:1, Badge-Passform 390 px (h1 ≈ 140–155 px + Badge ≈ 75–80 px < 358 px),
+Desktop-Anker `.nav-title` existiert, alle Belege stimmen, Tests ohne Lügen im Kern.
+
+Übernommene Befunde (alle):
+- R1-1 (mittel): Banner-Bereich-Gating ließ P5 platzen → §2c Gating
+  (`serviceState() !== null || robotOffline()`), Test 11.
+- R1-2 (mittel): „ausgegraut" ohne prüfbaren Vertrag → Hook `status-card--offline`
+  + Punktfarbe `#9ca3af` festgelegt (§2b), Test 3.
+- R1-3 (niedrig): Retry-Button-Assert unscharf gescort → Test 3 nur innerhalb des
+  Roboter-Banner-Containers; Test 4 prüft Health-Banner-Button.
+- R1-4 (niedrig): P5 verschwand das Badge → P5-Zeile ergänzt, Test 1 (P5-Fall).
+- R1-5 (niedrig): gestapelte Banner ohne Abstand → Stack `gap: 12px`, Test 4
+  (Abstand ≥ 8 px + Y-Ordnung).
+- R2-F1 (mittel): Fehlerpfad enger formuliert als Backend-Vertrag → §2c spiegelt
+  B02 (alles außer 200 + gültigem Body), Modus-Signal nur aus gültigem Body; Test 10.
+- R2-F2 (mittel): drei Verhaltensweisen ohne Test → Tests 3 (neuer Zeitstempel bei
+  Erholung), 9 (Sprung), 10 (Abort).
+- R2-F3 (mittel): Banner-Text wich vom Gesamtentwurf ab, ohne Deklaration →
+  Wording „Keine Verbindung zum Roboter" übernommen, HH:MM:SS in §5 deklariert,
+  exakter Satz in Test 3/4.
+- R2-F4 (niedrig): Banner-Persistenz/Screenreader-Spam → Ein Element, kein
+  Re-Erzeugen pro Poll, `role="alert"` nur beim Zustandswechsel (§2c), Test 6.
+- R2-F5 (niedrig): Desktop-Kartenbreite unklar → §2b/§5: C01 volle Breite,
+  Zweispaltigkeit mit D01.
+
+**Urteil nach Übernahme:** R2 stufte den Stand „ohne Vollreview freigabefähig" ein;
+R1 forderte „erneut vorlegen". Da R1-1/R1-2 geändertes Verhalten tragen (Gating,
+prüfbarer Ausgrau-Vertrag) und R2-F1/F3 geändertes Wording, wird der korrigierte
+Stand **erneut vorgelegt** (Kurzzug an beide Reviewer: Befund-für-Befund-Nachweis).
