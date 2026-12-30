@@ -3,29 +3,38 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **C01 (Simulator)** — C01.1 Backend GEPRÜFT (`137377f`).
-  C01.2 UI implementiert + bestanden, committed (`2afa31f`; 44 Tests grün,
-  Munim/Safari-Durchlauf bestanden). **C01.3 implemented + live belegt**:
-  `task status` zeigt echten Modus + Geräteverbindung aus `/api/status`
-  (alle drei Akzeptanzfälle live, Greps sauber, `task test` 44 passed);
-  README-Platzhalter entfernt. Rest: Abschlussreview (zwei kritische Subagenten
-  parallel) + STATUS/Matrix-Abschluss.
+- Aktive Aufgabe: **D00 (UI-Grundrichtung)** — Entwurf Rev 2 committed
+  (`9ba2e99`); UI-Review R2 = **ÄNDERN** (F1 Header-Punkt semantisch leer,
+  F2 Kontrast `--accent`-Text auf `--surface-2` = 4,22:1, F3 Karten-Persistenz
+  über Tabs nicht explizit, F4 Test-Inventar unvollständig, F5 Badge-/
+  Platzhalter-Paare fehlen) → **Rev 3** + Re-Check, danach Umsetzung.
+- **C01 abgeschlossen — GEPRÜFT**: C01.1 (`137377f`), C01.2 (`2afa31f`),
+  C01.3 (`79a8685`). Abschlussreview R1 **ÄNDERN (eng)** + R2 **FREIGABE**
+  (Bedingung: Zähler + veraltete Übergabe beim Abschluss korrigieren).
+  Alle Befunde umgesetzt (`57576d2`): Testzähler korrigiert, Batteriebereich
+  0–100 im Vertrag (Backend `Field` + Frontend-Range-Check), alle vier
+  Labels gepinnt, Device-Fail-Fast beim echten Import getestet.
+  `task test` → **66 passed** (pytest 20 + Playwright 46).
 - **Neue Nutzeranforderung 2026-12-30 → Aufgabe D00**: UI-Relaunch — so viel
   wie möglich gleichzeitig anzeigen, gleichzeitig übersichtlich bleiben,
   Informationen smart darstellen (auch am Handy gut anschaubar), optisch modern,
   farbige Akzente, ruhig Dark-Mode-only. D00 braucht eigenen Entwurf + zwei
   UI-Reviewer vor Umsetzung; strukturelle Bedienentscheidungen (Banner-Priorität,
   Badge, Gating) bleiben gültig, sofern der Entwurf sie nicht ändert.
-- Nächste Aktion: **C01.3-Abschlussreview** (zwei kritische Subagenten parallel
-  über das gesamte C01: Diff, Dateien, Testergebnisse) und **D00-Entwurf Rev 1**
-  (`docs/ui-richtung-d00.md`) mit zwei UI-Reviewern parallel — alle vier laufen.
-  Danach: C01-Abschluss, D00-Umsetzung.
+- Nächste Aktion: **D00-Entwurf Rev 3** (`docs/ui-richtung-d00.md`) —
+  R2-F1 (Header-Punkt: `role="status"` + `aria-label`, kein Punkt vor erstem
+  Response, mobile/desktop vereinheitlicht), R2-F2 (hellere Akzent-Variante
+  für Text auf `--surface-2` oder Active-Fläche bleibt `--surface`),
+  R2-F3 (Kerndaten-Karte als Shell-Inhalt auf allen Tabs explizit),
+  R2-F4/F5 (Test-Inventar ehrlich; Badge-/Platzhalter-Paare in §1).
+  Re-Check mit beiden R2-Reviewern (Kurzzug), dann Freigabe + Umsetzung.
+  Danach: D01/F01, C02, C03.
 - Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
   B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: C01.2 Implementierung (`2afa31f`, committed + gepusht);
-  C01.3 (Taskfile/README/STATUS) uncommitted — Commit folgt mit dem
-  Abschlussreview-Ergebnis. Nächster Test: C01.3-Abschlussreview.
+- Letzter stabiler Stand: C01-Abschlusskorrekturen (`57576d2`) + D00-Entwurf
+  Rev 2 (`9ba2e99`), committed; Push folgt mit dem STATUS-Sync.
+  Nächster Test: D00-Rev-3-Re-Check.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -45,10 +54,10 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 fertig (137377f); C01.2 UI fertig + bestanden (2afa31f); C01.3 Taskfile-Modus-Lücke gefüllt + live belegt (alle 3 Fälle, 44 Tests grün); Rest: Abschlussreview + STATUS/Matrix-Abschluss. |
+| C01 | GEPRÜFT | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 (137377f), C01.2 (2afa31f), C01.3 (79a8685); Abschlussreview R1 ÄNDERN (eng) + R2 FREIGABE (Bedingung), alle Befunde umgesetzt (57576d2); `task test` 66 passed. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
-| D00 | AKTIV | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 1 (`docs/ui-richtung-d00.md`): Dark-Tokens, Kerndaten-Karte ohne Scrollen, Header-Punkt ersetzt Erfolgs-Banner; zwei UI-Reviewer parallel laufen. Danach Umsetzung (app.css/app.html + Test-Updates). |
+| D00 | AKTIV | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 2 (`9ba2e99`): Dark-Tokens, Kerndaten-Karte ohne Scrollen, Header-Punkt ersetzt Erfolgs-Banner. UI-Review: R1 ÄNDERN (5 Befunde → Rev 2), R2 ÄNDERN (F1/F2 Pflicht vor Umsetzung, F3–F5 Ergänzungen → Rev 3 + Re-Check). Danach Umsetzung (app.css/app.html + Test-Updates). |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
@@ -60,7 +69,7 @@ Pro Spalte OFFEN durch GEPRÜFT mit Prüf-ID oder BLOCKIERT mit Grund ersetzen. 
 
 | ID | Abnahme | Simulator + UI | Echtes Gerät offline |
 |---|---|---|---|
-| F01 | Status, Akku, Tätigkeit, Verbindungszustand und Aktualität anzeigen. Veraltete Werte sichtbar machen. | GEPRÜFT (C01.2: Status/Akku/Tätigkeit/Verbindung + Stand-Zeitstempel; Veraltet-Banner bleibt offen → D01) | OFFEN |
+| F01 | Status, Akku, Tätigkeit, Verbindungszustand und Aktualität anzeigen. Veraltete Werte sichtbar machen. | GEPRÜFT (C01 komplett: Status/Akku/Tätigkeit/Verbindung + Stand-Zeitstempel, Batteriebereich validiert; Veraltet-Banner bleibt offen → D01) | OFFEN |
 | F02 | Reinigung starten. Doppelklick löst nur einen Auftrag aus. | OFFEN | OFFEN |
 | F03 | Laufende Reinigung pausieren und fortsetzen. Zustand am Gerät bestätigen. | OFFEN | OFFEN |
 | F04 | Rückkehr zur Basis auslösen. Rückfahrt und angedockten Zustand unterscheiden. | OFFEN | OFFEN |
@@ -221,7 +230,8 @@ Vollreview implementationfreigabefähig):
 Muster 200×4/503/200 live belegt, `device`-Startup-Fehler live). C01.2:
 Entwurf Rev 3 (`3715937`); Re-Check-Kurzzüge erledigt (R1 FREIGABE, R2 ÄNDERN
 eng — Rev 3 erfüllt beide); **Implementierung fertig und bestanden**
-(44 Tests grün, Munim/Safari-Durchlauf bestanden, siehe C01.2-Prüfprotokoll).
+(62 Tests grün damals — pytest 18 + Playwright 44; Munim/Safari-Durchlauf
+bestanden, siehe C01.2-Prüfprotokoll).
 **Offener Punkt für C01.3**: `task status` zeigt den Modus noch als Platzhalter
 (Taskfile.yml Zeile ~119) — Verdrahtung auf echten Modus nachziehen (Taskfile
 steht nicht im freigegebenen C01-Dateumfang, daher hier als Lücke markiert).
@@ -260,7 +270,8 @@ falsch; Review R1-F2/R2-F2), `STATUS.md`.
 - `grep -n "folgt mit" Taskfile.yml` → keine Treffer.
 - `grep -n "Platzhalter" README.md` → nur noch der ehrliche C02-Rest
   (Geräteverbindung des echten Geräts), kein Taskfile-Bezug (R1-F2).
-- `task test` → 44 passed unverändert (Regressionssicherung).
+- `task test` → 62 passed unverändert (pytest 18 + Playwright 44;
+  Regressionssicherung).
 
 **Umsetzung** (Extraktions-Vertrag, R1-F3/R2-F3 festgehalten): Im Health-ok-
 Zweig zweites `curl -s --max-time 5 /api/status` — **ohne `-f`** (der 503-Body
@@ -297,9 +308,44 @@ beide stufen den Stand danach als ohne Vollreview umsetzungsfähig ein.
 - Greps: `grep "folgt mit" Taskfile.yml` → keine Treffer;
   `grep "Platzhalter" README.md` → keine Treffer (auch der C02-Rest nutzt
   das Wort nicht mehr) ✓.
-- `task test` → **44 passed** (pytest 18 + Playwright 26) — Regressionssicherung ✓.
-- Rest von C01.3: Abschlussreview (zwei kritische Subagenten parallel über
-  das gesamte C01) + STATUS/Matrix-Abschluss.
+- `task test` → **62 passed** (pytest 18 + Playwright 44) — Regressionssicherung ✓.
+
+### C01-Abschlussreview (2026-12-30, zwei kritische Subagenten parallel)
+
+**Diff**: `137377f~1..79a8685` (C01.1–C01.3). Beide Reviewer nur lesend;
+R2 führte die Suites selbst aus (pytest 18, Playwright 44).
+
+**Urteile**: R1 **ÄNDERN (eng)** — Abnahme steht, alle Akzeptanzfälle real
+belegt; Pflichtkorrektur F1 (Testzähler), F2/F3 schnelle Tests, F4/F5 als
+C02-Punkte notiert; nach Korrekturen ohne Vollreview freigabefähig.
+R2 **FREIGABE** mit Bedingung (F1+F2 beim Abschluss korrigieren). Keiner
+der Befunde widerlegte einen Akzeptanzfall; R2s schwächster Punkt = die
+STATUS-Zahlenführung, nicht der Code.
+
+**Befunde → Umsetzung (`57576d2`)**:
+- F1 (beide, mittel): Testzähler — „44 passed (18+26)" war die Playwright-
+  Schlussserie rückwärts als Gesamtzahl gelesen; richtig: pytest 18 +
+  Playwright 44 = 62 (Stand der Reviews), heute nach Korrekturen 20 + 46
+  = 66. Alle Vorkommen korrigiert.
+- F2 (R1) + R2-F4 (Backend): Batteriebereich 0–100 im Vertrag —
+  `RobotStatus.battery_percent` mit `Field(ge=0, le=100)`, Frontend-
+  `isRobotStatusResponse` mit Range-Check. Tests: pytest-Range-Test
+  (Grenzen 0/100 ok, 150/−1 ValidationError) + robot.spec Test 10 Fall C
+  (150 → Platzhalter statt Karte, Badge bleibt).
+- F3 (R1): alle vier Labels gepinnt — neuer robot.spec Test 12 fährt den
+  Vier-Zustands-Zyklus (idle → cleaning → returning_home → charging),
+  beide Viewports.
+- R2-F3 + R1-F5: Device-Fail-Fast beim echten Start — pytest-Reload-Test
+  (`importlib.reload(server.app)` mit `ROBOROCK_MODE=device` kippt mit
+  C02-Verweis); `build_provider("device")`-Meldung trägt jetzt selbst den
+  C02-Verweis (R2-F4 „falsche Meldung am falschen Ort").
+- R2-F4 (Typen): `mode: RobotMode`-Literal in beiden Response-Models +
+  `resolve_mode`/`build_provider` — OpenAPI zeigt Enum statt freiem String.
+- C02-Offenpunkte notiert: Polling ohne Timeout (R1-F4), None-Mapping der
+  echten Batterie (`server/robot.py`-Doku).
+
+**Abschluss**: C01 → **GEPRÜFT**. `task test` → **66 passed** (pytest 20 +
+Playwright 46 = robot 12 + navigation 6 + health 5 Fälle × 2 Viewports).
 
 ### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 
@@ -1666,8 +1712,8 @@ Extraktion im Fehlerpfad (`catchError` mit `HttpErrorResponse.error`);
 (2) negativer Zeitstempel-Check nutzt `not.toHaveText(/…/)` (Locator-Native —
 `not.toMatch` erhält einen Locator, keinen String).
 
-**Tests**: `task test` → **44 passed** (pytest 18 + Playwright 26 = 11 robot-
-Fälle + 5 navigation/health-Fälle × 2 Viewports). `navigation.spec.ts`-Test
+**Tests**: `task test` → **62 passed** (pytest 18 + Playwright 44 = robot 11 +
+navigation 6 + health 5 Fälle × 2 Viewports). `navigation.spec.ts`-Test
 „Start-Anzeige ehrlich" auf C01-Wirklichkeit umgeschrieben (Karte-oder-Banner +
 Badge sichtbar, Platzhalter weg).
 
