@@ -320,7 +320,8 @@ für B03/B05, committet), `conftest.py` (Repo-Wurzel in sys.path, damit `server`
 - `uv run pytest -q` → alle Tests grün (nach Implementierung).
 - `uv run uvicorn server.app:app --port 8000` im Hintergrund + `curl -sf localhost:8000/api/health`
   → `{"status": "ok"}` (Einstiegspunkt-Smoke für B03/B04; kein Compose, keine UI).
-- `uv run python -c "import fastapi, httpx"` → Abhängigkeiten im Venv verfügbar.
+- `uv run python -c "import fastapi, httpx2"` → Abhängigkeiten im Venv verfügbar
+  (httpx2 statt httpx: Starlette-1.11.2-TestClient-Deprecation, siehe Prüfprotokoll).
 - Rot-Prüfung vor Implementierung: `uv run pytest -q` → `ModuleNotFoundError: server.app`;
   nach stub: Fehlschlag mit 404-Assertion.
 

@@ -15,10 +15,13 @@ from server.app import app
 
 @pytest.fixture
 def outgoing_sockets_blocked(monkeypatch):
-    """Blockt alle ausgehenden TCP-Verbindungen.
+    """Blockt ausgehende TCP-Connect-Pfade (`socket.connect`/`create_connection`).
 
     Damit ist die Leitplanke „keine Cloud zur Laufzeit" im Test prüfbar statt
     angenommen: ein Health-Check, der nach außen connectet, fällt hier auf.
+    Grenze: TestClient öffnet ohnehin keine Sockets (in-process), und DNS
+    (`getaddrinfo`) bleibt offen — bei C01 mit einem echten outbound-Client
+    nachschärfen. Der stärkere Beleg ist der Uvicorn-Smoke (echter Server).
     """
 
     def blocked(*args, **kwargs):
