@@ -3,8 +3,8 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: A02 — Valetudo und OpenClaw prüfen; Architektur und Codeübernahme begründen. Vorarbeit erledigt (Klone + Erstbefunde im Prüfprotokoll).
-- Nächste Aktion: A02-Plan steht in STATUS.md; Planreview-Subagent (frischer Kontext, nur lesend) starten, Befunde prüfen, dann `docs/architektur.md` schreiben.
+- Aktive Aufgabe: A02 — GEPRÜFT (docs/architektur.md: Servicebasis python-roborock v7.42.4 als gepinnte Dependency, S1-LAN für Status/Steuerung, Kartenweg via MapProvider+C03, kein Takeover). Nächste Aufgabe: A03 — modellbezogene App-Funktionen erfassen.
+- Nächste Aktion: A03-Plan formulieren (Ziel, Grenzen, Dateien, max. 3 Akzeptanzfälle, Prüfkommandos), Planreview-Subagent starten, dann Funktionsliste für Qrevo Pro aus App-Dokumentation/Referenzen ableiten.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
 - Letzter stabiler Stand: Commit 33414be (A01 GEPRÜFT, gepusht zu origin/main). A02-Plan unvercommitet in STATUS.md. Nächster Test: A02-Quellenvergleich der vier Referenzen.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
@@ -18,7 +18,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | ID | Status | Beobachtbares Ergebnis |
 |---|---|---|
 | A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
-| A02 | AKTIV | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
+| A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | OFFEN | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | OFFEN | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
@@ -103,13 +103,14 @@ ohne erneuten Review freigabefähig → **A01 GEPRÜFT**.
 
 ### UI-Prüfung für den aktuellen Schritt
 
-- UI-Bezug: entfällt — A01 ist reine Recherche ohne sichtbare Änderung. Alle UI-Punkte (Entwurf, Freigabe, Safari-Test) bleiben für den ersten UI-Schritt (B01a) offen.
+- UI-Bezug: entfällt — A01 und A02 sind reine Recherche ohne sichtbare Änderung. Alle UI-Punkte (Entwurf, Freigabe, Playwright-Suite, Safari-Test) bleiben für den ersten UI-Schritt (B01a) offen.
 
-### A02 · Projektvergleich und Architekturentscheidung (AKTIV seit 2026-12-30)
+### A02 · Projektvergleich und Architekturentscheidung (GEPRÜFT 2026-12-30)
 
 **Beobachtbares Ergebnis**: `docs/architektur.md` mit (1) Vergleichstabelle der vier Referenzprojekte
 (python-roborock, local_roborock_server, Valetudo, openclaw-roborock-cli) je mit Modellunterstützung
-für Qrevo Pro, Lizenz, Nutzen und Cloud-Abhängigkeit — jeweils mit Code-/Doku-Beleg; (2) begründeter
+für Qrevo Pro, Lizenz, Nutzen, Cloud-Abhängigkeit, Betriebsort & Ressourcen und Wartbarkeit
+(Pinning/Aktivität) — jeweils mit Code-/Doku-Beleg; (2) begründeter
 Architekturentscheidung: Basis des eigenen Dienstes (paketierte Bibliothek vs. Codeübernahme),
 Weg für Status/Steuerung und Weg für Karte; (3) Entscheidung zur Codeübernahme (ja/nein, mit
 Quelle/Revision/Lizenz oder Begründung „kein Takeover").
@@ -122,9 +123,17 @@ Alle vier Klone liegen in `.references/` (Revisionen im Prüfprotokoll).
 
 **Akzeptanzfälle** (max. 3):
 1. Vergleichstabelle: alle vier Projekte mit Modellunterstützung (Qrevo-Beleg), Lizenzdatei+Revision,
-   Nutzen und Cloud-Abhängigkeit (LAN/Broker/Cloud) — jede Zelle mit konkreter Quelle.
+   Nutzen und Cloud-Abhängigkeit (LAN/Broker/Cloud), plus Spalten „Betriebsort & Ressourcen"
+   (z. B. Valetudo läuft auf dem Roboter selbst; local_roborock_server = voller Service-Stack mit
+   schweren Deps) und „Wartbarkeit" (Pinning: local_roborock_server pinnt `python-roborock==4.20.0`,
+   unser Stand ist v7.42.4 → Versionsdrift; Aktivität) — jede Zelle mit konkreter Quelle. Die
+   Nutzen-Zelle für local_roborock_server zitiert `tested_vacuums.md:158` **und** die eingeschränkte
+   Notiz Zeile 201 (Status-Anzeigeproblem ungeklärt).
 2. Architekturentscheidung: Servicebasis und Kartenweg begründet, offene Gerätefrage (C03) benannt,
-   Konsequenzen (Was wird übernommen, was wird zur gepinnten Depedendency) klar.
+   Konsequenzen (Was wird übernommen, was wird zur gepinnten Dependency) klar. Der Kartenweg-K3
+   zitiert den Zertifikats-/Onboarding-Weg mit Internetbedarf (`README.md:60-63`: DNS-Umschreibung,
+   SSL-Zertifikat, zweiter Computer fürs Onboarding) und markiert die Offline-Frage (E02) als offen
+   für C02/C03.
 3. Takeover-Entscheidung dokumentiert: bei „ja" Quelle/Revision/Pfad/Lizenz/Änderungen in
    THIRD_PARTY.md; bei „nein" Begründung in docs/architektur.md.
 
@@ -133,10 +142,46 @@ Alle vier Klone liegen in `.references/` (Revisionen im Prüfprotokoll).
 - `head -2 .references/<projekt>/LICENSE` je Projekt.
 - `grep -rin "qrevo" .references/valetudo | wc -l` → 0 (Nichtunterstützung).
 - `grep -n "QREVO_PRO" .references/python-roborock/roborock/const.py` → a101.
-- `grep -n "QRevo Pro" .references/local_roborock_server/docs/tested_vacuums.md` → ✅.
+- `grep -n "QRevo Pro" .references/local_roborock_server/docs/tested_vacuums.md` → Zeile 158.
+- `grep -n "python-roborock==" .references/local_roborock_server/pyproject.toml` → `4.20.0` (Zeile 15).
+- `sed -n '201p' .references/local_roborock_server/docs/tested_vacuums.md` → eingeschränkte Qrevo-Pro-Notiz.
+- `sed -n '60,63p' .references/local_roborock_server/README.md` → DNS-/Zertifikats-/Onboarding-Voraussetzungen.
 
-**Planreview**: Subagent (frischer Kontext, nur lesend) — Urteil und Befunde hier eintragen.
-**Änderungen nach Review**: hier eintragen.
+**Planreview**: general-Subagent (frischer Kontext, nur lesend), 2026-12-30. Urteil: **ÄNDERN**.
+Befunde: (1) Entscheidungs-Kriterien aus AGENTS.md (Wartbarkeit, Pi-Ressourcen) fehlten in der
+Vergleichstabelle — belegt durch den vollen Service-Stack + Pinning `python-roborock==4.20.0` vs.
+unseren Stand v7.42.4; (2) Offline-Annahme des Kartenwegs K3 unbelegt (Zertifikat/Onboarding brauchen
+Internet, `README.md:60-63`); (3) Qrevo-Pro-„✅" ist nur Zertifikats-Resultat, Notiz Zeile 201 lässt
+das Status-Anzeigeproblem offen.
+**Änderungen nach Review**: alle drei umgesetzt — Akzeptanzfall 1 um die beiden Spalten und die
+Zeile-201-Zitierungspflicht ergänzt; Akzeptanzfall 2 verlangt Zitat aus README.md:60-63 + offene
+Offline-Frage für C02/C03; drei neue Prüfkommandos (Pinning, Zeile 201, README 60-63) aufgenommen.
+Alle Belege selbst verifiziert (pyproject.toml:15, tested_vacuums.md:67-71/201, README.md:60-63).
+**Re-Review** (gleicher Subagent, Fortsetzung): Urteil **FREIGABE** — alle Korrekturen gegen die
+Klone geprüft, kein neuer Gegenbeweis. Implementation freigegeben.
+
+**Deliverable**: `docs/architektur.md` geschrieben (Vergleichstabelle mit sechs Spalten je Projekt,
+Architekturentscheidung, Takeover-Entscheidung, offene Punkte, reproduzierbare Quellenprüfung).
+Kernentscheidungen: (1) Servicebasis = python-roborock v7.42.4 als gepinnte Dependency
+(LAN-Kanal S1 + V1VacuumSimulator, schlank); (2) Status/Steuerung = S1 direktes LAN;
+(3) Kartenweg = offen, `MapProvider`-Schnittstelle, C03 entscheidet (direkter LAN-Kartenweg vs.
+K3-Angleichung vs. Simulator-only bis dahin); (4) Takeover = nein in A02, Kandidat nur der
+Karten-/Snapshot-Teil von local_roborock_server (MIT) falls C03 „nein".
+Quellenprüfung: alle Kommandos aus Abschnitt 4 selbst ausgeführt — Treffer korrekt (Revisionen,
+Lizenzen, Qrevo-Belege, Pinning, MqttChannel-only, kein LocalChannel im local_roborock_server-Quelltext).
+Eine Ungenauigkeit selbst korrigiert: python-roborock-LICENSE hat Leerzeile vorn → `head -3` statt
+`head -1`.
+
+**Abschlussreview** (frischer Subagent, nur lesend, alle Zeilenverweise gegen die Klone geprüft):
+Urteil **ÄNDERN** — vier Befunde: (1) `rooms.py:67-78` zitiert Segment-ID-Parsing statt der
+Cloud-Web-API (korrekt: `rooms.py:10` Import + `:87` web_api-Parameter) — der einzige Befund, der
+den Stand kippt; (2) Valetudo-„endet bei" ohne Zusatz missverständlich (Liste fährt mit Viomi V6
+ab Zeile 1168 fort); (3) grep-Kommentar verschweigt Zeile 201; (4) optional: Zitierungsort
+Beleg- vs. Nutzen-Zelle (Review: keine Pflichtkorrektur, übersprungen).
+**Korrekturen** (alle selbst verifiziert und umgesetzt): `rooms.py:10,87` in Tabelle und Abschnitt
+2.3; Valetudo-Zelle präzisiert; grep-Kommentar um `:201` ergänzt; neues Prüfkommando
+`sed -n '10p;87p' rooms.py` aufgenommen. Reviewer: nach der rooms.py-Korrektur ohne weiteren Review
+freigabefähig → **A02 GEPRÜFT**.
 
 ## Entscheidungen und Quellen
 
@@ -218,3 +263,34 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
     LAN); Kartenweg = Angleichung an local_roborock_server (K3) oder C03-abhängig — Entscheidung
     im Deliverable.
 - Planreview-Subagent (frischer Kontext) läuft; Deliverable-Start erst nach Urteil.
+
+2026-12-30 / A02 / 194fd71 + Arbeitsstand / STATUS.md (Planreview + Belege)
+- Planreview (general-Subagent, frischer Kontext): **ÄNDERN**, drei Befunde: (1) AGENTS.md-Kriterien
+  Wartbarkeit/Pi-Ressourcen fehlten in der Vergleichstabelle; (2) K3-Offline-Annahme unbelegt
+  (Zertifikat/Onboarding brauchen Internet, README.md:60-63); (3) Qrevo-Pro-„✅" ist nur
+  Zertifikats-Resultat, Notiz Zeile 201 lässt Status-Anzeigeproblem offen. Alle Belege selbst
+  verifiziert (pyproject.toml:15 Pin `python-roborock==4.20.0`, tested_vacuums.md:67-71/201,
+  README.md:60-63). Korrekturen umgesetzt (Akzeptanzfälle 1+2, drei neue Prüfkommandos,
+  Beobachtbares Ergebnis um zwei Spalten ergänzt).
+- Re-Review (gleicher Subagent, Fortsetzung): **FREIGABE** — Implementation freigegeben.
+- Aktivitäts-Belege für Wartbarkeits-Spalte (git log -1 --date=short): python-roborock 2026-12-30
+  (83980b0), Valetudo 2026-12-28 (4552000), local_roborock_server 2026-12-17 (d8f2f3f),
+  openclaw-roborock-cli 2026-03-15 (d0a3b40).
+- Ressourcen-Beleg: local_roborock_server-Stack = aiohttp, cryptography, fastapi, gmpy2 (C-Build),
+  Pillow, pycryptodome, python-multipart, uvicorn + Pin roborock==4.20.0; dazu HA-Addon-Pfad
+  (docs/home_assistant.md) und Onboarding-GUI — schwer für Pi im Vergleich zur eigenen schlanken Basis.
+
+2026-12-30 / A02 / 194fd71 + Arbeitsstand / docs/architektur.md (neu), STATUS.md
+- Deliverable `docs/architektur.md` geschrieben; Entscheidungen: Servicebasis = python-roborock
+  v7.42.4 als gepinnte Dependency; Status/Steuerung = S1 LAN; Kartenweg = MapProvider-Schnittstelle,
+  C03-entscheidend; Takeover = nein (Kandidat: Karten-/Snapshot-Teil local_roborock_server, MIT).
+- Quellenprüfung: alle Kommandos aus Abschnitt 4 selbst ausgeführt, Treffer korrekt; LICENSE-Kommando
+  auf `head -3` korrigiert (Leerzeile bei python-roborock).
+- Abschlussreview-Subagent (frischer Kontext) läuft.
+
+2026-12-30 / A02 / 194fd71 + Arbeitsstand / docs/architektur.md, STATUS.md
+- Abschlussreview: **ÄNDERN**, vier Befunde (rooms.py:67-78 → 10,87; Valetudo-„endet bei"-Präzisierung;
+  grep-Kommentar :201; optionale Zitierungsort-Anmerkung übersprungen). Alle Korrekturen selbst
+  verifiziert (sed rooms.py:10/87, Viomi-V6-Zeile 1168, grep-Treffer 158+201) und umgesetzt.
+- Ergebnis: A02 → **GEPRÜFT**. Commit + Push folgen.
+
