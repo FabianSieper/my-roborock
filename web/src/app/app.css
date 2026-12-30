@@ -69,6 +69,10 @@ button:focus-visible {
 }
 
 .title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 16px;
   border-bottom: 1px solid #e4e7ec;
 }
@@ -78,7 +82,27 @@ button:focus-visible {
   font-size: 20px;
 }
 
+/* --- Simulator-Badge (C01.2 §2a): grauer Outline-Badge, wirkt nicht
+   klickbar, kein Banner. Kontrast Text #374151 auf Weiß ≈ 10,3:1. --- */
+.sim-badge {
+  border: 1px solid #9ca3af;
+  border-radius: 999px;
+  color: #374151;
+  font-size: 13px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+/* Der Badge in der Bottom-Leiste ist Desktop-only: Smartphone trägt ihn
+   rechts in der Titelzeile (§2a). */
+.nav .sim-badge {
+  display: none;
+}
+
 .banner-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* Gestapelte Banner: sichtbarer Abstand, kein Verdecken (§2c). */
   padding: 16px 16px 0;
 }
 
@@ -111,6 +135,12 @@ button:focus-visible {
   color: #991b1b;
 }
 
+/* Offline-Paar (C01.2 §2c): neutrales Grau, differenziert zum Health-Fehler. */
+.banner-offline {
+  background: #e5e7eb;
+  color: #374151;
+}
+
 .banner button {
   min-width: 44px;
   min-height: 44px;
@@ -124,6 +154,51 @@ button:focus-visible {
 
 .placeholder {
   margin: 0;
+  color: #5b6472;
+}
+
+/* --- Statuskarte (C01.2 §2b): Zustand links (Punkt + Label), Batterie
+   rechts, Stand-Zeile darunter. Karte ist keine Live-Region. --- */
+.status-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 8px;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.status-card__state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.status-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-card__battery {
+  align-self: center;
+  justify-self: end;
+  color: #5b6472;
+}
+
+.status-card__stand {
+  grid-column: 1 / -1;
+  color: #5b6472;
+  font-size: 13px;
+}
+
+/* Ausgegrauter Karten-Zustand (503): Text #5b6472 (≈ 6:1); der Punkt trägt
+   idle-Gau über dotColor() — bleibt im vorhandenen Farbvokabular. */
+.status-card--offline {
   color: #5b6472;
 }
 
@@ -150,6 +225,13 @@ button:focus-visible {
     margin: 0 0 16px;
     font-size: 20px;
     font-weight: 600;
+  }
+
+  /* Desktop: Badge in der Seitenleiste unter dem App-Titel (§2a). */
+  .nav .sim-badge {
+    display: inline-block;
+    align-self: flex-start;
+    margin: 0 0 16px;
   }
 
   .nav-item {

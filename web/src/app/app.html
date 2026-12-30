@@ -1,6 +1,9 @@
 <div class="app">
   <nav class="nav" aria-label="Hauptnavigation">
     <p class="nav-title">Roborock Local</p>
+    @if (robotMode() === 'simulator') {
+      <span class="sim-badge">Simulator</span>
+    }
     <button
       type="button"
       id="tab-start"
@@ -53,17 +56,27 @@
   <div class="main-column">
     <header class="title-bar">
       <h1>Roborock Local</h1>
+      @if (robotMode() === 'simulator') {
+        <span class="sim-badge">Simulator</span>
+      }
     </header>
 
-    @if (serviceState() !== null) {
+    @if (serviceState() !== null || robotOffline()) {
       <div class="banner-area">
-        @if (serviceState() === 'ok') {
-          <p class="banner banner-ok" role="status">Dienst ok</p>
-        } @else {
-          <div class="banner banner-error" role="alert">
-            <span>Dienst nicht erreichbar</span>
-            <button type="button" (click)="refresh()">Erneut versuchen</button>
+        @if (robotOffline()) {
+          <div class="banner banner-offline robot-banner" role="alert">
+            <span>{{ robotBannerText() }}</span>
           </div>
+        }
+        @if (serviceState() !== null) {
+          @if (serviceState() === 'ok') {
+            <p class="banner banner-ok" role="status">Dienst ok</p>
+          } @else {
+            <div class="banner banner-error" role="alert">
+              <span>Dienst nicht erreichbar</span>
+              <button type="button" (click)="refresh()">Erneut versuchen</button>
+            </div>
+          }
         }
       </div>
     }
@@ -71,7 +84,18 @@
     <main class="content">
       @switch (activeView()) {
         @case ('start') {
-          <p class="placeholder">Roboter-Anzeige folgt mit C01.</p>
+          @if (robotStatus() === null) {
+            <p class="placeholder">Status wird geladen …</p>
+          } @else {
+            <div class="status-card" [class.status-card--offline]="robotOffline()">
+              <div class="status-card__state">
+                <span class="status-dot" [style.background]="dotColor()" aria-hidden="true"></span>
+                <span>{{ stateLabel(robotStatus()!.state) }}</span>
+              </div>
+              <span class="status-card__battery">Batterie {{ robotStatus()!.battery_percent }} %</span>
+              <span class="status-card__stand">Stand: {{ formatTime(robotStand()!) }}</span>
+            </div>
+          }
         }
         @case ('karte') {
           <p class="placeholder">Karte folgt mit C03.</p>

@@ -48,14 +48,15 @@ test('Layout-Form je Viewport: Smartphone Bottom-Leiste, Desktop Seitenleiste (�
   }
 });
 
-test('Start-Anzeige ehrlich: Platzhalter sichtbar, kein erfundener Gerätezustand, Badge verborgen (§2)', async ({ page }) => {
-  // Abschlussreview B02 (Reviewer 1 F2 + Reviewer 2 F1): Akzeptanzfall 2 verlangt
-  // „kein erfundener Gerätezustand" und „Badge verborgen" — jetzt als Repo-Test,
-  // nicht nur als Bau-/Safari-Beleg. Der Badge-Slot kippt, sobald C01 ihn einführt.
+test('Start-Anzeige ehrlich: echter Gerätezustand aus dem Backend, Badge bei Simulator (C01.2)', async ({ page }) => {
+  // C01.2 ersetzt den Platzhalter: die Start-Ansicht zeigt echte Werte aus
+  // /api/status (oder den Roboter-Banner bei Verbindungsverlust — beides ehrlich,
+  // kein erfundener Zustand). Der Badge-Slot ist jetzt belegt: echtes Backend =
+  // Simulator, also Badge sichtbar (200 und 503 tragen das mode-Feld).
   await page.goto('/');
-  await expect(page.getByText('Roboter-Anzeige folgt mit C01.')).toBeVisible();
-  await expect(page.getByText(/Simulator|Akku|Basis|Modus/)).toHaveCount(0);
-  await expect(page.locator('.sim-badge')).toHaveCount(0);
+  await expect(page.getByText('Roboter-Anzeige folgt mit C01.')).toHaveCount(0);
+  await expect(page.locator('.status-card').or(page.locator('.robot-banner'))).toBeVisible();
+  await expect(page.locator('.sim-badge:visible')).toBeVisible();
 });
 
 test('focus-visible-Ring 2px Akzentfarbe auf Tabs (§2b)', async ({ page }) => {

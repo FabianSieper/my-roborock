@@ -3,26 +3,25 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **C01 (Simulator)** — **Plan GEPRÜFT (Rev 2)**, C01.1 Backend
-  fertig. C01.2 UI-Entwurf Rev 2committed (`1ce92ca`): beide UI-Reviewer ÄNDERN
-  (eng), **alle 10 Befunde übernommen** (Gating `serviceState() || robotOffline()`,
-  Ausgrau-Hook `status-card--offline` + Punktfarbe `#9ca3af`, Wording
-  „Keine Verbindung zum Roboter", Banner-Persistenz = ein Element, Tests 9–11,
-  Desktop volle Breite). **Re-Check-Kurzzüge an beide Reviewer laufen** (Befund-
-  für-Befund-Nachweis, kein Vollreview). Teilaufgaben C01.1–C01.3.
-  **B05 GEPRÜFT** (4963286: LAN-Smoke 10/10, arch=arm64, README-Abschnitt,
-  Review-Korrekturen). **B04 GEPRÜFT** (f5bf0e8).
-- B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
-  → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
-  no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: Re-Check-Ergebnisse abwarten → bei FREIGABE Implementierung
-  C01.2 (`web/src/app/robot.ts` + `robot.service.ts`, 5-s-Polling + persistiertes
-  Modus-Signal in `app.ts`, Badge/Karte/Banner in `app.html`/`app.css`,
-  `web/tests/robot.spec.ts` beide Viewports) + Munim/Safari-Durchlauf. Danach
-  C01.3 (Abschlussreview + Taskfile-Modus-Lücke).
+- Aktive Aufgabe: **C01 (Simulator)** — C01.1 Backend GEPRÜFT (`137377f`,
+  pytest 18/18). **C01.2 UI implementiert und bestanden**: `robot.ts`/
+  `robot.service.ts`/`app.ts`/`app.html`/`app.css` + `robot.spec.ts` (11 Fälle ×
+  2 Viewports); `task test` **44 passed** (pytest 18 + Playwright 26);
+  Munim/Safari-Durchlauf **BESTANDEN** (breit + schmal: Badge, Roboter-Banner +
+  Ausgrau-Karte im 5-s-Takt, Navigation, Banner-Persistenz). Commit folgt.
+- **Neue Nutzeranforderung 2026-12-30 → Aufgabe D00**: UI-Relaunch — so viel
+  wie möglich gleichzeitig anzeigen, gleichzeitig übersichtlich bleiben,
+  Informationen smart darstellen (auch am Handy gut anschaubar), optisch modern,
+  farbige Akzente, ruhig Dark-Mode-only. D00 braucht eigenen Entwurf + zwei
+  UI-Reviewer vor Umsetzung; strukturelle Bedienentscheidungen (Banner-Priorität,
+  Badge, Gating) bleiben gültig, sofern der Entwurf sie nicht ändert.
+- Nächste Aktion: **C01.3** (Taskfile-Modus-Lücke fixen + Abschlussreview mit
+  zwei kritischen Subagenten parallel + STATUS/Matrix-Abschluss), danach D00.
+- Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
+  B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: C01.2 Entwurf Rev 2 (`1ce92ca`, committed + gepusht,
-  Arbeitsbaum sauber). Nächster Test: Re-Check-Reviewer → Implementierung.
+- Letzter stabiler Stand: C01.2 Implementierung (Commit folgt); davor `3715937`
+  (Entwurf Rev 3, committed + gepusht). Nächster Test: C01.3-Abschlussreview.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -42,9 +41,10 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2); C01.1 Backend fertig (137377f, pytest 18/18); C01.2 UI-Entwurf Rev 2 (`1ce92ca`), alle 10 Review-Befunde übernommen, Re-Check-Kurzzüge an beide Reviewer laufen. |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 fertig (137377f, pytest 18/18); C01.2 UI implementiert + bestanden (44 Tests grün, Safari-Durchlauf bestanden); Rest: C01.3 (Taskfile-Modus-Lücke + Abschlussreview). |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
+| D00 | OFFEN | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. Eigener Entwurf, zwei UI-Reviewer, dann Umsetzung über Navigation + alle drei Ansichten. |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
@@ -56,7 +56,7 @@ Pro Spalte OFFEN durch GEPRÜFT mit Prüf-ID oder BLOCKIERT mit Grund ersetzen. 
 
 | ID | Abnahme | Simulator + UI | Echtes Gerät offline |
 |---|---|---|---|
-| F01 | Status, Akku, Tätigkeit, Verbindungszustand und Aktualität anzeigen. Veraltete Werte sichtbar machen. | OFFEN | OFFEN |
+| F01 | Status, Akku, Tätigkeit, Verbindungszustand und Aktualität anzeigen. Veraltete Werte sichtbar machen. | GEPRÜFT (C01.2: Status/Akku/Tätigkeit/Verbindung + Stand-Zeitstempel; Veraltet-Banner bleibt offen → D01) | OFFEN |
 | F02 | Reinigung starten. Doppelklick löst nur einen Auftrag aus. | OFFEN | OFFEN |
 | F03 | Laufende Reinigung pausieren und fortsetzen. Zustand am Gerät bestätigen. | OFFEN | OFFEN |
 | F04 | Rückkehr zur Basis auslösen. Rückfahrt und angedockten Zustand unterscheiden. | OFFEN | OFFEN |
@@ -215,11 +215,9 @@ Vollreview implementationfreigabefähig):
 
 **Status**: **GEPRÜFT (Rev 2)** — C01.1 Backend fertig (137377f, pytest 18/18,
 Muster 200×4/503/200 live belegt, `device`-Startup-Fehler live). C01.2:
-UI-Entwurf `docs/ui-entwurf-c01-status.md` Rev 2committed (`1ce92ca`);
-UI-Review 1+2 (zwei kritische Subagenten parallel, frischer Kontext): beide
-**ÄNDERN** (eng), **alle 10 Befunde übernommen** — Details im Entwurf §7 und im
-C01.2-Prüfprotokoll unten. README-Modus-Doku fertig (23ff8fa).
-**Re-Check-Kurzzüge** an beide Reviewer laufen (Befund-für-Befund-Nachweis).
+Entwurf Rev 3 (`3715937`); Re-Check-Kurzzüge erledigt (R1 FREIGABE, R2 ÄNDERN
+eng — Rev 3 erfüllt beide); **Implementierung fertig und bestanden**
+(44 Tests grün, Munim/Safari-Durchlauf bestanden, siehe C01.2-Prüfprotokoll).
 **Offener Punkt für C01.3**: `task status` zeigt den Modus noch als Platzhalter
 (Taskfile.yml Zeile ~119) — Verdrahtung auf echten Modus nachziehen (Taskfile
 steht nicht im freigegebenen C01-Dateumfang, daher hier als Lücke markiert).
@@ -968,6 +966,7 @@ Datum | ID | Entscheidung oder offene Annahme | Begründung | Quelle mit Revisio
 2026-12-30 | A01 | Roborock-Kontozugangsdaten liegen in `.env` (nicht committet, per .gitignore ausgeschlossen); Nutzer will sie nie im Repo | Nutzeranweisung 2026-12-30 | `.env`, `.gitignore` | C02/Einrichtung liest aus `.env`; kein Passwort in getrackten Dateien
 2026-12-30 | A01 | Fabians Roboter: Qrevo Pro (App 4.78.02), im WLAN. Qrevo Pro = V1-Protokollfamilie | Direkter Beleg: `roborock/const.py:54` (`ROBOROCK_QREVO_PRO = "roborock.vacuum.a101"`), `roborock/data/code_mappings.py:216` (a101 → PEARLS) | Nutzerantwort + Beleg | LAN-Statusweg S1 gilt; Kartenweg A02-Entscheidung; Roboter-Firmware noch offen
 2026-12-30 | Workflow | Jedes Frontend-Inkrement bekommt Playwright-Integrationstests (Touch- und Desktop-Viewport) als dauerhafte Abdeckung | Nutzeranweisung 2026-12-30; ergänzt in AGENTS.md Schritt 4 | AGENTS.md, STATUS.md | B01a/B02/B03 und alle weiteren UI-Schritte brauchen die Playwright-Suite im Repo; `task test` bzw. ein eigener Test-Task muss sie einschließen
+2026-12-30 | D00 | UI-Grundrichtung: **Dark-Mode-only**, optisch modern mit farbigen Akzenten, möglichst viel gleichzeitig anzeigen bei bleibender Übersichtlichkeit, Informationen smart darstellen (Handy zuerst) | Nutzeranforderung 2026-12-30 | Nutzeranweisung | Ersetzt das helle Farbschema aus `docs/ui-entwurf.md` als visuelle Basis; strukturelle Bedienentscheidungen (Banner-Priorität Offline > Veraltet, Badge = Modus-Kennzeichnung, Gating, Tastaturbedienung) bleiben gültig, sofern der D00-Entwurf sie nicht ändert |
 
 ## Prüfprotokoll und Fortschritt
 
@@ -1564,4 +1563,57 @@ Reviewer 2 (Schwerpunkte: Eindeutigkeit der Zustände + Umsetzungstauglichkeit):
 
 **Urteil nach Übernahme**: R2 = ohne Vollreview freigabefähig; R1 forderte
 „erneut vorlegen" und R1-1/R1-2 tragen geändertes Verhalten → Kurzzug an beide
-Reviewer (Befund-für-Befund-Nachweis), Urteil ausstehend.
+Reviewer (Befund-für-Befund-Nachweis).
+
+**Re-Check-Kurzzüge**: R1 **FREIGABE**, R2 **ÄNDERN (eng)** — Rev 3 erfüllt
+beide; kein Vollreview nötig (Befund-für-Befund-Nachweis jeweils erbracht).
+
+### C01.2-Prüfprotokoll (2026-12-30, Umsetzung + Munim/Safari-Abnahme)
+
+**Umsetzung** (TDD, rot → grün): `web/src/app/robot.ts` (Vertrags-Spiegel:
+`RobotState`/`RobotMode`/`RobotStatus`/`RobotStatusResponse`/`RobotPollResult`,
+`readMode`, `isRobotStatusResponse`), `web/src/app/robot.service.ts` (`poll()`
+mit Mode-Signal-Extraktion aus `HttpErrorResponse.error` im Fehlerpfad),
+`app.ts` (Signals `robotMode`/`robotStatus`/`robotStand`/`robotOffline`,
+`STATE_LABELS`, `STATE_DOT_COLORS`, 5-s-`setInterval`-Polling,
+`robotBannerText`, `formatTime`), `app.html`/`app.css` (Badge in `.nav`
+desktop + `.title-bar` mobile, Banner-Stack mit `robot-banner` oben,
+Statuskarte mit `status-card--offline`-Hook, Lade-Platzhalter).
+
+**Rot-Belege + Zwischenfixes**: `robot.spec.ts` (11 Fälle × 2 Viewports)
+zuerst geschrieben, je Fall aus erwartetem Grund rot. Zwei Fixe beim Grünwerden:
+(1) Mode-Signal bei 503 ging verloren — plain `catchError` warf den Body weg →
+Extraktion im Fehlerpfad (`catchError` mit `HttpErrorResponse.error`);
+(2) negativer Zeitstempel-Check nutzt `not.toHaveText(/…/)` (Locator-Native —
+`not.toMatch` erhält einen Locator, keinen String).
+
+**Tests**: `task test` → **44 passed** (pytest 18 + Playwright 26 = 11 robot-
+Fälle + 5 navigation/health-Fälle × 2 Viewports). `navigation.spec.ts`-Test
+„Start-Anzeige ehrlich" auf C01-Wirklichkeit umgeschrieben (Karte-oder-Banner +
+Badge sichtbar, Platzhalter weg).
+
+**Container-Beleg**: `task build` (Image `8103752f086b`, Tag
+`roborock-local:latest`) + `ROBOROCK_SIMULATOR_INTERRUPT_EVERY=2 task run`;
+Container liefert Bundle `main-XDL34INY.js`; `/api/status` wechselt 200/503 wie
+erwartet. Pitfall bestätigt: laufender Stack shadowed Port 8000 → Frisch-Pfad =
+`task stop` → `task test` → `task build` → `task run`.
+
+**Munim/Safari-Durchlauf** (2026-12-30, echtes Safari, Bundle `main-XDL34INY.js`
+per DOM-Check bestätigt):
+- Blocker-Auflösung: Mac war am Sperrbildschirm (Screens zeigten nur Wallpaper,
+  Fenster nicht composited; `do JavaScript` lief trotzdem) → Nutzer hat
+  entsperrt; danach volle Sichtprüfung möglich.
+- **Breit (1280×800)**: Seitenleiste mit „Simulator"-Badge unter dem
+  App-Titel; Statuskarte (Zustand „Bereit"/„Rückkehr zur Basis", „Batterie
+  98 %", Stand HH:MM:SS); „Dienst ok"-Banner; DOM-Loop über 14 s belegt den
+  Wechsel: `robot-banner` + `status-card--offline` + ausgegraute Punktfarbe
+  erscheinen/verschwinden im 5-s-Takt (Interrupt every 2 → Banner in jeder
+  zweiten Poll-Runde), Banner-Text exakt „Keine Verbindung zum Roboter —
+  letzter bekannter Stand: …", kein Retry-Button.
+- **Schmal (390×800)**: Titelzeile mit Badge rechts; Roboter-Banner oben,
+  „Dienst ok" darunter, Karte-Platzhalter „Karte folgt mit C03."; Bottom-Nav
+  mit aktivem Tab; Nav-Klick auf „Karte" → Platzhalterwechsel, Shell bleibt
+  erhalten, Badge persistent.
+- Urteil: **BESTANDEN** — Badge, Roboter-Banner, Ausgrau-Karte und Navigation
+  in beiden Breiten beobachtet; Playwright bleibt die dauerhafte Abdeckung.
+- Nächste Aktion: C01.3 (Taskfile-Modus-Lücke + Abschlussreview).
