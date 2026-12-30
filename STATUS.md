@@ -3,13 +3,14 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B01a — UI-Gesamtentwurf (AKTIV). Entwurf `docs/ui-entwurf.md` Revision 3
-  (final): Rev 2 + alle Re-Review-Befunde beider Reviewer (je ÄNDERN eng, N1–N4 jeweils
-  übernommen). Kurze Verifikations-Durchläufe laufen.
-- Nächste Aktion: Verifikations-Urteile abwarten → bei beidseitiger FREIGABE B01a auf GEPRÜFT;
-  dann Umsetzung in B02 (Angular) mit Playwright-Suite und Munim/Safari-Durchlauf.
+- Aktive Aufgabe: B02 — Angular zeigt echten Health-Zustand + verständlichen
+  Verbindungsfehler (AKTIV ab jetzt; Plan wird geschrieben). B01a **GEPRÜFT**: Entwurf
+  `docs/ui-entwurf.md` Rev 3 final, beide Reviewer je ÄNDERN (eng) in der Verifikation, alle
+  Korrekturen (M1–M3 / N5–N7) angewandt, „freigabefähig ohne erneuten Review".
+- Nächste Aktion: B02-Plan schreiben → zwei kritische Subagenten parallel → bei Freigabe
+  Umsetzung (Angular-Scaffold + Health-Anzeige + Playwright-Suite + Munim/Safari-Durchlauf).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 82940b1 (Rev 2). Uncommitet: Rev 3 (N1–N4-Fixes) + STATUS. Nächster Test: Verifikations-Urteile.
+- Letzter stabiler Stand: Commit bbc83da (Rev 3). Uncommitet: M1–M3/N5–N7-Fixes + STATUS. Nächster Test: B02-Planreview.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -24,7 +25,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | GEPRÜFT | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | GEPRÜFT | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
-| B01a | AKTIV | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch zwei kritische UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
+| B01a | GEPRÜFT | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch zwei kritische UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | OFFEN | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | OFFEN | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | OFFEN | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
@@ -355,7 +356,7 @@ Urteil **ÄNDERN** — drei Korrekturen, kein Akzeptanzfall gekippt:
   keine Kollision mit B03/B04. „Nach Korrekturen implementationfreigabefähig ohne erneuten
   Vollreview."
 
-### B01a · UI-Gesamtentwurf (vor erstem UI-Code) — AKTIV
+### B01a · UI-Gesamtentwurf (vor erstem UI-Code) — GEPRÜFT
 
 **Beobachtbares Ergebnis**: Prüfbare Gesamtentwurf-Datei `docs/ui-entwurf.md` (ohne
 Produktivcode) mit Anordnung, visueller Gewichtung, Beschriftungen, Farben, Abständen und
@@ -452,6 +453,26 @@ Befunde 1–4 + Minor behoben; vier neue lokale Punkte:
 inkl. F21/F34/F23-Aktion; §5 vier Zeilen-Varianten + F11/F27-Zeile + Gruppenzuordnung mit
 Varianten-Labels für jede Zeile; Skizzen 1:1 konsistent; §6 A2b-Label; §7 Tests 13/14
 präzisiert). Kurze Verifikations-Durchläufe beider Reviewer (nur §5, §3b, Skizzen) laufen.
+
+**Verifikation 1** (Fortsetzung Reviewer-1-Session): Urteil **ÄNDERN (enger Schnitt)** —
+N1–N3 + Randnotiz inhaltlich behoben; drei Ein-Zeilen-Korrekturen:
+- M1: `Aktion` war keine definierte Variante (Test 14 prüft nur vier) → fünfte Variante
+  `Aktion` in §5 definiert + Test 14 erweitert. → übernommen.
+- M2: §3b „Zwei Klassen" bei drei → „Drei Klassen". → übernommen.
+- M3: Gruppen-Cap ~5 vs. Gruppe 1 mit 7 Zeilen → Cap mit benannter Ausnahme (durchgängig
+  ein Thema). → übernommen.
+
+**Verifikation 2** (Fortsetzung Reviewer-2-Session): Urteil **ÄNDERN (sehr enger Schnitt)** —
+N1–N4 vollständig behoben; Nachzieher:
+- N5 (= M1): `Aktion` ohne Definition → durch fünfte Variante + Test-14-Erweiterung gedeckt.
+  → übernommen.
+- N6 (= M2): „Zwei Klassen" → „Drei Klassen". → übernommen.
+- N7 (optional): Historie (F22) ohne Varianten-Label → als benannte Ausnahme (Anzeige-Liste)
+  in §5 + Test 14 geführt. → übernommen.
+
+**Urteil B01a**: beide Reviewer stufen den Stand nach diesen Korrekturen als **freigabefähig
+ohne erneuten Review** ein. Alle Korrekturen sind angewandt → **B01a GEPRÜFT**. Entwurf
+`docs/ui-entwurf.md` Rev 3 (final) ist die normative Grundlage für B02ff.
 
 ## Entscheidungen und Quellen
 
@@ -632,3 +653,20 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
     Socket-Block-Grenze im Fixture-Docstring — erledigt; B3 Übergabe-Block — nach diesem
     Commit erledigt.
 - Ergebnis: B01 → **GEPRÜFT**. Commit + Push folgen.
+
+2026-12-30 / B01a / Entwürfe bf0ca74 → 82940b1 (Rev 2) → bbc83da (Rev 3) → finaler Stand /
+`docs/ui-entwurf.md`, STATUS.md
+- UI-Gesamtentwurf ohne Produktivcode: Globales Farbschema (BG/Text-Paare, alle ≥ 4,5:1
+  rechnerisch geprüft), Navigation Smartphone (Bottom-Tabs) / Desktop (Seitenleiste),
+  Start-/Karten-/Einstellungen-Ansatz mit ASCII-Skizzen je Viewport, 11 Bedienabläufe A1–A10,
+  14 abgeleitete Abnahmetests, ehrliche offene Punkte (Raum-Namen/Cloud, Kartenweg C03,
+  F08-Übernahme, F09-Kombinationen).
+- Review-Kette: UI-Review 1+2 (je ÄNDERN, B1–B7 + R2-1–R2-4 + Minors) → Rev 2 → Re-Review 1+2
+  (je ÄNDERN eng, N1–N4) → Rev 3 → Verifikation 1+2 (je ÄNDERN eng, M1–M3 / N5–N7) → finale
+  Korrekturen angewandt. Beide Reviewer: „freigabefähig ohne erneuten Review".
+- Kernentscheidungen im Entwurf: Semantik-Zweiteilung §3b (Auftragsparameter = lokal bis
+  Start / Geräte-+Dock-Einstellungen = Sofort-Befehl / Aktionen = Start/Stop); fünf
+  Zeilen-Varianten mit Hide-Policy für fehlende runtime-Bits (keine toten Schalter);
+  Banner-Priorität Offline > Veraltet (+ transiente Banners als eigene Kategorie);
+  Simulator-Badge = Modus-Kennzeichnung in beiden Viewports; Tastaturbedienung §2b.
+- Ergebnis: B01a → **GEPRÜFT**. Nächste Aktion: B02-Plan + Planreview (zwei Subagenten).

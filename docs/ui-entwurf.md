@@ -134,7 +134,7 @@ Reihenfolge wie Smartphone; nur Breite/Navigation ändern sich.
 
 ### 3b. Semantik der Einstellungen (B2/R2-3: eine Semantik, keine Widersprüche)
 
-Zwei Klassen, klar getrennt:
+Drei Klassen, klar getrennt:
 1. **Auftragsparameter** (Saugleistung F08, Wasserfluss F09, Durchgänge F10, Routenart F11,
    Modus F12, benutzerdefinierter Modus F27): lokale Auswahl, **wird mit dem Start-Befehl
    übertragen** (F08: „übertragen und wirksame Einstellung prüfen"). Wechsel im Idle sendet
@@ -179,11 +179,13 @@ Zwei Klassen, klar getrennt:
 
 ## 5. Ansicht „Einstellungen"
 
-**Vier Zeilen-Varianten** (jeder Eintrag hat genau eine):
+**Fünf Zeilen-Varianten** (jeder Eintrag hat genau eine):
 - `Steuerung` — Label + Steuerung (Switch/Select/Stepper); sofortiger Befehl (§3b-Klasse 2).
 - `Auftragsparameter` — Label + Steuerung; **lokale Auswahl, wird mit dem Start-Befehl
   übertragen, kein Sofort-Befehl** (§3b-Klasse 1). Ein geteilter Auswahl-Zustand zwischen
   Start-Picker (§3) und Einstellungs-Zeile — eine Quelle der Wahrheit.
+- `Aktion` — Label + Start/Stop-Button (§3b-Klasse 3); sofortiger Befehl mit busy-Zustand
+  und Bestätigung wie §2 (F23 Kamera-Preview).
 - `Status-only` — Label + Wert, **kein** Schalter, kein Befehl (F32 Wassernachfüllung,
   F33 FlexiArm-Verhalten).
 - `Hinweis` — Label + Text „verfügbar nach Gerätetest" bzw. „nicht unterstützt", kein Befehl
@@ -234,8 +236,9 @@ Smartphone (Einstellungen, gruppierte Listen):      Desktop (gleiche Gruppen als
 └───────────────────────────────┘
 ```
 
-Gruppenzuordnung (max. ~5 Zeilen pro Gruppe, R2-Befund 1; Desktop-Skizze spiegelt diese
-Gruppen 1:1 ohne Duplikate):
+Gruppenzuordnung (max. ~5 Zeilen pro Gruppe, R2-Befund 1 — Ausnahme: Gruppe 1 Reinigung mit
+7 Zeilen, durchgängig ein Thema `Auftragsparameter` + eine `Steuerung`-Zeile; Desktop-Skizze
+spiegelt diese Gruppen 1:1 ohne Duplikate):
 1. **Reinigung** — Saugleistung (F08), Wasserfluss (F09), Durchgänge (F10), Modus (F12),
    Routenart (F11), eigener Modus Clean-then-Mop/Segment (F27) — alle `Auftragsparameter`
    (§3b-Klasse 1, geteilter Zustand mit dem Start-Picker); Schmutzerkennung (F34, runtime-Bit,
@@ -253,7 +256,8 @@ Gruppen 1:1 ohne Duplikate):
 6. **Historie** — Auftragsliste: Datum, Dauer, Fläche (F22).
 7. **Zeitplan & Routinen** — F30 (`Hinweis`), F28 (`Hinweis`, Cloud-Lücke), F31 (`Hinweis`:
    automatisch, Lücke).
-F29 erscheint nicht (Modellbeleg). F09-Kombinationsprüfung („unzulässige Kombinationen
+F29 erscheint nicht (Modellbeleg). **Historie (F22) ist eine Anzeige-Liste** (Datum · Dauer ·
+Fläche), keine Steuerungszeile — in Test 14 als Ausnahme geführt. F09-Kombinationsprüfung („unzulässige Kombinationen
 verhindern", z. B. Wasser × Modus): Kombinations-Regeln folgen mit der Umsetzung als eigener
 Prüfschritt (offener Punkt, §8).
 
@@ -302,8 +306,9 @@ Prüfschritt (offener Punkt, §8).
     ein** Banner-Zustand (keiner bei {idle, online-frisch}; Priorität Offline > Veraltet) +
     Badge-Konsistenz; Kontrast der vier BG/Text-Paare ≥ 4,5:1 (rechnerisch im Test).
 14. Zeilen-Mapping: Bei simuliertem Status ohne runtime-Bit ist die Zeile nicht gerendert;
-    jede gerenderte Zeile hat genau eine Variante (Steuerung/Auftragsparameter/Status-only/
-    Hinweis); Matrix-F-IDs ↔ gerenderte Zeilen als Mapping-Test.
+    jede gerenderte Zeile hat genau eine Variante (Steuerung/Auftragsparameter/Aktion/
+    Status-only/Hinweis); Historie (F22) ist die benannte Ausnahme (Anzeige-Liste, kein
+    Varianten-Label); Matrix-F-IDs ↔ gerenderte Zeilen als Mapping-Test.
 
 ## 8. Offene Punkte (ehrlich)
 
