@@ -336,8 +336,43 @@ README-`save`/`load`-Weg pinnen darauf. Test: Repo in anders benanntes Verzeichn
   stop-vs-down-Datenfrage) als README-Pflichten übernommen. Beide Reviewer: nach
   Umsetzung ohne Vollreview freigabefähig → direkt Umsetzung.
 
-**Status**: Rev 2 gefasst; Umsetzung offen. Nächste Aktion: Taskfile.yml + README.md
-+ compose.yaml-Image-Feld, dann Akzeptanzfälle, dann Abschlussreview.
+**Status**: GEPRÜFT (f5bf0e8, gepusht). Abschlussreview: R1 ÄNDERN (F1–F6 umgesetzt +
+re-verifiziert), R2 ÄNDERN (Befund A Escaping-Fix + Abnahmetest Port-blockiert bestanden;
+Befund B README-Satz). Finale Regression: pytest 5, Playwright 22, Lebenszyklus clean.
+
+### B05 · Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen
+
+**Beobachtbares Ergebnis**: Das linux/arm64-Image läuft auf diesem Host und ist vom LAN
+aus erreichbar (Health, Titel, Assets same-origin über die LAN-IP, nicht nur
+127.0.0.1). Architektur und Testumgebung sind dokumentiert. Echter Pi-Test (Startzeit,
+Speicher, LAN von einem zweiten Gerät) als eigener Nachweis — bei fehlendem Zugriff
+BLOCKIERT mit konkreter Anfrage.
+
+**Betroffene Dateien**: `compose.yaml`/`Dockerfile` (nur Prüfung, kein Neubau erwartet),
+`README.md` (Architektur-/Testumgebungs-Abschnitt), STATUS.md.
+
+**Akzeptanzfälle** (max. 3):
+1. LAN-Erreichbarkeit: `task run` → `curl http://<lan-ip>:8000/api/health` = 200
+   `{"status":"ok"}`; Titel + ein Asset über die LAN-IP 200 same-origin; Playwright-
+   Smoke gegen die LAN-IP (kurzer einmaliger Lauf, kein dauerhafter Test).
+2. Architektur-Beleg: `docker image inspect roborock-local:latest` → arch=arm64;
+   Build auf diesem Host nativ (Apple Silicon) — Emulation nur für x86-Hosts;
+   README nennt Architektur + Testumgebung (Mac/Colima arm64 vs. Pi arm64).
+3. Pi-Test: `task run` auf dem Pi + LAN-Zugriff von einem zweiten Gerät; Startzeit +
+   Speicher gemessen. Fehlt SSH-Zugriff/Hostname → BLOCKIERT, Anfrage an den Nutzer,
+   unabhängige Teilschritte (1+2) laufen trotzdem.
+
+**Prüfkommandos**: `uname -m`; `ipconfig getifaddr en0`; `task run`; `curl` gegen die
+LAN-IP; `docker image inspect -f '{{.Architecture}}' roborock-local:latest`;
+`docker stats --no-stream`; auf dem Pi: `task run` + `time`/`systemctl`-freie Messung.
+
+**Entscheidungen im Plan** (für Reviewer):
+- Kein buildx-Neubau nötig:compose-`platform: linux/arm64` + nativer arm64-Host
+  (Mac Apple Silicon) → Bild ist bereits Pi-tauglich; B03 hat arch=arm64 belegt.
+- LAN-Check über die echte LAN-IP des Mac (Bind 0.0.0.0 belegt: compose-Port
+  `8000:8000` ohne Host-IP-Bindung); zweites Gerät erst bei Pi/Zugriff.
+- Startzeit/Speicher auf dem Pi nur mit echten Messwerten; keine Behauptung ohne
+  Hardware (Leitplanke).
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
