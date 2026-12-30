@@ -10,6 +10,10 @@ Belege aus STATUS.md (C01 Rev 2):
 - Zwei Instanzen haben unabhängige Zähler/Zustände.
 - Modus: Default `simulator`; `device` → Startup-Fehler mit C02-Verweis;
   unbekannter Wert → Startup-Fehler (fail fast, kein stiller Fallback).
+- Der Fail-fast greift beim tatsächlichen Modul-Start (Import von server.app),
+  nicht nur bei resolve_mode() (Abschlussreview C01 R2-F3).
+- Batteriebereich 0–100 steht im Vertrag selbst (Field-Beschränkung,
+  Abschlussreview C01 R2-F4) — nicht nur im Simulator-Clamp.
 
 Zustandsnamen und Batterie-Vokabular sind an python-roborock v7.42.4 gemappt
 (`RoborockStateCode` idle/cleaning/returning_home/charging; `StatusV2.battery`
@@ -20,9 +24,10 @@ gegen ihre Enums folgt dann.
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from server.app import app, build_provider, get_provider, resolve_mode
-from server.robot import RobotState, RobotUnreachableError, SimulatedRobot
+from server.robot import RobotState, RobotStatus, RobotUnreachableError, SimulatedRobot
 
 
 def _sequence(robot: SimulatedRobot, count: int) -> list[tuple[RobotState, int]]:
@@ -104,10 +109,44 @@ def test_device_mode_fails_fast_with_c02_reference(monkeypatch):
         resolve_mode()
 
 
+def test_device_mode_fails_fast_on_actual_start(monkeypatch):
+    """Abschlussreview C01 R2-F3: der Fail-fast kippt den echten Start.
+
+    `server.app` baut den Provider beim Import (Modul-Ebene) — dieser Test
+    weist nach, dass ROBOROCK_MODE=device dort kippt, nicht nur bei
+    resolve_mode() direkt. Danach wird der Stand wiederhergestellt.
+    """
+    import importlib
+
+    import server.app as app_module
+
+    monkeypatch.setenv("ROBOROCK_MODE", "device")
+    with pytest.raises(RuntimeError, match="C02"):
+        importlib.reload(app_module)
+    # Wiederherstellen: Env zurücksetzen, Modul frisch laden.
+    monkeypatch.delenv("ROBOROCK_MODE", raising=False)
+    importlib.reload(app_module)
+
+
 def test_unknown_mode_fails_fast(monkeypatch):
     monkeypatch.setenv("ROBOROCK_MODE", "wasserwerfer")
     with pytest.raises(RuntimeError, match="wasserwerfer"):
         resolve_mode()
+
+
+def test_battery_range_is_enforced_in_the_contract():
+    """Abschlussreview C01 R2-F4: 0–100 erzwingt der Vertrag selbst.
+
+    Der Simulator clampet zwar, aber ein reales Gerät könnte still aus dem
+    Raster fallen — pydantic-Validierung macht den Bruch laut (500 statt
+    stiller Fehlwert).
+    """
+    assert RobotStatus(state=RobotState.IDLE, battery_percent=0).battery_percent == 0
+    assert RobotStatus(state=RobotState.IDLE, battery_percent=100).battery_percent == 100
+    with pytest.raises(ValidationError):
+        RobotStatus(state=RobotState.IDLE, battery_percent=150)
+    with pytest.raises(ValidationError):
+        RobotStatus(state=RobotState.IDLE, battery_percent=-1)
 
 
 def test_interrupt_interval_comes_from_env(monkeypatch):

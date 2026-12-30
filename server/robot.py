@@ -25,7 +25,7 @@ gegen ihre Enums folgt dann.
 from enum import Enum
 from typing import Literal, Protocol
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 #: Modus-Marker im Vertrag — heute gültig nur "simulator" ("device" ab C02).
 RobotMode = Literal["simulator", "device"]
@@ -58,11 +58,13 @@ _BATTERY_DELTA = {
 
 
 class RobotStatus(BaseModel):
-    """Status-Schnappschuss. `battery_percent`: 0–100 — Simulator nie None,
-    echtes Gerät kann `None` liefern (C02 mappt dann; siehe Modul-Doku)."""
+    """Status-Schnappschuss. `battery_percent`: 0–100 — Bereich steht im
+    Vertrag (Abschlussreview C01 R2-F4), nicht nur im Simulator-Clamp: ein
+    reales Gerät könnte sonst still aus dem Raster fallen. Simulator nie
+    None; echtes Gerät kann `None` liefern (C02 mappt dann; siehe Modul-Doku)."""
 
     state: RobotState
-    battery_percent: int
+    battery_percent: int = Field(ge=0, le=100)
 
 
 class RobotUnreachableError(RuntimeError):

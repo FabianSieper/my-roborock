@@ -42,7 +42,8 @@ export function readMode(value: unknown): RobotMode | null {
 }
 
 /** 200-Body mit gültigem robot-Teil: state im Vokabular + Ganzzahl-Batterie
- *  (Spiegel der Tiefe des Vertrags in server/robot.py). */
+ *  im Bereich 0–100 (Spiegel der Tiefe des Vertrags in server/robot.py;
+ *  Bereich steht dort seit Abschlussreview C01 R2-F4 als Field-Beschränkung). */
 export function isRobotStatusResponse(value: unknown): value is RobotStatusResponse {
   if (readMode(value) === null) {
     return false;
@@ -56,6 +57,8 @@ export function isRobotStatusResponse(value: unknown): value is RobotStatusRespo
     typeof state === 'string' &&
     STATE_VOCABULARY.includes(state) &&
     typeof battery_percent === 'number' &&
-    Number.isInteger(battery_percent)
+    Number.isInteger(battery_percent) &&
+    battery_percent >= 0 &&
+    battery_percent <= 100
   );
 }

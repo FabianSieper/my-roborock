@@ -254,8 +254,9 @@ test('Zwei aufeinanderfolgende Polls springen deterministisch: Zustand, Batterie
 });
 
 // Test 10 — Abort als erster Response: Banner ohne Badge, Karte im Platzhalter;
-// zweiter Fall: 200 mit fremdem robot-Teil → Badge bleibt (Modus-Signal hängt
-// am mode-Feld, Karten-Validität getrennt — §2a, R2-N3).
+// zweiter Fall: 200 mit fremdem robot-Teil → Badge bleibt; dritter Fall:
+// Batterie außerhalb 0–100 → Wert abgelehnt, Badge bleibt (Modus-Signal hängt
+// am mode-Feld, Karten-Validität getrennt — §2a, R2-N3; R1-F2).
 test('Abort ohne Badge; fremder robot-Teil mit Badge — Modus-Signal und Karten-Validität getrennt (§2a/§2c)', async ({ page }) => {
   // Fall A — Abort: kein Body → kein mode-Signal → kein Badge, Banner ohne Zeit.
   await page.route(statusUrl, (route) => route.abort());
@@ -277,6 +278,21 @@ test('Abort ohne Badge; fremder robot-Teil mit Badge — Modus-Signal und Karten
   await page.goto('/');
   await expect(page.locator('.robot-banner')).toBeVisible();
   await expect(page.locator('.sim-badge:visible')).toBeVisible();
+
+  // Fall C — Batterie außerhalb 0–100 (Abschlussreview C01 R1-F2): Wert wird
+  // abgelehnt (Platzhalter statt Karte), Modus-Signal bleibt → Badge.
+  await page.unroute(statusUrl);
+  await page.route(statusUrl, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ mode: 'simulator', robot: { state: 'idle', battery_percent: 150 } }),
+    }),
+  );
+  await page.goto('/');
+  await expect(page.locator('.robot-banner')).toBeVisible();
+  await expect(page.locator('.sim-badge:visible')).toBeVisible();
+  await expect(page.getByText('Status wird geladen …', { exact: true })).toBeVisible();
 });
 
 // Test 11 — Verzögertes Health (P6): Roboter-Banner sichtbar, bevor der
@@ -320,4 +336,24 @@ test('Verzögertes Health: Roboter-Banner zuerst, Health-Banner darunter (P6, st
   expect(robotBox).not.toBeNull();
   expect(okBox).not.toBeNull();
   expect(robotBox!.y).toBeLessThan(okBox!.y);
+});
+
+// Test 12 — Alle vier deutschen Zustandslabels gepinnt (Abschlussreview C01
+// R1-F3): idle → cleaning → returning_home → charging, je ein Poll (5 s).
+// Bisher waren „Bereit" und „Lädt" ungepinnt; Tests 2/9 pinnten nur zwei.
+test('Vier Zustands-Labels: Bereit, Reinigt, Rückkehr zur Basis, Lädt (§2b)', async ({ page }) => {
+  await mockStatusSequence(page, [
+    { body: { mode: 'simulator', robot: { state: 'idle', battery_percent: 100 } } },
+    { body: { mode: 'simulator', robot: { state: 'cleaning', battery_percent: 99 } } },
+    { body: { mode: 'simulator', robot: { state: 'returning_home', battery_percent: 98 } } },
+    { body: { mode: 'simulator', robot: { state: 'charging', battery_percent: 100 } } },
+  ]);
+  await page.goto('/');
+
+  await expect(page.getByText('Bereit', { exact: true })).toBeVisible();
+  await expect(page.getByText('Batterie 100 %', { exact: true })).toBeVisible();
+  await expect(page.getByText('Reinigt', { exact: true })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByText('Rückkehr zur Basis', { exact: true })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByText('Lädt', { exact: true })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByText('Batterie 100 %', { exact: true })).toBeVisible();
 });

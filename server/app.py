@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from server.robot import (
+    RobotMode,
     RobotProvider,
     RobotStatus,
     RobotUnreachableError,
@@ -49,18 +50,18 @@ class RobotStatusResponse(BaseModel):
     kann (Akzeptanzfall 3: kein Fallback).
     """
 
-    mode: str
+    mode: RobotMode
     robot: RobotStatus
 
 
 class RobotErrorResponse(BaseModel):
     """503-Form von /api/status: Modus-Marker bleibt stehen, ehrlicher Fehler."""
 
-    mode: str
+    mode: RobotMode
     error: Literal["robot_unreachable"]
 
 
-def resolve_mode() -> str:
+def resolve_mode() -> RobotMode:
     """Liest ROBOROCK_MODE; kippt beim Start auf unbekannte Werte (fail fast).
 
     Gültigmenge heute ist {simulator}: „device" ist bekannt-but-unimplementiert
@@ -78,13 +79,15 @@ def resolve_mode() -> str:
     raise RuntimeError(f"Unbekannter ROBOROCK_MODE {raw!r} — gültig: simulator, device.")
 
 
-def build_provider(mode: str) -> RobotProvider:
+def build_provider(mode: RobotMode) -> RobotProvider:
     """Baut den Provider für `mode`; Abbruchintervall kommt aus der Env."""
     if mode == "simulator":
         return SimulatedRobot(
             interrupt_every=int(os.environ.get("ROBOROCK_SIMULATOR_INTERRUPT_EVERY", "5"))
         )
-    raise RuntimeError(f"Kein Provider für Modus {mode!r}.")
+    # C02-Verweis auch hier (Abschlussreview C01 R2-F4): resolve_mode wirft
+    # heute zuerst, aber die Meldung am Ort soll für sich stimmen.
+    raise RuntimeError(f"Kein Provider für Modus {mode!r} — folgt mit C02 (reales Gerät).")
 
 
 def get_provider() -> RobotProvider:
