@@ -3,12 +3,14 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B02 — Angular-App (strict TS) zeigt echten Health-Zustand + verständlichen
-  Verbindungsfehler; Plan steht in STATUS.md („Aktueller Plan" → B02). B01a GEPRÜFT.
-- Nächste Aktion: zwei kritische Subagenten parallel auf den B02-Plan → bei Freigabe
-  Umsetzung (Teilaufgaben B02.1–B02.4) mit Playwright-Suite und Munim/Safari-Durchlauf.
+- Aktive Aufgabe: B02 — Planreview abgeschlossen (beide Reviewer: ÄNDERN eng, alle Befunde
+  übernommen; ohne erneuten Vollreview implementationfreigabefähig). Umsetzung startet.
+- Nächste Aktion: B02.1 Scaffold (`web/`; Pins: Angular 22.3.4 / CLI 22.3.2 / TS 6.0.3 /
+  zone.js 0.16.4 / Playwright 1.66.1) → B02.2 Health + Fehlerpfad → B02.3 Shell/Tastatur →
+  B02.4 Munim/Safari-Durchlauf.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit cb79347 (B01a GEPRÜFT). Uncommitet: B02-Plan + STATUS. Nächster Test: B02-Planreview.
+- Letzter stabiler Stand: Commit ecd81aa (B02-Plan). Uncommitet: Planrevision (Review-Fixes) +
+  ui-entwurf (Rev-3-Header, §2-Dienst-Erweiterung). Nächster Test: npm ci + Build + Playwright.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -91,24 +93,33 @@ später in B03) und zeigt:
 1. **Freigegebene Shell (Entwurf Rev 3)**: Titel „Roborock Local", Navigation mit drei Einträgen
    (Smartphone Bottom-Tab-Leiste, Desktop Seitenleiste), `focus-visible`-Ring.
 2. **Echter Health-Zustand**: Abruf von `GET /api/health` → bei 200 `{"status":"ok"}` sichtbarer
-   Zustandsbereich „Dienst ok". Bei nicht erreichbarem Dienst: verständlicher deutscher
-   Fehlerbanner nach Entwurf §2 (BG `#e5e7eb`, Text `#374151`) mit „Erneut versuchen".
+   Zustandsbereich „Dienst ok" (Erfolg-Paar `#dcfce7`/`#166534`). Sonst — Route-Abort, 500 oder
+   fremder Body — Fehlerbanner „Dienst nicht erreichbar" (Fehler-Paar `#fee2e2`/`#991b1b`) mit
+   Button „Erneut versuchen" (manuell, bleibt bis erfolgreiche Antwort; §2-Dienst-Erweiterung).
+   Vertragsregel: alles außer 200 + `status:"ok"` landet im Fehlerpfad.
 3. **Ehrliche Grenzen**: kein Gerätezustand (Health hat bewusst nur `status`; Roboter-Status
    kommt mit C01/D01) — Karte/Einstellungen als ehrliche Platzhalter (Hinweis-Look),
    Simulator-Badge verborgen (kein Simulator-Modus bis C01).
 
-**Betroffene Dateien**: `web/` (neu: Angular-App, package.json + Lockfile, strikte tsconfig,
-App-Shell, typed Health-Service, drei View-Komponenten), `server/app.py` (statische Mounts +
-SPA-Fallback, sonst unverändert), `.gitignore` (`web/node_modules`, `web/dist`, Playwright-Artefakte),
-Playwright-Config + Specs (zwei Viewport-Projekte), STATUS.md. Kein Fremdcheckout.
+**Betroffene Dateien**: `web/` (neu: Angular-App mit `angular.json` `outputPath: "dist/browser"`,
+package.json + Lockfile, strikte tsconfig, App-Shell, typed Health-Service, drei View-Komponenten),
+`server/app.py` (Mount-Logik in testbarer Funktion: Mount **nur bei existierendem**
+`web/dist/browser`, **nach** den `/api`-Routen — sonst verschluckt StaticFiles `/api/health`;
+SPA-Fallback; sonst unverändert), Playwright-Config + Specs (zwei Viewport-Projekte), STATUS.md.
+`.gitignore`: keine Änderung — verifiziert, alle Einträge (`node_modules/`, `dist/`, `.angular/`,
+`playwright-report/`, `test-results/`) bereits vorhanden. Kein Fremdcheckout.
 
 **Teilaufgaben**:
-1. **B02.1 Scaffold**: Angular-App in `web/` (strict TS), Build nach `web/dist/browser`;
+1. **B02.1 Scaffold**: Angular-App in `web/` (strict TS; Pins: Angular 22.3.4, CLI +
+   build-angular 22.3.2, TypeScript **6.0.3** [Peer `>=6.0 <6.1`, nicht 7.x], rxjs 7.8.2,
+   zone.js 0.16.4); Build nach `web/dist/browser` über `angular.json`-`outputPath`;
    Playwright-Config mit zwei Projekten: `touch-390` (390×844, hasTouch) und `desktop-1280`
-   (1280×800). Prüfen: `npm run build` erzeugt Dist; `npx playwright test` läuft (erst rot).
+   (1280×800). Prüfen: `npm run build` erzeugt Dist; `npx playwright install chromium` +
+   `npx playwright test` läuft (erst rot).
 2. **B02.2 Health-Anzeige + Fehlerpfad**: typed `HealthResponse { status: "ok" }` (spiegelt den
-   B01-Vertrag); Abruf beim Laden; Erfolgs-Zustand; Fehlerbanner + Retry. Tests: Erfolg gegen
-   das echte `/api/health`, Fehler per Route-Abort — je Viewport; Meldungdeutsch prüfbar.
+   B01-Vertrag); Abruf beim Laden; Erfolgs-Zustand; Fehlerbanner + Retry. Tests je Viewport:
+   Erfolg gegen echtes `/api/health`; Route-Abort; `route.fulfill({ status: 500 })` — je Fall
+   exakter deutscher Satz-Assert; Retry-Button löst neuen Abruf aus.
 3. **B02.3 Shell/Navigation + Tastatur**: Bottom-Tabs vs. Seitenleiste je Viewport; Tab-Reihenfolge
    gem. §2b; Tab erreicht den Primärzustand; Platzhalter ohne erfundene Geräteinhalte. Tests je
    Viewport (Nav sichtbar, Fokus sichtbar, keine erfundenen Felder).
@@ -116,27 +127,54 @@ Playwright-Config + Specs (zwei Viewport-Projekte), STATUS.md. Kein Fremdcheckou
    Nachweis in STATUS.md; Playwright bleibt die dauerhafte Abdeckung.
 
 **Akzeptanzfälle** (max. 3):
-1. App zeigt den echten Health-Zustand: 200 → sichtbarer „Dienst ok"-Zustand; nicht erreichbar →
-   verständlicher deutscher Fehlerbanner mit Retry. Beides je Viewport als dauerhafte
-   Playwright-Tests (Erfolg gegen echten Endpoint, Fehler per Route-Abort).
+1. App zeigt den echten Health-Zustand: 200 + `ok` → sichtbarer „Dienst ok"-Zustand;
+   Route-Abort und 500 → Fehlerbanner „Dienst nicht erreichbar" mit „Erneut versuchen".
+   Je Viewport als dauerhafte Playwright-Tests (drei Fälle, exakter Satz-Assert).
 2. Shell entspricht Entwurf Rev 3: drei Nav-Einträge in beiden Viewports (Bottom-Tabs /
    Seitenleiste), Fokus sichtbar; kein erfundener Gerätezustand (Health liefert nur `status`),
    Badge verborgen.
-3. Reproduzierbar aus dem Repo ohne Roboter und ohne Internet: `npm ci && npm run build`
-   (Lockfile committet) + `npx playwright test`; Python-Regression `uv run pytest -q` bleibt grün.
+3. Reproduzierbar aus dem Repo: Lockfile committet → Setup einmalig mit Netz (`npm ci`,
+   `npx playwright install chromium`); Tests und Dienststart danach ohne Internet (webServer =
+   lokales uvicorn). Python-Regression `uv run pytest -q` bleibt grün — **auch ohne Dist**
+   (`rm -rf web/dist && uv run pytest -q`, frischer Klon).
 
-**Prüfkommandos**: `cd web && npm ci && npm run build && npx playwright test`;
-`uv run pytest -q`; Smoke: `uv run uvicorn server.app:app --port 8000` + curl auf `/` und
-`/api/health`.
+**Prüfkommandos**: `cd web && npm ci && npm run build && npx playwright install chromium &&
+npx playwright test`; `uv run pytest -q`; frischer Klon: `rm -rf web/dist && uv run pytest -q`;
+Smoke: `uv run uvicorn server.app:app --port 8000` + `curl -sf localhost:8000/` (index.html) +
+`curl -sf localhost:8000/api/health` (`{"status":"ok"}`).
 
-**Entscheidungen im Plan** (Prüfung durch Reviewer):
+**Entscheidungen im Plan** (Prüfung durch Reviewer — beide ÄNDERN, alle Befunde übernommen):
 - Frontend-Verzeichnis `web/`; FastAPI mounted `web/dist/browser` mit SPA-Fallback (same-origin
-  wie Produktion; kein Dev-Proxy, Tests deterministisch gegen einen Server).
-- Angular mit aktuellster stabiler Version (Node 26.12.0 vorhanden); Lockfile committet.
-- Playwright: Chromium (+ WebKit optional als Safari-Näherung; echtes Safari bleibt der
+  wie Produktion; kein Dev-Proxy, Tests deterministisch gegen einen Server). Mount nur bei
+  existierendem Dist (testbare Funktion + Test mit tmp_path), registriert **nach** den `/api`-
+  Routen; `angular.json` setzt `outputPath: "dist/browser"` (Pfad deterministisch, unabhängig
+  vom Projektnamen).
+- Angular 22.3.4 / CLI 22.3.2; TypeScript **6.0.3** (Peer von build-angular `>=6.0 <6.1` —
+  nicht 7.x); zone.js 0.16.4; rxjs 7.8.2; Lockfile committet.
+- Playwright 1.66.1: Chromium (+ WebKit optional als Safari-Näherung; echtes Safari bleibt der
   Munim-Durchlauf). Zwei Viewport-Projekte, `webServer` startet uvicorn.
 - Retry-Button im Fehlerbanner: ja (Entwurf §2 „Erneut versuchen"), kein Auto-Retry-Timer
-  (keine erfundene Policy; manueller Retry).
+  (keine erfundene Policy; manueller Retry). Banner bleibt bis erfolgreiche Antwort.
+- Dienst-Banner = bewusste Erweiterung von Entwurf §2 (Roboter-Banner bleiben für C01+);
+  in `docs/ui-entwurf.md` §2 als eine Zeile ergänzt. Beide Planreviewer: reine Ergänzung ohne
+  Layout-Änderung → kein erneuter UI-Review nötig (protokolliert).
+
+**Planreview** (2026-12-30, zwei kritische Subagenten parallel):
+- Reviewer 1: **ÄNDERN (eng)** — F1 (schwer): Statischer Mount kippt Python-Tests ohne Dist
+  (`check_dir=True` → RuntimeError beim Import) → testbare Mount-Funktion, nur bei
+  existierendem Dist, Test mit tmp_path + Frisch-Klon-Prüfkommando. F2 (mittel): Banner-Farbtext
+  nicht im freigegebenen Entwurf (grau = Offline-Roboter-Banner; „Erneut versuchen" gehört zum
+  Fehler-Banner) → Fehler-Paar + exakter Satz + §2-Ergänzung. F3 (leicht): „ohne Internet"-
+  Behauptung + fehlendes `npx playwright install chromium` → Umformulierung + Command.
+  Nebenbefund: `.gitignore`-Einträge alle vorhanden → verifiziert, keine Änderung.
+- Reviewer 2: **ÄNDERN (eng)** — F1: Fehlerpfad deckt nur „nicht erreichbar" ab, fehlt
+  „antwortet falsch" (500/fremder Body) → dritter Testfall + Vertragsregel „alles außer
+  200 + `ok` → Fehlerpfad". F2 (= R1-F3): Setup-vs-Betrieb-Wortlaut. F3: Mount-Pfad ohne
+  `outputPath` nicht deterministisch + Mount muss nach den `/api`-Routen kommen →
+  outputPath-Entscheidung + Order-Regel + Smoke-Curls. Minor: Entwurfs-Header „Revision 2"
+  veraltet → auf Rev 3 korrigiert; Dienst-Zustand als bewusste Erweiterung dokumentiert.
+- Urteil beider: nach diesen Korrekturen (alle im Plantext/§2, keine Codeänderung) ohne
+  erneuten Vollreview **implementationfreigabefähig** → Umsetzung startet.
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
@@ -723,3 +761,18 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
   Banner-Priorität Offline > Veraltet (+ transiente Banners als eigene Kategorie);
   Simulator-Badge = Modus-Kennzeichnung in beiden Viewports; Tastaturbedienung §2b.
 - Ergebnis: B01a → **GEPRÜFT**. Nächste Aktion: B02-Plan + Planreview (zwei Subagenten).
+
+2026-12-30 / B02 / Planreview + Planrevision
+- Zwei kritische Planreviewer parallel: Reviewer 1 (Mount/Frisch-Klon, Banner-Farbtext,
+  „ohne Internet"-Wortlaut, Nebenbefund .gitignore); Reviewer 2 (500-Fehlerfall,
+  outputPath/Order-Regel, Setup-vs-Betrieb, Header-Revision). Je **ÄNDERN (eng)**.
+- Alle Befunde übernommen: testbare Mount-Funktion (nur bei existierendem Dist, nach den
+  /api-Routen), Fehler-Paar + exakter Satz „Dienst nicht erreichbar" (§2-Erweiterung),
+  dritter Testfall 500/fremder Body + Vertragsregel, `outputPath: "dist/browser"`,
+  Setup-vs-Betrieb-Wortlaut, `npx playwright install chromium`, Frisch-Klon-Prüfkommando.
+- Pins ermittelt: Angular 22.3.4 / CLI+build-angular 22.3.2 / TypeScript 6.0.3
+  (Peer >=6.0 <6.1 — nicht 7.x) / zone.js 0.16.4 / rxjs 7.8.2 / @playwright/test 1.66.1.
+- docs/ui-entwurf.md: Header „Revision 2" → „Revision 3 (final)"; §2-Dienst-Zustand als
+  bewusste Erweiterung ergänzt (keine Layout-Änderung).
+- Urteil beider Reviewer: ohne erneuten Vollreview implementationfreigabefähig.
+- Nächste Aktion: B02.1 Scaffold.

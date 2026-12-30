@@ -1,7 +1,7 @@
 # Roborock Local · UI-Gesamtentwurf (B01a, vor erstem UI-Code)
 
-Entwurfsstand: 2026-12-30, Revision 2 (nach UI-Review 1 + 2, je ÄNDERN; alle Befunde
-übernommen). Kein Produktivcode; nur Entwurf. Ziel: erste Gesamtabsicht der App für
+Entwurfsstand: 2026-12-30, Revision 3 (final — nach UI-Review 1+2, Re-Review 1+2 und
+Verifikation 1+2; alle Befunde übernommen). Kein Produktivcode; nur Entwurf. Ziel: erste Gesamtabsicht der App für
 Smartphone und Desktop plus Bedienabläufe, daraus Ableitung der Abnahmetests.
 Grundlage: Funktionsmatrix F01–F34 (STATUS.md), belegte Gerätefähigkeiten
 (docs/funktionen.md), Leitplanken (AGENTS.md).
@@ -56,6 +56,13 @@ Oberfläche, keine Cloud zur Laufzeit. Der Simulator wird jederzeit sichtbar gek
   („Reinigung gestartet" bzw. Klartext + „Erneut versuchen"). Keine stille Erfolgsmeldung.
   Der transiente Banner ist eine eigene Kategorie neben den Zustandsbanneren (Offline/
   Veraltet): er verdeckt den Zustandsbanner nicht dauerhaft und läuft zeitlich getrennt ab.
+- **Dienst-Zustand (B02, bewusste Erweiterung — die Banner oben sind roboterbezogen):** Bis
+  C01 gibt es keinen Roboter; „nicht erreichbar" beschreibt dann den Dienst selbst.
+  Erfolgsbereich „Dienst ok" im Erfolg-Paar (BG `#dcfce7`, Text `#166534`). Dienst nicht
+  erreichbar im Fehler-Paar (BG `#fee2e2`, Text `#991b1b`): Klartext „Dienst nicht
+  erreichbar" + Button „Erneut versuchen" (manuell, kein Auto-Retry; bleibt bis eine
+  200-`{"status":"ok"}`-Antwort eintrifft). Ab C01: Roboter-Verbindung = Zustandsbanner
+  `Offline`/frisch, Dienst-Ausfall bleibt dieser Banner.
 
 ### 2b. Tastaturbedienung (Pflicht, beide Viewports)
 
