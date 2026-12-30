@@ -50,6 +50,23 @@ gebaut oder gezogen. Gezielter Neubau: `task build`.
 liest die Datei **aktuell noch nicht** — die Zugänge werden mit C02 (reales Gerät)
 angebunden. Bis dahin läuft der Dienst ohne Geräteverbindung.
 
+### Modus (`ROBOROCK_MODE`)
+
+Der Modus-Regler ist in `compose.yaml` verdrahtet (`environment:`) und über
+`.env` oder Shell überschreibbar:
+
+- **`simulator`** (Default): Der Dienst liefert einen deterministisch simulierten
+  Roboter-Status unter `/api/status`; die App kennzeichnet den Modus mit einem
+  grauen „Simulator"-Badge. Der Simulator aktiviert sich **nie automatisch** bei
+  Verbindungsfehlern — er ist immer explizit konfiguriert.
+- **`device`**: bekannt, folgt mit C02 (reales Gerät). Ein `device`-Wert kippt beim
+  Start mit eigenem Fehler (fail fast, kein stiller Fallback).
+- **Unbekannter Wert**: ebenfalls Startup-Fehler — Ehrlichkeit vor Bequemlichkeit.
+
+Zusätzlich: **`ROBOROCK_SIMULATOR_INTERRUPT_EVERY`** (Default `5`) stellt den
+reproduzierbaren Verbindungsabbruch des Simulators ein (jeder N-te Abruf → 503).
+Das ist der Betriebs-Regler; Tests pinnen den Wert im Konstruktor.
+
 ## Architektur und Testumgebung
 
 - **Image**: linux/arm64, nativ gebaut auf Apple Silicon (Beleg B03/B05:
@@ -105,7 +122,9 @@ Image fehlt. Ein anders benanntes Clone-Verzeichnis ist unkritisch.
 
 ## Ehrliche Lücken (Stand 2026-12-30)
 
-- Modus (Simulator/reales Gerät) und Geräteverbindung: Platzhalter bis C01/C02.
+- Modus: Simulator-Modus läuft (C01, `/api/status` + Badge); reales Gerät und
+  Geräteverbindung folgen mit C02. `task status` zeigt den Modus noch als
+  Platzhalter — die Verdrahtung folgt.
 - `.env` wird noch nicht vom Dienst gelesen (C02).
 - Keine persistenten Daten (B03 bewusst ohne Volumes).
 - Echter Pi-Test zurückgestellt per Nutzerentscheid 2026-12-30 („lokal entwickeln
