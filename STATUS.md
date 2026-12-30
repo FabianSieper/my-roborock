@@ -3,10 +3,10 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B01 — Health-Endpunkt (AKTIV). Implementierung fertig, Tests grün (2 passed, Socket-Block), Uvicorn-Smoke besteht (`{"status":"ok"}`), `uv sync --frozen` ok.
-- Nächste Aktion: Abschlussreview mit zwei kritischen Reviewern gegen den Diff; Befunde bewerten → B01 GEPRÜFT + Commit/Push → dann B01a (UI-Gesamtentwurf: zwei UI/UX-Reviewer, Munim/Safari, Playwright).
+- Aktive Aufgabe: B01 — Health-Endpunkt (GEPRÜFT). Tests grün (2 passed, Socket-Block), Uvicorn-Smoke besteht, `uv sync --frozen` ok. Abschlussreview: zwei kritische Reviewer parallel, beide FREIGABE; Befunde (httpx2-Prüfkommando, Socket-Block-Präzisierung, expliziter sys.path-Insert in conftest.py) übernommen.
+- Nächste Aktion: B01a — UI-Gesamtentwurf (Smartphone + Desktop) mit Bedienabläufen als Entwurf dokumentieren, dann zwei kritische UI/UX-Subagenten parallel; vor Implementierung auch Munim/Safari-Durchlauf.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 7d423cc (B01-Planreview 2). Uncommitet: B01-Code (pyproject.toml, uv.lock, conftest.py, server/, tests/) + STATUS-Aktualisierung. Nächster Test: B01-Abschlussreview.
+- Letzter stabiler Stand: Commit 161497e + B01-Review-Korrekturen (conftest.py explizit). Nächster Schritt: B01a-Entwurf.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -20,7 +20,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
 | A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | GEPRÜFT | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
-| B01 | AKTIV | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
+| B01 | GEPRÜFT | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | OFFEN | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | OFFEN | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
@@ -528,4 +528,12 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
   → `{"status":"ok"}` (echter Server, kein TestClient).
 - Dev-Dependency httpx → httpx2==2.18.4 (Starlette-1.11.2-Deprecation-Warnung beseitigt);
   pydantic==2.14.4 als direkte Dependency gepinnt.
-- Nächste Aktion: Abschlussreview mit zwei kritischen Reviewern; dann GEPRÜFT + B01a (UI-Entwurf).
+- Abschlussreview: zwei kritische Reviewer parallel, beide **FREIGABE** (keiner der Befunde
+  kippt einen Akzeptanzfall):
+  - R1: Socket-Block empirisch wirksam (urllib/socket.connect werfen unter Fixture);
+    DNS-Lücke dokumentiert (nur-connect-Pfade gebraucht, abgedeckt). B2: conftest implizit
+    → expliziter `sys.path.insert` in `conftest.py` übernommen.
+  - R2: B1 veraltetes Prüfkommando (`import httpx` → `httpx2`) — erledigt; B2-Präzisierung
+    Socket-Block-Grenze im Fixture-Docstring — erledigt; B3 Übergabe-Block — nach diesem
+    Commit erledigt.
+- Ergebnis: B01 → **GEPRÜFT**. Commit + Push folgen.
