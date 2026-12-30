@@ -351,28 +351,61 @@ BLOCKIERT mit konkreter Anfrage.
 **Betroffene Dateien**: `compose.yaml`/`Dockerfile` (nur Prüfung, kein Neubau erwartet),
 `README.md` (Architektur-/Testumgebungs-Abschnitt), STATUS.md.
 
-**Akzeptanzfälle** (max. 3):
-1. LAN-Erreichbarkeit: `task run` → `curl http://<lan-ip>:8000/api/health` = 200
-   `{"status":"ok"}`; Titel + ein Asset über die LAN-IP 200 same-origin; Playwright-
-   Smoke gegen die LAN-IP (kurzer einmaliger Lauf, kein dauerhafter Test).
+**Akzeptanzfälle** (max. 3) — Rev 2 nach Planreview R1:
+1. LAN-Erreichbarkeit (zwei Beweis-Schichten, R1-F1): `task run` →
+   (a) Host-seitig `curl http://<lan-ip>:8000/api/health` = 200 `{"status":"ok"}`
+   **plus** `lsof -nP -iTCP:8000 -sTCP:LISTEN` zeigt `*:8000` (alle Interfaces,
+   ssh-Mux-Proxy von Colima — die eigentliche Risikoquelle, nicht die compose-Zeile);
+   (b) Titel + Asset über die LAN-IP 200 same-origin. Playwright-Smoke gegen die
+   LAN-IP (R1-F2, Mechanismus konkret): `E2E_BASE_URL`-Override in
+   `web/playwright.config.ts` (Default bleibt 127.0.0.1, CI unverändert) + einmaliger
+   Lauf von `health.spec.ts` gegen `http://<lan-ip>:8000` — kein dauerhafter Test.
 2. Architektur-Beleg: `docker image inspect roborock-local:latest` → arch=arm64;
    Build auf diesem Host nativ (Apple Silicon) — Emulation nur für x86-Hosts;
    README nennt Architektur + Testumgebung (Mac/Colima arm64 vs. Pi arm64).
 3. Pi-Test: `task run` auf dem Pi + LAN-Zugriff von einem zweiten Gerät; Startzeit +
-   Speicher gemessen. Fehlt SSH-Zugriff/Hostname → BLOCKIERT, Anfrage an den Nutzer,
-   unabhängige Teilschritte (1+2) laufen trotzdem.
+   Speicher gemessen. Fehlt SSH-Zugriff → BLOCKIERT, Anfrage an den Nutzer,
+   unabhängige Teilschritte (1+2) laufen trotzdem. **Neue Belege (2026-12-30)**:
+   ARP zeigt drei Pi-OUIs (192.168.178.135 = b8:27:eb; .106/.108 = dc:a6:32);
+   `ssh pi@192.168.178.135` → „Permission denied (publickey,password)" = SSH-Server
+   alive, aber kein Key-Zugriff; `raspberrypi.local` löst nicht auf (mDNS aus).
+   Konkrete Anfrage: Welcher Hostname/User + Zugangsweise (Key/Passwort) für Fabians Pi?
 
 **Prüfkommandos**: `uname -m`; `ipconfig getifaddr en0`; `task run`; `curl` gegen die
-LAN-IP; `docker image inspect -f '{{.Architecture}}' roborock-local:latest`;
-`docker stats --no-stream`; auf dem Pi: `task run` + `time`/`systemctl`-freie Messung.
+LAN-IP; `lsof -nP -iTCP:8000 -sTCP:LISTEN` (Erwartung `*:8000`); `docker image inspect
+-f '{{.Architecture}}' roborock-local:latest`; einmalig
+`E2E_BASE_URL=http://<lan-ip>:8000 npx playwright test web/tests/health.spec.ts`;
+auf dem Pi: `task run` + echte Messung (keine `docker stats`-Mixung: lokaler Wert misst
+die Colima-VM, nicht den Pi — R1-F3).
 
 **Entscheidungen im Plan** (für Reviewer):
-- Kein buildx-Neubau nötig:compose-`platform: linux/arm64` + nativer arm64-Host
+- Kein buildx-Neubau nötig: compose-`platform: linux/arm64` + nativer arm64-Host
   (Mac Apple Silicon) → Bild ist bereits Pi-tauglich; B03 hat arch=arm64 belegt.
-- LAN-Check über die echte LAN-IP des Mac (Bind 0.0.0.0 belegt: compose-Port
-  `8000:8000` ohne Host-IP-Bindung); zweites Gerät erst bei Pi/Zugriff.
-- Startzeit/Speicher auf dem Pi nur mit echten Messwerten; keine Behauptung ohne
-  Hardware (Leitplanke).
+- LAN-Check über die echte LAN-IP des Mac, **zweisichtig** (R1-F1): compose-Port
+  `8000:8000` belegt nur die VM-Seite; der Host-seitige ssh-Mux-Proxy ist die
+  bereits zweimal ausgefallene Risikoquelle → Primärbeleg = curl gegen LAN-IP +
+  lsof `*:8000`. Beweisstärke ehrlich stufen: „host-seitig belegt; zweites Gerät
+  ausstehend" in README/STATUS.
+- Playwright-LAN-Smoke via `E2E_BASE_URL`-Override (R1-F2): Default/CI unverändert,
+  einmaliger Lauf gegen LAN-IP als Abnahmenevidenz, kein dauerhafter Test.
+- Startzeit/Speicher auf dem Pi nur mit echten Messwerten; README-Label
+  „Testumgebung Mac/Colima arm64" für alle lokalen Zahlen; keine Behauptung ohne
+  Hardware (Leitplanke, R1-F3).
+
+**Planreview 2026-12-30 (zwei kritische Subagenten parallel)**:
+- Reviewer 1: **ÄNDERN** (enger Schnitt — Präzisierungen, kein Umbau). F1: LAN-Beleg
+  zitierte die VM-Seite (compose-Zeile), eigentliche Risikoquelle ist der Colima-
+  Host-Proxy (ssh-Mux, in B03/B04 bereits ausgefallen) → zweisichtiger Beleg
+  (curl LAN-IP + lsof `*:8000`). F2: „Playwright-Smoke gegen LAN-IP" undefiniert
+  (`baseURL` hardcodet 127.0.0.1) → `E2E_BASE_URL`-Override benannt. F3: Mac-/Pi-
+  Messwerte vermischen sich (`docker stats` misst Colima-VM) + README-Veraltung →
+  explizites Label + konkrete BLOCKIERT-Anfrage.
+- Reviewer 2 (Betriebs-/Offline-Perspektive): läuft noch — Urteil offen.
+- **Meine Entscheidung**: Alle drei Befunde in Rev 2 überführt (Akzeptanzfälle 1+3,
+  Prüfkommandos, Entscheidungen). Nach R2-Urteil: bei FREIGABE direkt Umsetzung.
+
+**Status**: Rev 2 gefasst; Umsetzung offen. Nächste Aktion: R2-Urteil abwarten,
+dann Umsetzung (playwright.config-Override, README-Abschnitt, LAN-Belege, Pi-Anfrage).
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
