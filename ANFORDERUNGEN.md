@@ -34,6 +34,7 @@ zweiten Anforderungen.
 | N07 | 2026-12-30 | Das Repo behält höchste Coding-Standards bei (Details in §S). | Nutzeranweisung |
 | N08 | 2026-12-30 | Review-Agenten beziehen die Coding-Standards stets mit ein (alle Reviewarten: Plan, UI, Abschluss). | Nutzeranweisung; umgesetzt in AGENTS.md-Review-Prompts |
 | N09 | 2026-12-30 | Jegliche Anforderungen an das Repo oder das Projekt werden zentral festgehalten, damit sich AI-Agenten stets darauf beziehen können — nur eine Source of Truth. | Nutzeranweisung; dieses Dokument |
+| N10 | 2026-12-30 | **Startseite = Kommandozentrum für den täglichen Gebrauch.** Alle wichtigen Status DES Alltags AND jegliche Kontrolle DES Alltags dort direkt zugreifbar, mit wenigen Klicks — schön designt und sehr ordentlich. Konkret: Karte auf der Startseite mit direkt anklickbaren Räumen (Raum antippen = Reinigungsziel); Modus-Auswahl per Dropdown (nur saugen / wischen / Kombi) plus Saugstärke- und Wischwassermenge; im besten Fall die echte Roborock-Karte einbinden. Sekundäre, nicht-tägliche Dinge (Einstellungen, Verbrauchsmaterial, Historie u. ä.) wandern in weitere Sektionen. Zum richtigen Zeitpunkt mit mehreren kritischen UI-Subagenten (2–3) prüfen lassen. | Nutzeranweisung → Aufgabe D02; Ausarbeitungsnotiz `docs/startseite-konzept.md` |
 
 ---
 

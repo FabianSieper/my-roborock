@@ -26,6 +26,12 @@
   (typescript-eslint direkt gepinnt, conftest.py im mypy-Scope); `task build`
   durch — Image gebaut, `--no-dev` belegt (Dockerfile Z. 21). R2 läuft.
   Danach: R2-Urteil eintragen, ggf. Befunde beheben, B06 → GEPRÜFT.
+- **Neue Anforderung N10 aufgenommen** (2026-12-30, Nutzer): Startseite =
+  Kommandozentrum für den Alltag (Karte mit anklickbaren Räumen,
+  Modus-Dropdown, Saugstärke/Wasserfluss, Start, Kontext-/Dock-Aktionen;
+  Sekundäres in weitere Sektionen). Aufgabe **D02** angelegt; Ausarbeitung
+  `docs/startseite-konzept.md` liegt vor, Umsetzung zum richtigen Zeitpunkt
+  (nach B06-Abschluss und D01.1, echte Karte hängt an C03).
 - **C01 abgeschlossen — GEPRÜFT**: C01.1 (`137377f`), C01.2 (`2afa31f`),
   C01.3 (`79a8685`). Abschlussreview R1 **ÄNDERN (eng)** + R2 **FREIGABE**
   (Bedingung: Zähler + veraltete Übergabe beim Abschluss korrigieren).
@@ -79,6 +85,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D00 | GEPRÜFT | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 3 FREIGEGEBEN; Umsetzung `0132447` + border-box-Fix `5d1f3f2` + Review-Fixes `892c5cb`; Abschlussreview R1 FREIGABE (eng) + R2 ÄNDERN (eng), Judge-Adoption umgesetzt; `task test` → 72 passed; Safari-Durchlauf beide Breakpoints per DOM-Beleg (Compositing-Blocker dokumentiert). |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. — Erster Teilschritt **D01.1 (F01 Veraltet-Banner)**: Planentwurf steht (Aktueller Plan); Planreview + UI-Review folgen nach B06-Abschluss. |
+| D02 | OFFEN | **Startseite als Kommandozentrum (N10)**: Karte mit direkt anklickbaren Räumen, Modus-Dropdown (saugen/wischen/Kombi), Saugstärke + Wasserfluss direkt, Start, Kontextaktionen (Pause/Rückkehr), Dock-Schnellaktionen; Sekundäres (Einstellungen, Verbrauchsmaterial, Historie u. ä.) in weitere Sektionen. Mehrere kritische UI-Subagenten (2–3) für den Entwurf. — Vorarbeit `docs/startseite-konzept.md` (N10-Ausarbeitung); Abhängigkeiten: Kartenweg C03 (echte Karte) + D01/F01 (Frische-Anzeige); Kartentab-Entscheidung im Entwurf klären (Konzept §4). |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
 | E03 | OFFEN | Vollständigen App-Abgleich wiederholen. Offene Abweichungen bearbeiten. Installationsanleitung aus sauberem Zustand nachspielen. Abschlussreview durchführen. |
@@ -1302,6 +1309,7 @@ Datum | ID | Entscheidung oder offene Annahme | Begründung | Quelle mit Revisio
 2026-12-30 | Workflow | Jedes Frontend-Inkrement bekommt Playwright-Integrationstests (Touch- und Desktop-Viewport) als dauerhafte Abdeckung | Nutzeranweisung 2026-12-30; ergänzt in AGENTS.md Schritt 4 | AGENTS.md, STATUS.md | B01a/B02/B03 und alle weiteren UI-Schritte brauchen die Playwright-Suite im Repo; `task test` bzw. ein eigener Test-Task muss sie einschließen
 2026-12-30 | D00 | UI-Grundrichtung: **Dark-Mode-only**, optisch modern mit farbigen Akzenten, möglichst viel gleichzeitig anzeigen bei bleibender Übersichtlichkeit, Informationen smart darstellen (Handy zuerst) | Nutzeranforderung 2026-12-30 | Nutzeranweisung | Ersetzt das helle Farbschema aus `docs/ui-entwurf.md` als visuelle Basis; strukturelle Bedienentscheidungen (Banner-Priorität Offline > Veraltet, Badge = Modus-Kennzeichnung, Gating, Tastaturbedienung) bleiben gültig, sofern der D00-Entwurf sie nicht ändert |
 2026-12-30 | N07–N09 | Höchste Coding-Standards als Repo-Anforderung; alle Review-Agenten prüfen sie stets mit ein; alle Anforderungen zentral in `ANFORDERUNGEN.md` (eine Source of Truth) | Nutzeranweisung 2026-12-30 | `ANFORDERUNGEN.md` (neu), `AGENTS.md` (Review-Prompts + Verweise) | Review-Prompts (Plan/UI/Abschluss) prüfen §S; AGENTS.md behält nur die Arbeitsweise; offene Werkzeuge (ruff/mypy, eslint) als B06 angelegt |
+2026-12-30 | N10 | **Startseite = Kommandozentrum für den Alltag**: Status + sämtliche tägliche Kontrolle dort mit wenigen Klicks (Karte mit anklickbaren Räumen, Modus-Dropdown, Saugstärke, Wasserfluss, Start, Kontext-/Dock-Aktionen); Sekundäres wandert in weitere Sektionen; Entwurf mit 2–3 kritischen UI-Subagenten prüfen | Nutzeranweisung 2026-12-30 | `ANFORDERUNGEN.md` N10, `docs/startseite-konzept.md` (Ausarbeitung) | Aufgabe **D02** angelegt (nach B06/D01); echte Karte hängt an C03 (Fallback im Entwurf); Kartentab-Entscheidung (eigener Tab vs. Karte auf Startseite) im D02-Entwurf |
 
 ## Prüfprotokoll und Fortschritt
 
