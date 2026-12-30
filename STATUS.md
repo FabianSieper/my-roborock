@@ -110,12 +110,16 @@ fort, auch bei fehlschlagenden; der fehlschlagende Abruf lässt den Zyklus stehe
 der 6. erholt sich. UI: Statuskarte (Zustand + Batterie + Stand-Zeitstempel des
 letzten Erfolgs); graues „Simulator"-Badge (B01a-Platzierung) aus einem persistierten
 Modus-Signal — bleibt bei 503 sichtbar (jeder Body, auch der 503, trägt `mode`);
-Roboter-Fehlerbanner „Roboter nicht erreichbar — letzter bekannter Stand: HH:MM:SS"
+Roboter-Fehlerbanner „Keine Verbindung zum Roboter — letzter bekannter Stand: HH:MM:SS"
 ohne Retry-Button (Polling läuft alle 5 s weiter, erholt sich automatisch — bewusste
 Vertragsteilung zu B02); Health-Banner und Roboter-Banner koexistieren gestapelt
 (Roboter-Banner oben, Entwurf-Position). Veraltet-Banner (>60 s): bewusst auf
 D01/F01 verschoben — mit 5-s-Polling ist >60 s im Normalbetrieb unerreichbar; die
 Stand-Zeile deckt das Mockup ab, Offline hat Vorrang (Entwurf §2).
+**Wording-Sync (R1-N4)**: Der Plan nannte „Roboter nicht erreichbar"; final ist
+„Keine Verbindung zum Roboter" wie der Gesamtentwurf §2 (differenziert den
+Health-Banner „Dienst nicht erreichbar" bei Stapelung; deklariert in
+Entwurf-Rev 3 §5).
 
 **Betroffene Dateien**:
 - Neu: `server/robot.py` (Modelle + `RobotProvider`-Protocol + `SimulatedRobot` —
@@ -141,7 +145,7 @@ Stand-Zeile deckt das Mockup ab, Offline hat Vorrang (Entwurf §2).
    Badge „Simulator" in beiden Viewports sichtbar (Smartphone: rechts in der
    Titelzeile; Desktop: Seitenleiste unter dem App-Titel — B01a-Platzierung);
    Statuskarte zeigt Zustand + Batterie + Stand-Zeitstempel; gemockter 503 →
-   Roboter-Banner „Roboter nicht erreichbar" mit letztem bekannten Stand, Badge
+   Roboter-Banner „Keine Verbindung zum Roboter" mit letztem bekannten Stand, Badge
    bleibt sichtbar (Explizit-Assert), kein Retry-Button, gemockter Erfolg räumt
    das Banner ab; gemocktes `mode:"device"` → kein Badge; Health-Banner +
    Roboter-Banner koexistieren gestapelt (beide Fehler gemockt).
