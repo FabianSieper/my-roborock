@@ -5,6 +5,9 @@ services:
     # Zielarchitektur Pi (linux/arm64); lokaler Colima-Daemon ist aarch64.
     # Ein x86-Rechner würde ohne dieses Feld stillschweigend amd64 bauen.
     platform: linux/arm64
+    # Fester Tag, unabhängig vom Clone-Verzeichnisnamen: darauf pinnen
+    # Existenz-Check in `task run` und der README-save/load-Weg (B04-Review).
+    image: roborock-local:latest
     build:
       context: .
       dockerfile: Dockerfile

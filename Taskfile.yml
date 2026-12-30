@@ -1,0 +1,159 @@
+# Roborock Local — wiederholbarer Lebenszyklus (B04).
+# Befehle exakt kleingeschrieben: run, stop, status, test, build.
+# Compose-Aufruf wird zur Laufzeit erkannt: docker-compose-Binary hat Vorrang
+# vor `docker compose`-Plugin (hier nur Binary, auf dem Pi das Plugin —
+# beide Fälle gedeckt).
+
+version: '3'
+
+tasks:
+  run:
+    desc: Startet den Dienst im Hintergrund; baut nur bei fehlendem Image.
+    silent: true
+    cmds:
+      - |
+        if command -v docker-compose >/dev/null 2>&1; then DC="docker-compose"; else DC="docker compose"; fi
+        # Daemon-Check über `docker info` (reiner Daemon-Check; `$DC ps` würde auch
+        # eine kaputte compose.yaml als „Daemon tot" fehldeuten — Reviewer 1 F1).
+        if ! docker info >/dev/null 2>&1; then
+          echo "Docker-Daemon nicht erreichbar."
+          echo "Prüfen: 'docker info' (bzw. bei Colima 'colima status', ggf. 'colima start')."
+          exit 1
+        fi
+        IMAGE="roborock-local:latest"
+        if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+          echo "Image $IMAGE fehlt — Neubau (benötigt Internet)."
+          $DC build || exit 1
+        fi
+        $DC up -d || exit 1
+        # Echtes 60-s-Budget (Reviewer 1 F3): Deadline statt Iterationszahl, damit
+        # auch ein hängender Port die Warteschleife begrenzt. 2-s-Intervall.
+        deadline=$(( $(date +%s) + 60 ))
+        while [ "$(date +%s)" -lt "$deadline" ]; do
+          body=$(curl -s --max-time 2 http://127.0.0.1:8000/api/health 2>/dev/null || true)
+          case "$body" in
+            *'"status":"ok"'*)
+              echo "Roborock Local läuft: http://localhost:8000"
+              exit 0
+              ;;
+          esac
+          sleep 2
+        done
+        # Timeout: zwei belegte Fehlermodi unterscheiden (B03-Prüfprotokoll:
+        # Container konnte healthy sein, während das Host-Port-Forwarding tot war).
+        cid=$($DC ps -q roborock-local 2>/dev/null || true)
+        health="unbekannt"
+        if [ -n "$cid" ]; then
+          # Go-Template-Escaping (Reviewer 2 Befund A): Tasks verarbeitet cmds als
+          # Go-Templates. Die Escaping-Ausdrücke in der Zeile darunter renderen
+          # das wörtliche Docker-Formatstring für die Shell, damit .State nicht
+          # vom Template-Engine zu leer kollabiert.
+          health=$(docker inspect -f '{{ "{{" }}if .State.Health{{ "}}" }}{{ "{{" }}.State.Health.Status{{ "}}" }}{{ "{{" }}else{{ "}}" }}kein-healthcheck{{ "{{" }}end{{ "}}" }}' "$cid" 2>/dev/null || echo unbekannt)
+        fi
+        echo "Dienst antwortet nach 60 s nicht auf /api/health."
+        if [ "$health" = "healthy" ]; then
+          echo "Container ist healthy, Port 8000 aber tot → Daemon/Port-Forwarding prüfen (Colima: 'colima status', ggf. 'colima start')."
+        else
+          echo "Container-Zustand: $health. Logs:"
+          $DC logs --tail 20 roborock-local 2>&1 | tail -20
+        fi
+        exit 1
+
+  stop:
+    desc: Stoppt den Stack idempotent; Container und Image bleiben erhalten.
+    silent: true
+    cmds:
+      - |
+        if command -v docker-compose >/dev/null 2>&1; then DC="docker-compose"; else DC="docker compose"; fi
+        if ! docker info >/dev/null 2>&1; then
+          echo "Docker-Daemon nicht erreichbar — nichts zu stoppen."
+          exit 0
+        fi
+        if [ -z "$($DC ps -a -q roborock-local 2>/dev/null || true)" ]; then
+          # Gleicher Label-Fallback wie in status (unlesbare compose.yaml).
+          if [ -z "$(docker ps -aq \
+            --filter "label=com.docker.compose.project=$(basename "$PWD")" \
+            --filter "label=com.docker.compose.service=roborock-local" 2>/dev/null || true)" ]; then
+            echo "Kein Container vorhanden — nichts zu stoppen."
+            exit 0
+          fi
+        fi
+        $DC stop roborock-local
+
+  status:
+    desc: Zeigt Zustand, Health, Modus, Geräteverbindung und URL.
+    silent: true
+    cmds:
+      - |
+        if command -v docker-compose >/dev/null 2>&1; then DC="docker-compose"; else DC="docker compose"; fi
+        if ! docker info >/dev/null 2>&1; then
+          echo "Zustand: Docker-Daemon nicht erreichbar."
+          echo "Prüfen: 'docker info' (bzw. bei Colima 'colima status', ggf. 'colima start')."
+          exit 0
+        fi
+        running=$($DC ps -q roborock-local 2>/dev/null || true)
+        if [ -z "$running" ]; then
+          # Fallback für unlesbare compose.yaml (Reviewer 1 F1): Container-Existenz
+          # direkt per Compose-Labels prüfen, statt „nie gestartet" fehl zu melden.
+          running=$(docker ps -q \
+            --filter "label=com.docker.compose.project=$(basename "$PWD")" \
+            --filter "label=com.docker.compose.service=roborock-local" 2>/dev/null || true)
+        fi
+        if [ -z "$running" ]; then
+          if [ -n "$($DC ps -a -q roborock-local 2>/dev/null || true)" ] \
+            || [ -n "$(docker ps -aq \
+                 --filter "label=com.docker.compose.project=$(basename "$PWD")" \
+                 --filter "label=com.docker.compose.service=roborock-local" 2>/dev/null || true)" ]; then
+            echo "Zustand: gestoppt (Container vorhanden)."
+          else
+            echo "Zustand: nie gestartet (kein Container vorhanden)."
+          fi
+          echo "Start: 'task run'."
+          exit 0
+        fi
+        body=$(curl -s --max-time 5 http://127.0.0.1:8000/api/health 2>/dev/null || true)
+        case "$body" in
+          *'"status":"ok"'*)
+            echo "Zustand: läuft"
+            echo 'Health: ok (/api/health antwortet {"status":"ok"})'
+            echo "Modus: Simulator/reales Gerät — folgt mit C01/C02"
+            echo "Geräteverbindung: folgt mit C01/C02"
+            echo "URL: http://localhost:8000"
+            ;;
+          *)
+            echo "Zustand: Container läuft, Dienst antwortet nicht."
+            $DC ps roborock-local 2>&1 | tail -2
+            echo "Hinweis: Logs mit '$DC logs roborock-local' prüfen."
+            ;;
+        esac
+
+  test:
+    desc: Automatisierte Tests ohne echte Gerätebewegungen (pytest + Playwright).
+    silent: true
+    cmds:
+      - |
+        # Erster Lauf braucht Netz (uv-Sync, npm ci, Chromium-Cache) — einmaliges Setup.
+        uv run pytest -q || exit 1
+        cd web
+        if [ ! -d node_modules ]; then
+          npm ci --no-audit --no-fund || exit 1
+        fi
+        # Immer neu bauen: Tests laufen gegen den frisch gebauten Dist (Determinismus,
+        # Abschlussreview B02). Läuft der Stack, reused Playwright dessen Server und
+        # testet den Container-Dist; Frisch-Pfad = Stack vorher mit 'task stop' beenden.
+        npm run build || exit 1
+        # Idempotent: vorhandener Browser-Cache macht den Schritt billig, ohne Netz möglich.
+        npx playwright install chromium || exit 1
+        npx playwright test
+
+  build:
+    desc: Baut das Runtime-Image gezielt neu (Tag roborock-local:latest).
+    silent: true
+    cmds:
+      - |
+        if command -v docker-compose >/dev/null 2>&1; then DC="docker-compose"; else DC="docker compose"; fi
+        if ! docker info >/dev/null 2>&1; then
+          echo "Docker-Daemon nicht erreichbar."
+          exit 1
+        fi
+        $DC build

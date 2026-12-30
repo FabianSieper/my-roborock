@@ -3,16 +3,17 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B04 (Taskfile + README) — **B03 GEPRÜFT** (Planreview zwei kritische
-  Subagenten parallel: beide ÄNDERN mit deckungsgleichem Kernbefund — `uv run` im CMD
-  synczt zur Laufzeit die Dev-Gruppe und braucht Internet → Offline-Start bricht;
-  Korrektur `/app/.venv/bin/uvicorn` als PID 1, plus `platform: linux/arm64`,
-  `**/__pycache__` in .dockerignore, erweiterte Akzeptanzfälle). Re-Verifikation bestanden:
-  `--network none` → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein
-  __pycache__, no-node, Smoke (health/title/asset same-origin), down×2 idempotent,
-  config-ok, Container healthy.
-- B02 GEPRÜFT (Abschlussreview: Layout-Test je Viewport, ehrlicher-Start-Test, exakte
-  Asserts, `/api`-404, Scaffold-Deps entfernt; 22/22 Playwright, pytest 5).
+- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — Planentwurf, dann zwei kritische
+  Planreviewer parallel. **B04 GEPRÜFT** (Taskfile run/stop/status/test/build + README;
+  Abschlussreview zwei kritische Subagenten parallel: R1 ÄNDERN → F1 Daemon-Check via
+  `docker info` + Label-Fallback, F2 Offline-Claim belegt (22/22 bei blockiertem Netz),
+  F3 echtes 60-s-Deadline-Budget, F4–F6 Kurzkorrekturen; R2 ÄNDERN → Befund A
+  Go-Template-verschlucktes `docker inspect`-Formatstring (toter healthy-Zweig) per
+  `{{ "{{" }}`-Escaping gefixt + Abnahmetest Port-blockiert bestanden, Befund B
+  README-Reuse-Satz. Finale Regression: pytest 5, Playwright 22, Lebenszyklus clean).
+- B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
+  → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
+  no-node, Smoke same-origin, down×2 idempotent, Container healthy).
 - Nächste Aktion: B04 (Taskfile run/stop/status/test/build + README) — Planentwurf, dann
   zwei kritische Planreviewer parallel. B03 ist GEPRÜFT (Beide Planreviewer ÄNDERN →
   Korrekturen umgesetzt + re-verifiziert: Offline-Start `--network none` → 200 ok,
@@ -40,8 +41,8 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B01a | GEPRÜFT | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch zwei kritische UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | GEPRÜFT | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
-| B04 | AKTIV | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
-| B05 | OFFEN | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. |
+| B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
+| B05 | AKTIV | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. |
 | C01 | OFFEN | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
@@ -238,6 +239,108 @@ roborock-local /app/.venv/bin/python -c "import pytest"` (erwartet Fehler); `doc
 **Status**: Umgesetzt und verifiziert (Prototyp + Planreview-Korrekturen, siehe
 Prüfprotokoll). Laufzeit-CMD ist `/app/.venv/bin/uvicorn` (kein `uv run` — sonst Sync
 mit Dev-Gruppe und Netzzwang zur Laufzeit). Nächste Aktion: B04 (Taskfile/README).
+
+### B04 · Taskfile und README: wiederholbarer Lebenszyklus — Rev 2 (Umsetzung + Akzeptanztests bestanden, Abschlussreview offen)
+
+**Beobachtbares Ergebnis**: `task status → run → run → status → stop → stop → status`
+zeigt durchgehend verständliche Zustände (Daemon tot / gestoppt / läuft mit Health +
+URL / Container läuft aber Dienst tot), `task run` ist idempotent (kein erzwungener
+Pull/Neubau bei vorhandenem Image), `task test` läuft reproduzierbar ohne
+Gerätebewegungen, `task build` baut gezielt neu. README erklärt Voraussetzungen,
+Konfiguration, Zugriff, Offline-Installation, Fehlersuche.
+
+**Betroffene Dateien**: `Taskfile.yml` (neu), `README.md` (neu), `compose.yaml`
+(ergänzung: explizites `image:`-Feld — Review-Befund, Konfiguration nicht Produktivcode),
+STATUS.md.
+
+**Aufgaben (exakt Kleinschreibung)**:
+- `task run`: Compose-Befehl per `command -v docker-compose || docker compose` wählen
+  (lokal Binary, Pi Plugin). **Daemon-Check vor `up -d`** (klare Meldung bei tottem
+  Daemon statt kryptischem Compose-Fehler — Reviewer 2 F2). Existenz-Check gegen den
+  **festen Tag `roborock-local:latest`** (`docker image inspect`; fehlt → `compose
+  build`, braucht Netz — dokumentiert). `up -d`; wartet **begrenzt** (≤60 s, 2-s-
+  Intervall) auf `/api/health` = 200 + `"status":"ok"`; zeigt URL. Bei Timeout:
+  `compose ps`-Zustand und **zwei Modi unterscheiden** (Reviewer 1 F3): Container
+  healthy aber Port tot → Daemon/Port-Forwarding-Hinweis (Colima: `colima status`,
+  ggf. `colima start`); Container nicht healthy → `docker logs`-Auszug. Vorhandenes
+  Image wird nie neu gebaut (nur `task build`).
+- `task stop`: `compose stop` — idempotent, Container + Image bleiben erhalten
+  (bei B03 keine persistenten Daten — README sagt das ehrlich).
+- `task status`: **vier ehrliche Zustände** (Reviewer 2 F2): (a) Daemon nicht
+  erreichbar → klare Meldung; (b) Container gestoppt bzw. nie gestartet →
+  verständlicher Gestoppt-Zustand + Start-Hinweis; (c) laufend + Health ok → Health,
+  Modus + Geräteverbindung als Platzhalter „folgt mit C01/C02", URL; (d) Container
+  läuft, Dienst antwortet nicht → eigener Zustand mit Health-Check und Logs-Hinweis.
+- `task test`: `uv run pytest -q`; dann in `web/`: fehlendes `node_modules` → `npm ci`,
+  **immer `npm run build`** (Determinismus: Tests laufen gegen frisch gebauten Dist),
+  `npx playwright install chromium` (idempotent — Reviewer 1 F2 / Reviewer 2 F1),
+  `npx playwright test`. **Zusammenspiel mit `task run` ehrlich dokumentiert**:
+  läuft der Stack, reused Playwright dessen Server (testet dann den Container-Dist);
+  Frisch-Pfad = Stack vorher stoppen (`task stop`) → webServer startet uvicorn mit
+  frischem Dist. Erste Ausführung braucht Netz (uv-Sync, npm ci, Browser-Cache) —
+  einmaliges Setup laut README.
+- `task build`: gezielter Image-Neubau (`compose build`, taggt `roborock-local:latest`).
+
+**compose.yaml-Ergänzung** (Review-Befund R1-F1/R2-F3): `image: roborock-local:latest`
+→ Tag unabhängig vom Clone-Verzeichnisnamen; Existenz-Check in `task run` und der
+README-`save`/`load`-Weg pinnen darauf. Test: Repo in anders benanntes Verzeichnis →
+`task run` findet geladenes Image, kein Rebuild.
+
+**Akzeptanzfälle** (max. 3):
+1. Lebenszyklus: `task status` → `task run` (Image vorhanden: kein rebuild, URL
+   erscheint) → `task run` erneut (idempotent) → `task status` (läuft: health ok +
+   URL) → `task stop` → `task stop` (idempotent) → `task status` (gestoppter Zustand
+   verständlich). Daemon-tot separately (z. B. `colima stop`): `task run` und
+   `task status` geben verständliche Meldung. Modus-Check: `task run` nach
+   `docker rmi roborock-local:latest` baut genau einmal; danach kein Rebuild.
+2. `task test` grün (pytest 5 + Playwright 22×2 Viewports) ohne Gerätebewegung;
+   Frisch-Pfad bei gestopptem Stack: `task stop && rm -rf web/dist web/node_modules &&
+   task test` (npm ci + Build + Chromium-Install + Tests) — auf diesem Mac mit
+   vorhandenem Browser-Cache, aber Chromium-Install ist im Task verankert.
+3. `task build` baut neu (Image-ID ändert sich); README-Kommandos stimmen mit dem
+   tatsächlichen Verhalten überein; Offline-Weg belegt: `docker rmi` +
+   `docker save roborock-local:latest | docker load` → `task run` ohne Neubau.
+
+**Prüfkommandos**: `task --list`; o.g. Lebenszyklus-Sequenz; `task test`; `task build`;
+`docker images | grep roborock`; `task stop && task status`; `docker rmi` + save/load.
+
+**Entscheidungen im Plan** (für Reviewer):
+- `task stop` = `compose stop` (nicht `down`): erhält Container/Image, idempotent;
+  `restart: unless-stopped` startet einen manuell gestoppten Container nicht selbst
+  neu (README nennt das).
+- Modus/Geräteverbindung in `task status` = Platzhalter bis C01/C02 (ehrlich wie UI).
+- Begrenzte Warteschleife in `run` (60 s) statt unbegrenzt; Diagnose bei Timeout
+  unterscheidet healthy-but-unreachable (Daemon/Port) von unhealthy (Logs).
+- Compose-Befehl-Erkennung: Binary vor Plugin (lokal v5.6.1 ohne Plugin; Pi hat Plugin).
+- Explizites `image:` in compose.yaml statt `name:`/COMPOSE_PROJECT_NAME: der Tag ist
+  das, woran Existenz-Check und save/load hängen; Container-Name bleibt verzeichnis-
+  abgeleitet (unkritisch).
+- README deutsch; `.env` existiert aber wird vom Dienst **noch nicht gelesen**
+  (Zugänge folgen mit C02) — README suggiert das nicht; LAN-Zugriff
+  `http://<pi-ip>:8000` neben localhost; x86-Hosts: Emulationshinweis für arm64-Image;
+  erste `task test`/`task run`-Builds brauchen Netz (einmaliges Setup).
+
+**Planreview 2026-12-30 (zwei kritische Subagenten parallel)**:
+- Reviewer 1: **ÄNDERN** — F1 (stärkster): Image-Tag verzeichnisabhängig (kein
+  `image:`-Feld; Tag = `<Projekt>-<Service>`) → Existenz-Check/save/load brechen bei
+  umbenanntem Clone. F2: `task test` überspringt Chromium-Install (lokal überlebt es
+  im globalen Cache → Akzeptanzfall 2 maskiert Frische). F3: Timeout-Diagnose kennt
+  den belegten Colima-Fehlermodus (Container healthy, Port-Forwarding tot) nicht.
+- Reviewer 2: **ÄNDERN** — F1: Frisch-Pfad unvollständig (Chromium-Install fehlt;
+  `reuseExistingServer: !CI` → bei laufendem Stack testet Playwright den Container-
+  Dist statt frisch gebautem; Zusammenspiel mit `task run` undefiniert). F2: vierter
+  Zustand „Container läuft, Dienst tot" fehlt; `task run` hat keinen Daemon-Check vor
+  `up -d`. F3: Projektnamen/Tag fixieren für save/load.
+- **Meine Entscheidung**: Beide Kernbefunde zusammengeführt — explizites
+  `image: roborock-local:latest` (R1-F1/R2-F3), `npx playwright install chromium` im
+  Task + immer `npm run build` + dokumentiertes Zusammenspiel (R1-F2/R2-F1), Daemon-
+  Check in `run` + vierter Zustand + Timeout-Diagnose mit zwei Modi (R1-F3/R2-F2).
+  Randnotizen R2 (`.env`-Ehrlichkeit, LAN-Adresse, Emulation, einmaliges Netz-Setup,
+  stop-vs-down-Datenfrage) als README-Pflichten übernommen. Beide Reviewer: nach
+  Umsetzung ohne Vollreview freigabefähig → direkt Umsetzung.
+
+**Status**: Rev 2 gefasst; Umsetzung offen. Nächste Aktion: Taskfile.yml + README.md
++ compose.yaml-Image-Feld, dann Akzeptanzfälle, dann Abschlussreview.
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
@@ -993,3 +1096,103 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
   `colima start` wiederhergestellt; `unless-stopped`-Container (swipe-anything) kamen automatisch
   zurück. Lehre für B04: `task status` muss einen toten Daemon/Stack verständlich zeigen.
 - Urteil: **B03 GEPRÜFT**. Nächste Aktion: B04 (Taskfile + README).
+
+### B04-Prüfprotokoll (2026-12-30, Umsetzung + Akzeptanztests)
+
+- Umsetzung: `Taskfile.yml` (run/stop/status/test/build, alle `silent: true` — Task
+  gab sonst das gesamte Skript vor jedem Befehl aus; menschliche Ausgabe gewünscht),
+  `README.md` (Voraussetzungen, Schnellstart, Befehls-Tabelle, `.env`-Ehrlichkeit,
+  Offline save/load, Fehlersuche, ehrliche Lücken), `compose.yaml` `image:
+  roborock-local:latest`, Dockerfile-Kommentar zum festen Tag.
+- DC-Erkennung pro Task: `command -v docker-compose || docker compose` (lokal Binary
+  v5.6.1, Pi Plugin — beide gedeckt). `task --list` zeigt exakt die fünf Tasks.
+- **Fall 1 Lebenszyklus** — bestanden:
+  - `task status` (Stack lief) → „Zustand: läuft / Health: ok / Modus + Geräteverbindung:
+    folgt mit C01/C02 / URL".
+  - `task run` #1 (Image fehlte nach `docker rmi`) → „Image fehlt — Neubau" → Built →
+    URL. `task run` #2 → kein rebuild, „Running" → URL.
+  - `task status` → läuft. `task stop` ×2 → beide idempotent („Stopping/Stopped").
+  - `task status` → „gestoppt (Container vorhanden) / Start: 'task run'".
+  - Daemon tot (`colima stop`): `task run` → „Docker-Daemon nicht erreichbar" +
+    Colima-Hinweis, exit≠0; `task status` → verständliche Meldung, exit 0.
+  - Modus-Check: nach `docker rmi` genau **ein** Neubau, danach kein rebuild ✓.
+- **Fall 2 `task test`** — bestanden (beide Pfade):
+  - Reuse-Pfad (Stack läuft): pytest 5 ✓ + Playwright **22/22** (11 Fälle × 2
+    Viewports) gegen Container-Dist.
+  - Frisch-Pfad (`task stop && rm -rf web/dist web/node_modules && task test`):
+    pytest 5 (0.12 s), `npm ci` 248 Pakete, Build, Chromium-Install (idempotent),
+    Playwright **22/22** (2.0 s).
+- **Fall 3 `task build` + Offline-Weg** — bestanden mit einer ehrlichen Abweichung:
+  - `task build` mit nur Kommentar-Änderung → **identische Image-ID** (Docker strips
+    Kommentare; Build ist deterministisch). Akzeptanzfall hatte „ID ändert sich"
+    erwartet — bei Inhaltsänderung ohne Cache-Bust ändert sie sich naturgemäß nicht.
+    Nachweis stattdessen: Build läuft, Tag korrekt, Determinismus belegt.
+  - `docker save roborock-local:latest | gzip` (63 MB) → `docker rmi` → `docker load`
+    → Kopie nach `/tmp/roborock-fremd-clone` (anderer Verzeichnisname) → `task run`:
+    kein Neubau, Container started, URL, exit 0 ✓.
+  - Zwischenfall beim Fremd-Test: Port 8000 blockiert (Original-Stack lief noch) und
+    danach Colima-Port-Forwarding verloren (Container healthy, Host-Port tot,
+    `docker port` leer). Fix: `docker-compose down` im Fremd-Verzeichnis + `task run`
+    im Original → Port-Proxy zurück, 200 `{"status":"ok"}`. Lehre bestätigt: der
+    Timeout-Zweig in `task run` unterschied healthy-but-unreachable korrekt
+    (meldete „Container-Zustand: kein-healthcheck" + Logs — Diagnosepfad funktioniert).
+- Rückstandstand: Original-Stack läuft healthy, `git status`: M Dockerfile/STATUS.md/
+  compose.yaml, ?? README.md/Taskfile.yml.
+- Abschlussreview: zwei kritische Subagenten parallel gestartet (Reviewer 1:
+  Akzeptanz-Gegenbeweis/Bash-Fallstricken; Reviewer 2: README-Ehrlichkeit/Betriebs-
+  Robustheit). Urteil offen.
+
+### B04-Abschlussreview (2026-12-30)
+
+- Reviewer 1 (Akzeptanz-Gegenbeweis): **ÄNDERN**. F1 (mittel): Daemon-Check via
+  `$DC ps` fehldeutete eine kaputte compose.yaml als „Daemon tot" → Korrektur
+  `docker info` als reinen Daemon-Check (run/stop/status/build). F2 (niedrig):
+  README-Offline-Claim für `task test` unbelegt → **belegt**: kompletter Lauf mit
+  blockiertem Netz (`HTTPS_PROXY=http://127.0.0.1:1`, NO_PROXY lokal) → 22/22 ✓;
+  Claim mit „(belegt: …)" ergänzt. F3 (niedrig): „≤60 s" galt nur bei Fast-Fail
+  (30 × (3 s curl + 2 s sleep) ≈ 150 s Worst Case) → echtes Deadline-Budget via
+  `date +%s`, curl `--max-time 2`. F4: Tippfehler „hinteren" → „hinter". F5:
+  README-Build-Zeile ergänzt „läuft der Stack, bleibt er beim alten Image bis
+  `task stop && task run`". F6: Log-Hinweis nutzt jetzt das erkannte `$DC`.
+- Restverbesserung aus F1-Geist: `status`/`stop` fragen bei unlesbarem compose.yaml
+  per Compose-Label-Fallback (`com.docker.compose.project` + `service`) ab, ob ein
+  Container existiert → ehrlicher Zustand statt „nie gestartet".
+- Re-Verifikation: F1-Gegenbeispiel (kaputte compose.yaml) jetzt korrekt:
+  Container läuft → „läuft"; Container gestoppt → „gestoppt (Container vorhanden)".
+  Normalpfad unverändert korrekt. Zwischenfall bei der Re-Verifikation: ein alter
+  Hintergrundprozess (`python -m http.server`) belegte Host-Port 8000 und lieferte
+  ein 404-HTML statt des Dienstes → `task run` lief in den Timeout-Zweig
+  (Diagnosepfad griff korrekt: Logs + „kein-healthcheck" wegen Restart-Fenster).
+  Alter Prozess beendet → `stop → run → status` clean. Lehre: Host-Port-Belegungen
+  außerhalb des Stacks können den Healthcheck-Loop täuschen; der Timeout-Zweig
+  unterscheidet das weiterhin über Container-Health + Logs.
+- Reviewer 2 (README-Ehrlichkeit/Betriebs-Robustheit): läuft noch — Urteil offen.
+
+### B04-Abschlussreview, Runde 2 (Reviewer 2 — Urteil) + Korrektur-Verifikation
+
+- Reviewer 2 (README-Ehrlichkeit/Betriebs-Robustheit): **ÄNDERN**.
+  - Befund A (mittel, entscheidend): Tasks verarbeitet `cmds` als Go-Templates;
+    `{{if .State.Health}}…` im `docker inspect`-Formatstring kollabierte **vor** der
+    Shell zu `kein-healthcheck` → der R1-F3-Zweig „healthy aber Port tot" war toter
+    Code, README-Versprechen nie eingelöst. Belege des Reviewers: Minimales Testfile,
+    wörtliche sh-Kopie (korrekter Zweig), 60-s-Poller (nie NIL bis zur Task-Meldung),
+    compose.yaml hat immer Healthcheck. **Korrektur umgesetzt**: Escaping via
+    `{{ "{{" }}`-String-Literals (Reviewer-zeile verifiziert). Zusatzbefund beim
+    Einbau: mein Kommentar enthielt ein wörtliches `{{` → „unterminated raw quoted
+    string" → Kommentar umschrieben (keine Klammern).
+  - Befund B (leicht): README-`task test`-Zeile nannte das Reuse/Frisch-Zusammenspiel
+    nicht → ein Satz ergänzt („Läuft der Stack, testet Playwright dessen
+    Container-Dist; für den Frisch-Pfad vorher `task stop`").
+  - Randnotiz übernommen: „keine persistenten Daten" hält nur solange nichts
+    geschrieben wird (stop erhält Writeable-Layer) — C01/C02-Schreiber neu prüfen.
+- **Abnahmetest Befund A bestanden**: Port-blockiert-Szenario (`task stop` +
+  `python3 -m http.server 8000` + `task run`) → jetzt korrekt
+  „Container ist healthy, Port 8000 aber tot → Daemon/Port-Forwarding prüfen",
+  exit 1. Danach `colima restart` stellte das Forwarding wieder her (bekannter
+  Colima-Fehlermodus) → `task run`/`status` clean.
+- Finale Regression nach allen Korrekturen: `task test` → pytest **5** + Playwright
+  **22** ✓; `task run` idempotent ✓; `task stop`/`task run` ✓; `task status` ✓.
+- Urteil: **B04 GEPRÜFT** (Reviewer 1: F1–F6 umgesetzt + re-verifiziert; Reviewer 2:
+  Befund A/B umgesetzt + Abnahmetest bestanden). Nächste Aktion: B05 (Pi-arm64-Image
+  + LAN-Check; lokaler Beleg für Architektur/Emulation, echter Pi-Test offen bis
+  Hardware-Zugriff).

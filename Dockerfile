@@ -11,6 +11,8 @@ RUN npm run build
 
 FROM python:3.11-slim
 WORKDIR /app
+# Image-Tag (compose.yaml): roborock-local:latest — fest, unabhängig vom
+# Clone-Verzeichnis (Existenz-Check in task run + README save/load pinnen darauf).
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 # uv in fester Version für reproduzierbares `uv sync --frozen`.

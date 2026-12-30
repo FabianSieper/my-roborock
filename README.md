@@ -1,0 +1,87 @@
+# Roborock Local
+
+Lokaler Microservice für den Roborock Qrevo Pro auf einem Raspberry Pi:
+deutschsprachige Web-App (Angular) plus FastAPI-Dienst, der direkt im LAN mit dem
+Roboter spricht. Kein Hersteller-Cloud-Dienst, kein Broker, kein Home Assistant als
+Voraussetzung. Alle Assets werden lokal ausgeliefert, keine Telemetrie.
+
+Der Browser spricht mit dem Dienst (`http://<host>:8000`, same-origin); nur dieser
+spricht im LAN mit dem Roboter. Simulator und reales Gerät hinter demselben
+kleinen Vertrag — der Simulator wird explizit gekennzeichnet und nie automatisch
+bei Verbindungsfehlern aktiv.
+
+## Voraussetzungen
+
+- Zielhardware: Raspberry Pi 4/5 mit Raspberry Pi OS 64-bit (linux/arm64). Andere
+  Hosts funktionieren grundsätzlich, brauchen für das arm64-Image aber Emulation.
+- Docker mit Compose — `docker-compose`-Binary **oder** `docker compose`-Plugin;
+  beides wird zur Laufzeit erkannt.
+- [task](https://taskfile.dev) für die Lebenszyklus-Befehle.
+- Nur für `task test` (Entwicklung): Python ≥ 3.11 mit `uv` und Node.js ≥ 22.
+  Der erste Testlauf braucht Internet (uv-Sync, `npm ci`, Chromium-Cache); danach
+  läuft alles offline (belegt: kompletter `task test`-Lauf mit blockiertem Netz).
+
+## Schnellstart
+
+```sh
+task run      # startet den Dienst im Hintergrund, wartet auf Bereitschaft, zeigt die URL
+task status   # Zustand, Health, Modus, Geräteverbindung und URL
+task stop     # beendet den Stack idempotent; Container und Image bleiben erhalten
+```
+
+Danach im Browser `http://localhost:8000` — im LAN auf dem Pi `http://<pi-ip>:8000`.
+
+`task run` baut **nur bei fehlendem Image** neu; ein vorhandenes Image wird nie neu
+gebaut oder gezogen. Gezielter Neubau: `task build`.
+
+## Befehle
+
+| Befehl | Wirkung |
+|---|---|
+| `task run` | Startet den Dienst im Hintergrund. Baut nur bei fehlendem Image, wartet max. 60 s auf `/api/health` und zeigt die URL. Bei Timeout: Unterscheidung „Container healthy aber Port tot" (Daemon/Port-Forwarding) vs. „Container nicht healthy" (Logs-Auszug). |
+| `task stop` | Stoppt den Stack idempotent. Es gibt derzeit **keine persistenten Daten** (bewusste Lücke aus B03, keine Volumes). `restart: unless-stopped` startet einen manuell gestoppten Container nicht selbst neu. |
+| `task status` | Vier ehrliche Zustände: Daemon nicht erreichbar / gestoppt bzw. nie gestartet / läuft (Health + URL) / Container läuft aber Dienst tot. Modus und Geräteverbindung sind Platzhalter bis C01/C02. |
+| `task test` | pytest + Playwright (schmaler Touch- und Desktop-Viewport) ohne echte Gerätebewegungen. Läuft der Stack, testet Playwright dessen Container-Dist; für den Frisch-Pfad vorher `task stop`. |
+| `task build` | Baut das Image `roborock-local:latest` gezielt neu. Läuft der Stack, bleibt er beim alten Image, bis `task stop && task run`. |
+
+## Konfiguration
+
+`.env` enthält die Roborock-Zugänge (untracked, landet nie im Image). Der Dienst
+liest die Datei **aktuell noch nicht** — die Zugänge werden mit C02 (reales Gerät)
+angebunden. Bis dahin läuft der Dienst ohne Geräteverbindung.
+
+## Offline-Installation (Pi ohne Internet)
+
+Das Image trägt einen festen Tag, unabhängig vom Clone-Verzeichnisnamen:
+
+```sh
+# Auf der Build-Maschine:
+docker save roborock-local:latest | gzip > roborock-local.tar.gz
+
+# Auf dem Pi:
+gunzip -c roborock-local.tar.gz | docker load
+task run   # Existenz-Check findet das Image → kein Neubau, kein Netz
+```
+
+`task run` prüft `docker image inspect roborock-local:latest` und baut nur, wenn das
+Image fehlt. Ein anders benanntes Clone-Verzeichnis ist unkritisch.
+
+## Fehlersuche
+
+- **„Docker-Daemon nicht erreichbar"** (bei `task run`/`status`/`build`): `docker info`
+  prüfen; bei Colima `colima status`, ggf. `colima start`.
+- **Container healthy, Seite trotzdem tot**: Port-Forwarding des Daemons prüfen —
+  beobachteter Colima-Fehlermodus (ssh-Mux-Proxy tot). `colima status`/`colima start`
+  stellt den Host-Zugriff wieder her.
+- **`task test` scheitert an „browser not found"**: Chromium-Cache fehlt. Der Task
+  installiert sie bereits (`npx playwright install chromium`) — nur ohne Cache *und*
+  ohne Netz schlägt das fehl.
+- **Start-Timeout**: `task run` sagt selbst, ob der Container healthy ist (→
+  Daemon/Port-Forwarding) oder nicht (→ Logs).
+
+## Ehrliche Lücken (Stand 2026-12-30)
+
+- Modus (Simulator/reales Gerät) und Geräteverbindung: Platzhalter bis C01/C02.
+- `.env` wird noch nicht vom Dienst gelesen (C02).
+- Keine persistenten Daten (B03 bewusst ohne Volumes).
+- Echter Pi-Test steht aus (B05).
