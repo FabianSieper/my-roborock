@@ -3,22 +3,24 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — **Rev 3 gefasst** (Scope-Reduktion
-  per Nutzerentscheid 2026-12-30: „noch nicht pi-spezifisch, nichts deployen, lokal
-  entwickeln mit Pi im Hinterkopf" → echter Pi-Test zurückgestellt, Pi-Voraussetzungen
-  als README-Annahmen). Planreview: R1 ÄNDERN (F1 zweisichtiger LAN-Beleg curl+lsof
-  `*:8000`, F2 `E2E_BASE_URL`-Override-Mechanismus statt undefiniertem Smoke, F3
-  Mac/Pi-Labelung + `docker stats`-Mixung) — alle in Rev 2/3 überführt; R2 (Betriebs-
-  perspektive) läuft noch, Follow-up mit neuem Scope geschickt. **B04 GEPRÜFT**
-  (f5bf0e8: Taskfile run/stop/status/test/build + README; R1 F1–F6 + R2 Befund A/B).
+- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — **Rev 4 gefasst, Umsetzung
+  laufend**. Planreview: R1 ÄNDERN (F1 zweisichtiger LAN-Beleg curl+lsof `*:8000`,
+  F2 `E2E_BASE_URL`-Override-Mechanismus, F3 Mac/Pi-Labelung) und R2 ÄNDERN
+  (F1 cwd-Pinning `cd web && …`, F2 Pi-Restzeilen-Fix) — beide nach Korrekturen ohne
+  Vollreview freigabefähig. Scope per Nutzerentscheid 2026-12-30: kein
+  Pi-spezifischer Umbau, nichts deployen; Pi-Test zurückgestellt (Fall 3),
+  Pi-Voraussetzungen als README-Annahmen. **B04 GEPRÜFT** (f5bf0e8: Taskfile
+  run/stop/status/test/build + README; R1 F1–F6 + R2 Befund A/B).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: R2-Urteil abwarten → Umsetzung B05: `E2E_BASE_URL`-Override in
-  `web/playwright.config.ts` (Default/CI unverändert), einmaliger LAN-Smoke-Lauf,
-  LAN-Belege Fall 1 (curl + lsof), Architektur-Beleg Fall 2, README-Abschnitt
-  Architektur/Testumgebung (Mac/Colima arm64 vs. Pi arm64, Pi-Voraussetzungen als
-  Annahmen). B04 ist GEPRÜFT (f5bf0e8, gepusht).
+- Nächste Aktion: B05-Umsetzung: (1) `E2E_BASE_URL`-Override in
+  `web/playwright.config.ts` (Default/CI unverändert), (2) einmaliger LAN-Smoke-Lauf
+  (`cd web && E2E_BASE_URL=http://192.168.178.132:8000 npx playwright test
+  tests/health.spec.ts`), (3) LAN-Belege Fall 1 (curl + lsof `*:8000` +
+  Titel/Asset same-origin), (4) Architektur-Beleg Fall 2 (arch=arm64 belegt) +
+  README-Abschnitt Architektur/Testumgebung, (5) Commit/Push. B04 ist GEPRÜFT
+  (f5bf0e8, gepusht).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
 - Letzter stabiler Stand: Commit ed93799 (B05-Plan Rev 2, gepusht). Uncommitet: STATUS.md (Rev 3).
   Nächster Test: B05-Planreview R2-Urteil, dann Umsetzung.
@@ -376,9 +378,12 @@ Pi-Voraussetzungen als dokumentierte Annahmen.
 **Prüfkommandos**: `uname -m`; `ipconfig getifaddr en0`; `task run`; `curl` gegen die
 LAN-IP; `lsof -nP -iTCP:8000 -sTCP:LISTEN` (Erwartung `*:8000`); `docker image inspect
 -f '{{.Architecture}}' roborock-local:latest`; einmalig
-`E2E_BASE_URL=http://<lan-ip>:8000 npx playwright test web/tests/health.spec.ts`;
-auf dem Pi: `task run` + echte Messung (keine `docker stats`-Mixung: lokaler Wert misst
-die Colima-VM, nicht den Pi — R1-F3).
+`cd web && E2E_BASE_URL=http://<lan-ip>:8000 npx playwright test tests/health.spec.ts`
+(R2-F1: Playwright-Config existiert nur in `web/` — vom Root greift der Override nicht;
+bei Umsetzung gegenprüfen: root-Lauf schlägt fehl, web-Lauf grün gegen den Stack).
+Pi-Messung (`task run` auf dem Pi + echte Messung; dort wäre `docker stats` das
+richtige Instrument — direkte Container-Messung ohne VM-Schicht) **zurückgestellt
+mit Fall 3** (R2-F2).
 
 **Entscheidungen im Plan** (für Reviewer):
 - Kein buildx-Neubau nötig: compose-`platform: linux/arm64` + nativer arm64-Host
@@ -390,9 +395,11 @@ die Colima-VM, nicht den Pi — R1-F3).
   ausstehend" in README/STATUS.
 - Playwright-LAN-Smoke via `E2E_BASE_URL`-Override (R1-F2): Default/CI unverändert,
   einmaliger Lauf gegen LAN-IP als Abnahmenevidenz, kein dauerhafter Test.
-- Startzeit/Speicher auf dem Pi nur mit echten Messwerten; README-Label
-  „Testumgebung Mac/Colima arm64" für alle lokalen Zahlen; keine Behauptung ohne
-  Hardware (Leitplanke, R1-F3).
+- Startzeit/Speicher auf dem Pi nur mit echten Messwerten — **zurückgestellt mit
+  Fall 3** (R2-F2); README-Label „Testumgebung Mac/Colima arm64" für alle lokalen
+  Zahlen; keine Behauptung ohne Hardware (Leitplanke, R1-F3). `docker stats` misst
+  den Container (cgroup): auf dem Pi das richtige Instrument (keine VM-Schicht),
+  auf dem Mac nur mit Testumgebungs-Label (R2-F2-Präzisierung).
 
 **Planreview 2026-12-30 (zwei kritische Subagenten parallel)**:
 - Reviewer 1: **ÄNDERN** (enger Schnitt — Präzisierungen, kein Umbau). F1: LAN-Beleg
@@ -402,17 +409,28 @@ die Colima-VM, nicht den Pi — R1-F3).
   (`baseURL` hardcodet 127.0.0.1) → `E2E_BASE_URL`-Override benannt. F3: Mac-/Pi-
   Messwerte vermischen sich (`docker stats` misst Colima-VM) + README-Veraltung →
   explizites Label + konkrete BLOCKIERT-Anfrage.
-- Reviewer 2 (Betriebs-/Offline-Perspektive): läuft noch — Urteil offen.
+- Reviewer 2 (Betriebs-/Offline-Perspektive): **ÄNDERN** (enger Schnitt). F1 (mittel):
+  Smoke-Kommando lief von falschem cwd — Config existiert nur in `web/`, Root-Lauf
+  schlägt fehl (live verifiziert: „did not expect test()" vs. web-Lauf listet korrekt)
+  → cwd pinnen: `cd web && E2E_BASE_URL=… npx playwright test tests/health.spec.ts`.
+  F2 (niedrig): Rev-2-Pi-Restzeilen widersprechen zurückgestelltem Fall 3 +
+  `docker stats`-Formulierung („misst Colima-VM" → misst Container/cgroup; auf dem Pi
+  das richtige Instrument) → als zurückgestellt markiert + Formulierung korrigiert.
+  Stärkster Ausgangsbefund (Pi-Messprotokollierung) wurde durch die Fall-3-
+  Zurückstellung hinfällig.
 - **Nutzerentscheid 2026-12-30**: kein Pi-spezifischer Umbau, nichts deployen; lokal
   entwickeln mit Pi im Hinterkopf → Akzeptanzfall 3 per Entscheidung zurückgestellt,
   Scope = Fälle 1+2 + README-Abschnitt (Architektur/Testumgebung, Pi-Voraussetzungen
-  als Annahmen). Reviewer 2 bekommt den neuen Scope als Follow-up.
-- **Meine Entscheidung**: Alle drei R1-Befunde in Rev 2 überführt (Akzeptanzfälle 1+3,
-  Prüfkommandos, Entscheidungen). Nach R2-Urteil: bei FREIGABE direkt Umsetzung.
+  als Annahmen). Reviewer 2 bekam den neuen Scope als Follow-up.
+- **Meine Entscheidung**: R1 F1–F3 in Rev 2 überführt; R2 F1+F2 hierüber (cwd-Pinning
+  + Pi-Restzeilen-Korrektur). Beide Reviewer: nach Korrekturen ohne Vollreview
+  freigabefähig → direkt Umsetzung.
 
-**Status**: Rev 3 gefasst (Scope-Reduktion per Nutzerentscheid); Umsetzung offen.
-Nächste Aktion: R2-Urteil abwarten, dann Umsetzung (`E2E_BASE_URL`-Override in
-playwright.config.ts, README-Abschnitt, LAN-BelegeFall 1, Architektur-BelegFall 2).
+**Status**: Rev 4 gefasst (R1+R2-Befunde überführt); **Umsetzung laufend**. Schritte:
+(1) `E2E_BASE_URL`-Override in `web/playwright.config.ts` (Default/CI unverändert),
+(2) LAN-Smoke-Lauf (web-cwd, gegen laufenden Stack), (3) LAN-Belege Fall 1
+(curl + lsof + Titel/Asset same-origin), (4) Architektur-Beleg Fall 2 (arch=arm64
+bereits belegt) + README-Abschnitt, (5) STATUS.md + Commit/Push.
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
