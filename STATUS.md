@@ -3,11 +3,13 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **D00 (UI-Grundrichtung)** — Entwurf Rev 2 committed
-  (`9ba2e99`); UI-Review R2 = **ÄNDERN** (F1 Header-Punkt semantisch leer,
-  F2 Kontrast `--accent`-Text auf `--surface-2` = 4,22:1, F3 Karten-Persistenz
-  über Tabs nicht explizit, F4 Test-Inventar unvollständig, F5 Badge-/
-  Platzhalter-Paare fehlen) → **Rev 3** + Re-Check, danach Umsetzung.
+- Aktive Aufgabe: **D00 (UI-Grundrichtung)** — **Rev 3 committed**
+  (`45338f5`): alle R2-Befunde F1–F5 übernommen (Header-Punkt-Vereinheitlichung
+  + `role="status"`-Live-Region, `--accent-text` `#60a5fa` für Active-Nav-Text,
+  Kerndaten-Karte als Shell-Inhalt auf allen Tabs, ehrliches Test-Inventar
+  mit robot.spec-12-Fällen, Badge-/Platzhalter-Paare in §1) + Kosmetik.
+  UI-Review R2 = ÄNDERN → **Re-Check mit zwei Reviewern** (je mit §S-Pflicht),
+  dann Freigabe + Umsetzung.
 - **C01 abgeschlossen — GEPRÜFT**: C01.1 (`137377f`), C01.2 (`2afa31f`),
   C01.3 (`79a8685`). Abschlussreview R1 **ÄNDERN (eng)** + R2 **FREIGABE**
   (Bedingung: Zähler + veraltete Übergabe beim Abschluss korrigieren).
@@ -21,20 +23,23 @@
   farbige Akzente, ruhig Dark-Mode-only. D00 braucht eigenen Entwurf + zwei
   UI-Reviewer vor Umsetzung; strukturelle Bedienentscheidungen (Banner-Priorität,
   Badge, Gating) bleiben gültig, sofern der Entwurf sie nicht ändert.
-- Nächste Aktion: **D00-Entwurf Rev 3** (`docs/ui-richtung-d00.md`) —
-  R2-F1 (Header-Punkt: `role="status"` + `aria-label`, kein Punkt vor erstem
-  Response, mobile/desktop vereinheitlicht), R2-F2 (hellere Akzent-Variante
-  für Text auf `--surface-2` oder Active-Fläche bleibt `--surface`),
-  R2-F3 (Kerndaten-Karte als Shell-Inhalt auf allen Tabs explizit),
-  R2-F4/F5 (Test-Inventar ehrlich; Badge-/Platzhalter-Paare in §1).
-  Re-Check mit beiden R2-Reviewern (Kurzzug), dann Freigabe + Umsetzung.
-  Danach: D01/F01, C02, C03.
+- **Neue Nutzeranforderungen 2026-12-30 (N07–N09)**: höchste Coding-Standards
+  im Repo; Review-Agenten beziehen sie stets ein; alle Anforderungen zentral —
+  eine Source of Truth. Umgesetzt: **ANFORDERUNGEN.md** neu (§N Nutzer-
+ anforderungen N01–N09, §P Projektanforderungen P1–P6, §S Coding-Standards
+  S1–S5, Zeiger-Tabelle); AGENTS.md verweist darauf, alle drei Review-Prompts
+  (Plan, UI, Abschluss) prüfen §S; offene Werkzeuge (ruff/mypy, eslint) →
+  Aufgabe **B06** (OFFEN).
+- Nächste Aktion: **D00-Re-Check** (zwei kritische Reviewer parallel, Kurzzug:
+  Rev 3 gegen die R2-Befunde F1–F5 + §S-Prüfung), dann Freigabe und
+  D00-Umsetzung (`app.css`/`app.html` + Test-Updates laut Rev 3 §8).
+  Danach: B06, D01/F01, C02, C03.
 - Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
   B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: C01-Abschlusskorrekturen (`57576d2`) + D00-Entwurf
-  Rev 2 (`9ba2e99`), committed; Push folgt mit dem STATUS-Sync.
-  Nächster Test: D00-Rev-3-Re-Check.
+- Letzter stabiler Stand: D00-Entwurf Rev 3 (`45338f5`, committed) +
+  Anforderungs-Zentralisierung (`ANFORDERUNGEN.md`, `AGENTS.md`, STATUS.md) —
+  Commit + Push folgen. Nächster Test: D00-Re-Check.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -54,6 +59,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
+| B06 | OFFEN | Coding-Standards-Werkzeuge verankern (N07/S4): ruff (+mypy) für Python, eslint für Angular; `task test` führt Lint + Typprüfung aus. Akzeptanz: `task test` grün mit Lint-Schritt; Bestand zeigt keine neuen Fehler (oder Fehler zuerst beheben). |
 | C01 | GEPRÜFT | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 (137377f), C01.2 (2afa31f), C01.3 (79a8685); Abschlussreview R1 ÄNDERN (eng) + R2 FREIGABE (Bedingung), alle Befunde umgesetzt (57576d2); `task test` 66 passed. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
@@ -1092,6 +1098,7 @@ Datum | ID | Entscheidung oder offene Annahme | Begründung | Quelle mit Revisio
 2026-12-30 | A01 | Fabians Roboter: Qrevo Pro (App 4.78.02), im WLAN. Qrevo Pro = V1-Protokollfamilie | Direkter Beleg: `roborock/const.py:54` (`ROBOROCK_QREVO_PRO = "roborock.vacuum.a101"`), `roborock/data/code_mappings.py:216` (a101 → PEARLS) | Nutzerantwort + Beleg | LAN-Statusweg S1 gilt; Kartenweg A02-Entscheidung; Roboter-Firmware noch offen
 2026-12-30 | Workflow | Jedes Frontend-Inkrement bekommt Playwright-Integrationstests (Touch- und Desktop-Viewport) als dauerhafte Abdeckung | Nutzeranweisung 2026-12-30; ergänzt in AGENTS.md Schritt 4 | AGENTS.md, STATUS.md | B01a/B02/B03 und alle weiteren UI-Schritte brauchen die Playwright-Suite im Repo; `task test` bzw. ein eigener Test-Task muss sie einschließen
 2026-12-30 | D00 | UI-Grundrichtung: **Dark-Mode-only**, optisch modern mit farbigen Akzenten, möglichst viel gleichzeitig anzeigen bei bleibender Übersichtlichkeit, Informationen smart darstellen (Handy zuerst) | Nutzeranforderung 2026-12-30 | Nutzeranweisung | Ersetzt das helle Farbschema aus `docs/ui-entwurf.md` als visuelle Basis; strukturelle Bedienentscheidungen (Banner-Priorität Offline > Veraltet, Badge = Modus-Kennzeichnung, Gating, Tastaturbedienung) bleiben gültig, sofern der D00-Entwurf sie nicht ändert |
+2026-12-30 | N07–N09 | Höchste Coding-Standards als Repo-Anforderung; alle Review-Agenten prüfen sie stets mit ein; alle Anforderungen zentral in `ANFORDERUNGEN.md` (eine Source of Truth) | Nutzeranweisung 2026-12-30 | `ANFORDERUNGEN.md` (neu), `AGENTS.md` (Review-Prompts + Verweise) | Review-Prompts (Plan/UI/Abschluss) prüfen §S; AGENTS.md behält nur die Arbeitsweise; offene Werkzeuge (ruff/mypy, eslint) als B06 angelegt |
 
 ## Prüfprotokoll und Fortschritt
 
@@ -1742,3 +1749,23 @@ per DOM-Check bestätigt):
 - Urteil: **BESTANDEN** — Badge, Roboter-Banner, Ausgrau-Karte und Navigation
   in beiden Breiten beobachtet; Playwright bleibt die dauerhafte Abdeckung.
 - Nächste Aktion: C01.3 (Taskfile-Modus-Lücke + Abschlussreview).
+
+### Anforderungen zentralisiert + Review-Prompts erweitert (2026-12-30)
+
+Nutzeranforderung N07–N09: höchste Coding-Standards, Reviewer prüfen sie
+stets mit ein, alle Anforderungen zentral (eine Source of Truth).
+
+- `ANFORDERUNGEN.md` neu: §N (N01–N09 Nutzeranforderungen mit Ursprung),
+  §P (P1 Betrieb/Reichweite, P2 Artefakte/Task-Befehle, P3 Sicherheit,
+  P4 Simulator-Vertrag, P5 Karten, P6 Codeübernahme), §S (S1 Typen, S2 Namen/
+  Struktur, S3 Tests, S4 Werkzeuge/Nachweise, S5 UI-Sprache), Zeiger-Tabelle
+  auf die lebenden Listen (Funktionsmatrix, Aufgaben, Entscheidungen →
+  STATUS.md; Entwürfe/Architektur → docs).
+- `AGENTS.md`: Schritt 1 liest jetzt ANFORDERUNGEN.md; alle drei
+  Review-Prompts (Plan, UI, Abschluss) prüfen §S/§N/§P; „Technische
+  Leitplanken" und die Übernahme-Regeln verweisen auf §P1–§P6/§S.
+- Belegter Werkzeug-Stand: Angular `strict` + `strictTemplates` erzwungen
+  durch den Build (`web/tsconfig.json`); Python = Pydantic-Verträge ohne
+  ruff/mypy; Angular ohne eslint → Aufgabe **B06** (OFFEN) angelegt.
+- D00-Entwurf Rev 3 vorab committed (`45338f5`), damit der Re-Check auf dem
+  neuen Stand läuft.
