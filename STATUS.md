@@ -3,10 +3,13 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B01 — Health-Endpunkt (GEPRÜFT). Tests grün (2 passed, Socket-Block), Uvicorn-Smoke besteht, `uv sync --frozen` ok. Abschlussreview: zwei kritische Reviewer parallel, beide FREIGABE; Befunde (httpx2-Prüfkommando, Socket-Block-Präzisierung, expliziter sys.path-Insert in conftest.py) übernommen.
-- Nächste Aktion: B01a — UI-Gesamtentwurf (Smartphone + Desktop) mit Bedienabläufen als Entwurf dokumentieren, dann zwei kritische UI/UX-Subagenten parallel; vor Implementierung auch Munim/Safari-Durchlauf.
+- Aktive Aufgabe: B01a — UI-Gesamtentwurf (AKTIV). Entwurf `docs/ui-entwurf.md` geschrieben
+  (Start/Karte/Einstellungen, Smartphone + Desktop, Abläufe A1–A9, abgeleitete Tests).
+- Nächste Aktion: zwei kritische UI/UX-Subagenten parallel auf den Entwurf; Befunde bewerten →
+  Freigabe oder Überarbeitung → dann Umsetzung in B02 (Angular) mit Playwright-Suite und
+  Munim/Safari-Durchlauf.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 161497e + B01-Review-Korrekturen (conftest.py explizit). Nächster Schritt: B01a-Entwurf.
+- Letzter stabiler Stand: Commit 67a5fc1 (B01 GEPRÜFT). Uncommitet: docs/ui-entwurf.md + STATUS-Aktualisierung. Nächster Test: UI-Review-Urteile.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -21,7 +24,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
 | A03 | GEPRÜFT | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | GEPRÜFT | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
-| B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
+| B01a | AKTIV | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch zwei kritische UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | OFFEN | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | OFFEN | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | OFFEN | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
@@ -352,11 +355,31 @@ Urteil **ÄNDERN** — drei Korrekturen, kein Akzeptanzfall gekippt:
   keine Kollision mit B03/B04. „Nach Korrekturen implementationfreigabefähig ohne erneuten
   Vollreview."
 
-### B01a · UI-Gesamtentwurf (vor erstem UI-Code)
+### B01a · UI-Gesamtentwurf (vor erstem UI-Code) — AKTIV
 
-Siehe Arbeitsliste: Gesamtentwurf Smartphone + Desktop samt Bedienabläufen durch zwei kritische
-UI/UX-Subagenten prüfen lassen, dann Munim/Safari-Durchlauf und Playwright-Suite bei Umsetzung.
-Plan folgt nach B01-Freigabe.
+**Beobachtbares Ergebnis**: Prüfbare Gesamtentwurf-Datei `docs/ui-entwurf.md` (ohne
+Produktivcode) mit Anordnung, visueller Gewichtung, Beschriftungen, Farben, Abständen und
+Rückmeldungen für Smartphone + Desktop; je Aktion Ausgangszustand → Eingabe → sichtbare
+Reaktion → Befehl (oder bewusst keiner) → Bestätigung/Fehler; daraus abgeleitete
+Abnahmetests. Zwei kritische UI/UX-Subagenten parallel prüfen vor Umsetzung.
+
+**Betroffene Dateien**: `docs/ui-entwurf.md` (neu), STATUS.md. Kein Produktivcode.
+
+**Akzeptanzfälle** (max. 3):
+1. Entwurf deckt beide Viewports ab (Smartphone- und Desktop-Anordnung, Navigation,
+   Zustandsbanner, Rückmeldungen) und ist ohne Code prüfbar (ASCII-Skizzen + Tabelle).
+2. Jeder Bedienablauf (A1–A9) hat Befehl- oder Kein-Befehl-Zuordnung und Erfolgs-/Fehlerpfad;
+   daraus mindestens die Tests in §7 (Doppelklick, letzter Raum abgewählt, Dockt ≠ Gedockt,
+   Verbindungsausfall, Simulator-Badge, Touch-Ziele, Vertragstest).
+3. Ehrliche Grenzen benannt (Raum-Namen/Cloud, Kartenweg C03, Dock-Gate, F28/F30/F31) —
+   keine erfundene Gerätefähigkeit im Entwurf.
+
+**Prüfkommandos**: Review der Datei durch zwei UI/UX-Subagenten (frischer Kontext, nur lesend);
+Urteil je Reviewer in STATUS.md. Umsetzung (B02ff.) bringt Playwright-Suite + Munim/Safari.
+
+**Entwurfsstand**: 2026-12-30 — `docs/ui-entwurf.md` geschrieben (Globales Farbschema/Navigation,
+Start-/Karten-/Einstellungen-Ansatz, 9 Bedienabläufe A1–A9, 7 abgeleitete Tests, offene Punkte).
+UI-Review: zwei Subagenten laufen parallel.
 
 ## Entscheidungen und Quellen
 
