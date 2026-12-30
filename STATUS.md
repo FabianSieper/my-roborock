@@ -3,10 +3,10 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: A02 — GEPRÜFT (docs/architektur.md: Servicebasis python-roborock v7.42.4 als gepinnte Dependency, S1-LAN für Status/Steuerung, Kartenweg via MapProvider+C03, kein Takeover). Nächste Aufgabe: A03 — modellbezogene App-Funktionen erfassen.
-- Nächste Aktion: A03-Plan formulieren (Ziel, Grenzen, Dateien, max. 3 Akzeptanzfälle, Prüfkommandos), Planreview-Subagent starten, dann Funktionsliste für Qrevo Pro aus App-Dokumentation/Referenzen ableiten.
+- Aktive Aufgabe: A03 — modellbezogene App-Funktionen erfassen (AKTIV). Plan steht; Belegsammlung erledigt (im Prüfprotokoll). Planreview 1 (frischer Kontext, nur lesend): **ÄNDERN** — Befund 1 (Gate-Ebene + Weg-Klassifikation pro Beleg fehlt, kippt), Befund 2 (grep-Prüfkommando listet nur 4/27 Traits), Befund 3 (local_roborock_server-Quellen dünn). Planreview 2 (zweiter kritischer Reviewer, neue Zwei-Reviewer-Regel) läuft.
+- Nächste Aktion: Review-2-Urteil eintragen; Befunde beider Reviews bewerten, Plan überarbeiten, dann `docs/funktionen.md` schreiben + Matrix-Erweiterung, Abschlussreview mit zwei Reviewern.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 33414be (A01 GEPRÜFT, gepusht zu origin/main). A02-Plan unvercommitet in STATUS.md. Nächster Test: A02-Quellenvergleich der vier Referenzen.
+- Letzter stabiler Stand: Commit 1da2a08 (A02 GEPRÜFT, gepusht zu origin/main). A03-Plan, Belege, Review-1-Urteil unvercommitet in STATUS.md; AGENTS.md-Zwei-Reviewer-Regel unvercommitet. Nächster Test: A03-Quellenprüfung der Trait-Belege.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -19,7 +19,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 |---|---|---|
 | A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
 | A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
-| A03 | OFFEN | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
+| A03 | AKTIV | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | OFFEN | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | OFFEN | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
@@ -103,7 +103,7 @@ ohne erneuten Review freigabefähig → **A01 GEPRÜFT**.
 
 ### UI-Prüfung für den aktuellen Schritt
 
-- UI-Bezug: entfällt — A01 und A02 sind reine Recherche ohne sichtbare Änderung. Alle UI-Punkte (Entwurf, Freigabe, Playwright-Suite, Safari-Test) bleiben für den ersten UI-Schritt (B01a) offen.
+- UI-Bezug: entfällt — A01, A02 und A03 sind reine Recherche ohne sichtbare Änderung. Alle UI-Punkte (Entwurf, Freigabe, Playwright-Suite, Safari-Test) bleiben für den ersten UI-Schritt (B01a) offen.
 
 ### A02 · Projektvergleich und Architekturentscheidung (GEPRÜFT 2026-12-30)
 
@@ -182,6 +182,44 @@ Beleg- vs. Nutzen-Zelle (Review: keine Pflichtkorrektur, übersprungen).
 2.3; Valetudo-Zelle präzisiert; grep-Kommentar um `:201` ergänzt; neues Prüfkommando
 `sed -n '10p;87p' rooms.py` aufgenommen. Reviewer: nach der rooms.py-Korrektur ohne weiteren Review
 freigabefähig → **A02 GEPRÜFT**.
+
+### A03 · Modellbezogene App-Funktionen (AKTIV seit 2026-12-30)
+
+**Beobachtbares Ergebnis**: `docs/funktionen.md` mit der Qrevo-Pro-Funktionsliste jenseits F01–F13:
+je Funktion mit (1) ID (F14, F15, …), (2) Abnahmekriterium im Stil der Funktionsmatrix,
+(3) Beleg aus Gerätetätigkeiten/Befehlen (python-roborock-Traits, local_roborock_server-Features)
+oder verfügbarer App-Dokumentation, (4) ehrlicher Kennzeichnung, falls die Funktion geräteseitig
+nicht belegbar ist. Die Funktionsmatrix in STATUS.md erhält die neuen F-IDs mit denselben Spalten.
+
+**Grenzen**: Nur Recherche + Matrix-Erweiterung; kein Servicecode, keine Geräteaufrufe, keine UI.
+Quellen: `.references/python-roborock` (Traits/Befehle = was das Gerät kann),
+`.references/local_roborock_server` (Features/App-Parität), Roborock-App-Dokumentation online
+(Qrevo Pro, App 4.78.02 — Downloads zur Entwicklung erlaubt).
+
+**Betroffene Dateien**: `.references/*` (nur Forschung), `docs/funktionen.md` (neu), STATUS.md.
+
+**Akzeptanzfälle** (max. 3):
+1. Jede neue Funktion hat ID, Abnahmekriterium und mindestens eine konkrete Quelle
+   (Code-Stelle oder Dokumentationsstelle); keine Funktion ohne Beleg.
+2. Geräteseitig unbelegte oder unklare Funktionen sind als Lücke/„unklar" gekennzeichnet
+   (AGENTS: „Kennzeichne Lücken ehrlich"; „Nicht unterstützt" nur mit Modellbeleg).
+3. Funktionsmatrix in STATUS.md ist um alle neuen F-IDs mit Simulator-/Geräte-Spalten ergänzt.
+
+**Prüfkommandos** (reproduzierbare Quellenprüfung, ersetzt Tests bei Recherche):
+- `ls .references/python-roborock/roborock/devices/traits/v1/` → verfügbare Traits (Kandidatenliste).
+- `grep -rn "fan_speed\|water_flow\|temperature\|drying\|lift\|zone\|repeat\|swing\|silent\|child_lock" .references/python-roborock/roborock/devices/traits/v1/ -l`
+- `grep -rin "drying\|lift\|solution\|wash" .references/local_roborock_server/docs -l`
+- App-Dokumentation: Roborock-Support-Seite Qrevo Pro (WebFetch, Development-Download).
+
+**Planreview 1** (frischer Subagent, nur lesend, gegen die Klone geprüft): Urteil **ÄNDERN**.
+- Befund 1 (kipppunktragend): „Trait existiert" ≠ „Qrevo Pro kann X" — Gating-Ebene fehlt im Plan. Beleg: `child_lock.py:12` (requires_feature), `mop_dryer.py:11-12` (Dock-Features), `v1_containers.py:145`/`device_features.py:335+` (runtime); `routines.py:3,9` cloud-only. Korrektur: Akzeptanzfall 1 ergänzt um Gate-Ebene (V1-Trait + requires_feature/Dock-Feature + Modell-Beleg aus PRODUCT_FEATURE_MAP/App-Doku) und Weg-Klassifikation LAN/Broker/Cloud wie in A01; neues Prüfkommando für PEARL_FEATURES/requires_feature.
+- Befund 2: grep-Prüfkommando liefert nur 4/27 Trait-Dateien, case-sensitiv, verliert die Qrevo-relevantesten Kandidaten (dust_collection, wash_towel_mode, routines, dnd, volume, camera, obstacle_photos, consumable, collision_avoidance, clean_summary, valley_electricity_timer, led_status, flow_led_status). Korrektur: `ls` als kanonische Kandidatenliste erklären; grep um die fehlenden Begriffe + `-i` ergänzen oder durch Dateinamen ersetzen.
+- Befund 3: local_roborock_server als Funktionsquelle dünn — `compatibility_reports.md:115` matcht nur mit Firmware-Vorbehalt (Zeilen 113-119: „not universal command recipes"), `schedules.md:1-3` selbst „experimentell", `roborock_app.md` = MITM-Optionen. Korrektur: Quelle streichen oder auf konkrete Artefakte mit ehrlicher Kennzeichnung pinnen.
+- Sonstiges: Akzeptanzfälle 1–3 prüfbar; F01–F13 überlappen Kandidaten sauber; Grenzen konsistent.
+
+**Planreview 2** (zweiter kritischer Reviewer nach Zwei-Reviewer-Regel, frischer Kontext, nur lesend): Urteil und Befunde hier eintragen.
+
+**Änderungen nach Review**: hier eintragen.
 
 ## Entscheidungen und Quellen
 
@@ -294,3 +332,27 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
   verifiziert (sed rooms.py:10/87, Viomi-V6-Zeile 1168, grep-Treffer 158+201) und umgesetzt.
 - Ergebnis: A02 → **GEPRÜFT**. Commit + Push folgen.
 
+
+2026-12-30 / A03 / 1da2a08 + Arbeitsstand / STATUS.md (Belegsammlung, noch kein Deliverable)
+- Planreview-Subagent (frischer Kontext, nur lesend) läuft.
+- Belege gesammelt (für docs/funktionen.md nach FREIGABE):
+  - Traits V1 gesamt (traits/v1/: 27 Dateien); immer vorhanden: status, command, dnd,
+    clean_summary, sound_volume, rooms, maps, map_content, consumables, home, device_features,
+    network_info, routines (traits/v1/__init__.py:175-188).
+  - Optionale Traits mit Gating: requires_feature (runtime-Feature-Bits) bzw.
+    requires_dock_features (Dock-Typ, runtime). Belege pro Trait in grep-Ausgabe.
+  - Qrevo Pro (PEARLS, device_features.py:191): SINGLE_LINE_CAMERA_FEATURES
+    (CAMERA_SINGLELINE, AIRECOGNITION_SETTING, AIRECOGNITION_OBSTACLE) + CLEANMODE_MAXPLUS
+    + MOP_SPIN_MODULE.
+  - Statisch ableitbar: is_customized_clean_supported=True via MOP_SPIN_MODULE
+    (device_features.py:757-759) → CustomizeCleanModeTrait; is_clean_route_setting_supported=True
+    via MOP_SPIN_MODULE (:751-753) → get_clean_routes mind. STANDARD + CUSTOMIZED
+    (v1_clean_modes.py:159-183). is_obstacle_photo_supported=False (nur RGB/DUALLINE/DoublingRGB,
+    :738-745) → keine obstacle photos beim Qrevo Pro. Kein REMOTE_BACK in PEARL_FEATURES.
+  - Dock-Traits (mop_dryer, wash_towel_mode, smart_wash_params, dust_collection,
+    dust_collection_mode) hängen am runtime-Dock-Typ (discover_features, __init__.py:296-327)
+    → geräteseitig erst per Gerätetest belegbar (offen).
+  - Routines + Raumnamen laufen über UserWebApiClient (Cloud) → ohne Cloud-LAN offen/Lücke.
+  - App-Doku (WebSearch): Warm Air Drying, Auto Dust Emptying, Auto Tank Refilling,
+    Hot Water Mop Washing, Intelligent Dirt Detection, 10mm Mop Lifting, FlexiArm,
+    Zone/Room Cleaning, No-Go-Zones, Scheduling, DND; „No camera recognition" als Cons-Beleg.

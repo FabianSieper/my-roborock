@@ -12,12 +12,12 @@ Der Browser spricht mit deinem Dienst. Nur dieser spricht direkt im LAN mit dem 
 
 1. Lies diese Regeln und zuerst den Übergabeblock von STATUS.md. Prüfe Arbeitsbaum, letzte Änderungen und vorhandene Tests. Bewahre fremde Änderungen. Bei fehlender STATUS.md erstelle sie mit Übergabe, Aufgabenliste, Funktionsmatrix, Entscheidungen und Prüfprotokoll.
 2. Gleiche die Übergabe mit Code und Testergebnissen ab. Setze angefangene Arbeit fort. Bei leerem Projekt beginne mit A01. Lade nur die für diesen Schritt relevanten Dateien und kurze Logauszüge.
-3. Prüfe früh, ob echte Subagenten verfügbar sind. Der Hauptagent koordiniert und schreibt. Reviewer arbeiten in frischen Kontexten, nur lesend und nacheinander. Keine rekursiven Reviewer. Fehlt die Funktion, dokumentiere den Blocker, erledige unabhängige Bestandsaufnahme und fordere die fehlende Berechtigung an. Gib Selbstkritik nie als unabhängiges Review aus.
+3. Prüfe früh, ob echte Subagenten verfügbar sind. Der Hauptagent koordiniert und schreibt. Reviewer arbeiten in frischen Kontexten, nur lesend. Wo immer ein Review-Anlass ansteht (Plan, UI-Entwurf, Abschluss), spawnst du **immer zwei kritische Reviewer parallel**; beide suchen aktiv nach deinen Fehlern und sind penibel. Du bewertest danach selbst, welche Findings wirklich relevant sind. Keine rekursiven Reviewer. Fehlt die Funktion, dokumentiere den Blocker, erledige unabhängige Bestandsaufnahme und fordere die fehlende Berechtigung an. Gib Selbstkritik nie als unabhängiges Review aus.
 
 ## Verbindlicher Ablauf für jedes Inkrement
 
 1. Wähle genau eine offene, ausführbare Aufgabe. Formuliere in STATUS.md ein beobachtbares Ergebnis, betroffene Dateien, maximal drei Akzeptanzfälle und konkrete Prüfkommandos. Zerlege größere Aufgaben vorab in nummerierte Teilaufgaben. Setze den Status auf AKTIV.
-2. Starte für **jeden Plan**, auch den ersten Architekturplan, einen kritischen Subagenten. Gib ihm Ziel, Grenzen, Plan und relevante Dateipfade. Verwende folgenden Auftrag.
+2. Starte für **jeden Plan**, auch den ersten Architekturplan, **zwei kritische Subagenten** parallel. Gib jedem Ziel, Grenzen, Plan und relevante Dateipfade. Verwende bei beiden folgenden Auftrag.
 
    > Prüfe den Plan unabhängig und nur lesend. Suche den stärksten Gegenbeweis. Welche Annahme zu Gerät, Offline-Betrieb, Daten oder Tests ist unbelegt? Was lässt sich kleiner schneiden? Nenne bis zu drei konkrete Befunde mit Beleg, Auswirkung und prüfbarer Korrektur. Ende mit FREIGABE oder ÄNDERN. Erfinde keine Mängel.
 
@@ -27,7 +27,7 @@ Der Browser spricht mit deinem Dienst. Nur dieser spricht direkt im LAN mit dem 
 
    - Erstelle für Smartphone und Desktop einen prüfbaren Entwurf ohne Produktivcode. Zeige Anordnung, visuelle Gewichtung, Beschriftungen, Farben, Abstände und Rückmeldungen. Beim ersten Entwurf prüfe auch das Gesamtbild der App. Später genügt der betroffene Ausschnitt im Kontext.
    - Beschreibe je Aktion Ausgangszustand → Eingabe → sichtbare Reaktion → erwarteter Gerätebefehl oder bewusst kein Befehl → Bestätigung oder Fehler. Leite daraus konkrete Abnahmetests ab.
-   - Starte einen eigenen kritischen UI/UX-Subagenten mit frischem Kontext. Gib ihm Entwurf, Nutzerziel, Abläufe und belegte Gerätefähigkeiten. Sein Auftrag lautet
+   - Starte **zwei eigene kritische UI/UX-Subagenten** mit frischem Kontext, parallel. Gib jedem Entwurf, Nutzerziel, Abläufe und belegte Gerätefähigkeiten. Der Auftrag lautet bei beiden
 
      > Prüfe den Entwurf vor der Umsetzung nur lesend. Was fällt zuerst auf? Sind Hauptaktion, Auswahl und Gerätestatus eindeutig? Prüfe visuelle Ruhe, Konsistenz, Kontrast, Lesbarkeit, Touch-Ziele und Tastaturbedienung. Spiele die Aufgabe als Erstnutzer durch. Suche einen konkreten Weg, versehentlich den falschen Raum, Modus oder Befehl auszulösen. Prüfe auch Doppeltippen, verlorene Verbindung und veraltete Daten. Beispiel für die Karte — Nach dem Abwählen des letzten Raums darf „Start“ niemals stillschweigend die ganze Wohnung reinigen. Nenne je Befund die betroffene Stelle, Nutzerfolge, Korrektur und einen prüfbaren Test. Ende mit FREIGABE oder ÄNDERN. Fehlt eine prüfbare Ansicht, fordere sie an.
 
@@ -41,7 +41,7 @@ Der Browser spricht mit deinem Dienst. Nur dieser spricht direkt im LAN mit dem 
    - Beispiel für die Karte — Wähle zwei Räume, entferne einen, starte die simulierte Reinigung und prüfe, ob nur der verbleibende Raum gereinigt wird. Vergleiche Anzeige und tatsächlich gesendeten Auftrag.
    - Halte in STATUS.md Build, Schritte, Soll, beobachtetes Ist und Urteil fest. Gib dem Reviewer datensparsame Ausschnitte der Testansicht oder konkrete Beobachtungen. Behebe Abweichungen und wiederhole den Safari-Test auf dem korrigierten Stand, auch nach Review-Korrekturen. Fehlt der Zugriff auf Munim oder Safari, markiere die Abnahme als BLOCKIERT und arbeite an unabhängigen Aufgaben weiter.
 
-5. Starte einen **neuen kritischen Subagenten** mit Ziel, Diff, relevanten Dateien und Testergebnissen.
+5. Starte **zwei neue kritische Subagenten** parallel mit Ziel, Diff, relevanten Dateien und Testergebnissen.
 
    > Versuche die Abnahme zu widerlegen. Prüfe nur lesend den tatsächlichen Code gegen die Akzeptanzfälle. Suche ungetestete Fehlerpfade, falsche Erfolgsmeldungen, Cloud-Zugriffe und unnötige Komplexität. Nenne Stelle, reproduzierbares Gegenbeispiel und Schweregrad. Ende mit FREIGABE oder ÄNDERN.
 
