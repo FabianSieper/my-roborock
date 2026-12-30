@@ -14,16 +14,13 @@
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: B04 (Taskfile run/stop/status/test/build + README) — Planentwurf, dann
-  zwei kritische Planreviewer parallel. B03 ist GEPRÜFT (Beide Planreviewer ÄNDERN →
-  Korrekturen umgesetzt + re-verifiziert: Offline-Start `--network none` → 200 ok,
-  `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__, no-node,
-  down×2 idempotent, config-ok, Smoke healthy).
+- Nächste Aktion: B05 — Planentwurf in STATUS.md, dann zwei kritische Planreviewer
+  parallel. Lokaler Teil: `docker buildx`/compose-Check für linux/arm64-Image +
+  Emulations-Nachweis auf diesem Mac; echter Pi-Test (LAN-Oberfläche, Startzeit,
+  Speicher) folgt bei Hardware-Zugriff. B04 ist GEPRÜFT (f5bf0e8, gepusht).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 97171b1 (B02-Review-Korrekturen + B03-Entwurf).
-  Uncommitet: 404-Guard für fehlendes index.html (server/app.py + Test), B03-Review-
-  Korrekturen (Dockerfile-CMD, compose platform, .dockerignore), STATUS.md. Nächster
-  Test: B04-Taskfile-Lauf (`task run/stop/status` gegen den laufenden Stack).
+- Letzter stabiler Stand: Commit f5bf0e8 (B04, gepusht). Arbeitsbaum clean.
+  Nächster Test: B05-Planreview (zwei kritische Subagenten parallel).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -240,7 +237,7 @@ roborock-local /app/.venv/bin/python -c "import pytest"` (erwartet Fehler); `doc
 Prüfprotokoll). Laufzeit-CMD ist `/app/.venv/bin/uvicorn` (kein `uv run` — sonst Sync
 mit Dev-Gruppe und Netzzwang zur Laufzeit). Nächste Aktion: B04 (Taskfile/README).
 
-### B04 · Taskfile und README: wiederholbarer Lebenszyklus — Rev 2 (Umsetzung + Akzeptanztests bestanden, Abschlussreview offen)
+### B04 · Taskfile und README: wiederholbarer Lebenszyklus — Rev 2 (GEPRÜFT, f5bf0e8)
 
 **Beobachtbares Ergebnis**: `task status → run → run → status → stop → stop → status`
 zeigt durchgehend verständliche Zustände (Daemon tot / gestoppt / läuft mit Health +
