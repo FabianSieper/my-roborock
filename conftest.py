@@ -12,6 +12,7 @@ Laufzeit") teilen — eine Definition statt zwei Kopien.
 import socket
 import sys
 from pathlib import Path
+from typing import Any, NoReturn
 
 import pytest
 
@@ -21,7 +22,7 @@ if _ROOT not in sys.path:
 
 
 @pytest.fixture
-def outgoing_sockets_blocked(monkeypatch):
+def outgoing_sockets_blocked(monkeypatch: pytest.MonkeyPatch) -> None:
     """Blockt ausgehende TCP-Connect-Pfade (`socket.connect`/`create_connection`).
 
     Damit ist die Leitplanke „keine Cloud zur Laufzeit" im Test prüfbar statt
@@ -31,7 +32,7 @@ def outgoing_sockets_blocked(monkeypatch):
     nachschärfen. Der stärkere Beleg ist der Uvicorn-Smoke (echter Server).
     """
 
-    def blocked(*args, **kwargs):
+    def blocked(*args: Any, **kwargs: Any) -> NoReturn:
         raise AssertionError("Ausgehende Netzwerkverbindung im Test")
 
     monkeypatch.setattr(socket.socket, "connect", blocked)

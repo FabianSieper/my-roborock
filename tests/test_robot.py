@@ -22,6 +22,8 @@ Bibliothek selbst ist erst ab C02 Laufzeit-Dependency; der Abgleich-Test
 gegen ihre Enums folgt dann.
 """
 
+from collections.abc import Iterator
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
@@ -42,7 +44,7 @@ def _sequence(robot: SimulatedRobot, count: int) -> list[tuple[RobotState, int]]
 # --- Zyklus und Batterierichtung (Akzeptanzfall 1) ---------------------------
 
 
-def test_cycle_advances_per_call_with_battery_direction():
+def test_cycle_advances_per_call_with_battery_direction() -> None:
     robot = SimulatedRobot()  # Initial idle/100
     assert _sequence(robot, 4) == [
         (RobotState.CLEANING, 99),
@@ -52,7 +54,7 @@ def test_cycle_advances_per_call_with_battery_direction():
     ]
 
 
-def test_initial_state_and_battery_are_constructor_parameters():
+def test_initial_state_and_battery_are_constructor_parameters() -> None:
     robot = SimulatedRobot(initial_state=RobotState.CHARGING, initial_battery=42)
     # charging → idle: Batteriedelta 0, Zustand wechselt.
     assert _sequence(robot, 1) == [(RobotState.IDLE, 42)]
@@ -61,7 +63,7 @@ def test_initial_state_and_battery_are_constructor_parameters():
 # --- Reproduzierbarer Abbruch (Akzeptanzfall 1) ------------------------------
 
 
-def test_fifth_call_fails_and_sixth_recovers_without_cycle_advance():
+def test_fifth_call_fails_and_sixth_recovers_without_cycle_advance() -> None:
     robot = SimulatedRobot()  # Default: Abbruch alle 5. Abrufe
     _sequence(robot, 4)  # Abrufe 1–4: cleaning bis idle
     with pytest.raises(RobotUnreachableError):
@@ -70,7 +72,7 @@ def test_fifth_call_fails_and_sixth_recovers_without_cycle_advance():
     assert _sequence(robot, 1) == [(RobotState.CLEANING, 99)]
 
 
-def test_interrupt_counter_advances_on_failed_calls():
+def test_interrupt_counter_advances_on_failed_calls() -> None:
     robot = SimulatedRobot(interrupt_every=2)
     robot.status()  # Abruf 1 → ok
     with pytest.raises(RobotUnreachableError):
@@ -80,15 +82,17 @@ def test_interrupt_counter_advances_on_failed_calls():
         robot.status()  # Abruf 4 → erneut Abbruch (strikt periodisch)
 
 
-def test_battery_clamps_at_zero_and_hundred():
+def test_battery_clamps_at_zero_and_hundred() -> None:
     robot = SimulatedRobot(initial_battery=1)
     assert robot.status().battery_percent == 0  # cleaning: 1 − 1 → 0, nicht −1
     # 20 Abrufe ohne Abbruch (interrupt_every=0), damit der Clamp läuft.
-    for _state, battery in _sequence(SimulatedRobot(initial_battery=100, interrupt_every=0), 20):
+    for _state, battery in _sequence(
+        SimulatedRobot(initial_battery=100, interrupt_every=0), 20
+    ):
         assert 0 <= battery <= 100
 
 
-def test_two_instances_do_not_share_state():
+def test_two_instances_do_not_share_state() -> None:
     advanced = SimulatedRobot()
     _sequence(advanced, 2)  # advanced: cleaning → returning_home
     fresh = SimulatedRobot()
@@ -98,18 +102,22 @@ def test_two_instances_do_not_share_state():
 # --- Modus-Ehrlichkeit (Akzeptanzfall 3) -------------------------------------
 
 
-def test_mode_defaults_to_simulator(monkeypatch):
+def test_mode_defaults_to_simulator(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ROBOROCK_MODE", raising=False)
     assert resolve_mode() == "simulator"
 
 
-def test_device_mode_fails_fast_with_c02_reference(monkeypatch):
+def test_device_mode_fails_fast_with_c02_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("ROBOROCK_MODE", "device")
     with pytest.raises(RuntimeError, match="C02"):
         resolve_mode()
 
 
-def test_device_mode_fails_fast_on_actual_start(monkeypatch):
+def test_device_mode_fails_fast_on_actual_start(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Abschlussreview C01 R2-F3: der Fail-fast kippt den echten Start.
 
     `server.app` baut den Provider beim Import (Modul-Ebene) — dieser Test
@@ -128,13 +136,13 @@ def test_device_mode_fails_fast_on_actual_start(monkeypatch):
     importlib.reload(app_module)
 
 
-def test_unknown_mode_fails_fast(monkeypatch):
+def test_unknown_mode_fails_fast(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ROBOROCK_MODE", "wasserwerfer")
     with pytest.raises(RuntimeError, match="wasserwerfer"):
         resolve_mode()
 
 
-def test_battery_range_is_enforced_in_the_contract():
+def test_battery_range_is_enforced_in_the_contract() -> None:
     """Abschlussreview C01 R2-F4: 0–100 erzwingt der Vertrag selbst.
 
     Der Simulator clampet zwar, aber ein reales Gerät könnte still aus dem
@@ -142,14 +150,16 @@ def test_battery_range_is_enforced_in_the_contract():
     stiller Fehlwert).
     """
     assert RobotStatus(state=RobotState.IDLE, battery_percent=0).battery_percent == 0
-    assert RobotStatus(state=RobotState.IDLE, battery_percent=100).battery_percent == 100
+    assert (
+        RobotStatus(state=RobotState.IDLE, battery_percent=100).battery_percent == 100
+    )
     with pytest.raises(ValidationError):
         RobotStatus(state=RobotState.IDLE, battery_percent=150)
     with pytest.raises(ValidationError):
         RobotStatus(state=RobotState.IDLE, battery_percent=-1)
 
 
-def test_interrupt_interval_comes_from_env(monkeypatch):
+def test_interrupt_interval_comes_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ROBOROCK_SIMULATOR_INTERRUPT_EVERY", "2")
     provider = build_provider("simulator")
     assert isinstance(provider, SimulatedRobot)
@@ -160,7 +170,7 @@ def test_interrupt_interval_comes_from_env(monkeypatch):
 
 
 @pytest.fixture
-def client_with_fresh_robot():
+def client_with_fresh_robot() -> Iterator[TestClient]:
     """TestClient mit isoliertem Simulator pro Test (Dependency-Override)."""
     robot = SimulatedRobot()
     app.dependency_overrides[get_provider] = lambda: robot
@@ -169,7 +179,7 @@ def client_with_fresh_robot():
     app.dependency_overrides.clear()
 
 
-def test_endpoint_shape_and_mode_marker(client_with_fresh_robot):
+def test_endpoint_shape_and_mode_marker(client_with_fresh_robot: TestClient) -> None:
     response = client_with_fresh_robot.get("/api/status")
     assert response.status_code == 200
     assert response.json() == {
@@ -178,7 +188,9 @@ def test_endpoint_shape_and_mode_marker(client_with_fresh_robot):
     }
 
 
-def test_endpoint_reports_unreachable_as_503_and_recovers(client_with_fresh_robot):
+def test_endpoint_reports_unreachable_as_503_and_recovers(
+    client_with_fresh_robot: TestClient,
+) -> None:
     for _ in range(4):
         client_with_fresh_robot.get("/api/status")
     failed = client_with_fresh_robot.get("/api/status")
@@ -190,7 +202,10 @@ def test_endpoint_reports_unreachable_as_503_and_recovers(client_with_fresh_robo
     assert recovered.json()["robot"]["state"] == "cleaning"
 
 
-def test_endpoint_needs_no_network(outgoing_sockets_blocked, client_with_fresh_robot):
-    """Leitplanke: keine Cloud zur Laufzeit — auch der Geräteendpunkt arbeitet offline."""
+def test_endpoint_needs_no_network(
+    outgoing_sockets_blocked: None, client_with_fresh_robot: TestClient
+) -> None:
+    """Leitplanke: keine Cloud zur Laufzeit — auch der Geräteendpunkt
+    arbeitet offline."""
     response = client_with_fresh_robot.get("/api/status")
     assert response.status_code == 200

@@ -76,18 +76,24 @@ def resolve_mode() -> RobotMode:
         raise RuntimeError(
             "ROBOROCK_MODE=device ist bekannt, folgt aber mit C02 (reales Gerät)."
         )
-    raise RuntimeError(f"Unbekannter ROBOROCK_MODE {raw!r} — gültig: simulator, device.")
+    raise RuntimeError(
+        f"Unbekannter ROBOROCK_MODE {raw!r} — gültig: simulator, device."
+    )
 
 
 def build_provider(mode: RobotMode) -> RobotProvider:
     """Baut den Provider für `mode`; Abbruchintervall kommt aus der Env."""
     if mode == "simulator":
         return SimulatedRobot(
-            interrupt_every=int(os.environ.get("ROBOROCK_SIMULATOR_INTERRUPT_EVERY", "5"))
+            interrupt_every=int(
+                os.environ.get("ROBOROCK_SIMULATOR_INTERRUPT_EVERY", "5")
+            )
         )
     # C02-Verweis auch hier (Abschlussreview C01 R2-F4): resolve_mode wirft
     # heute zuerst, aber die Meldung am Ort soll für sich stimmen.
-    raise RuntimeError(f"Kein Provider für Modus {mode!r} — folgt mit C02 (reales Gerät).")
+    raise RuntimeError(
+        f"Kein Provider für Modus {mode!r} — folgt mit C02 (reales Gerät)."
+    )
 
 
 def get_provider() -> RobotProvider:
@@ -108,7 +114,9 @@ def health() -> Health:
 
 
 @app.get("/api/status", response_model=RobotStatusResponse)
-def robot_status(provider: RobotProvider = Depends(get_provider)) -> RobotStatusResponse:
+def robot_status(
+    provider: RobotProvider = Depends(get_provider),
+) -> RobotStatusResponse | JSONResponse:
     """Roboter-Zustand (C01).
 
     200: `{mode, robot:{state, battery_percent}}`. 503: `{mode, error}` bei
@@ -119,7 +127,9 @@ def robot_status(provider: RobotProvider = Depends(get_provider)) -> RobotStatus
         status = provider.status()
     except RobotUnreachableError:
         return JSONResponse(
-            RobotErrorResponse(mode=provider.mode, error="robot_unreachable").model_dump(),
+            RobotErrorResponse(
+                mode=provider.mode, error="robot_unreachable"
+            ).model_dump(),
             status_code=503,
         )
     return RobotStatusResponse(mode=provider.mode, robot=status)
@@ -138,8 +148,10 @@ def mount_frontend(app: FastAPI, dist_dir: Path) -> None:
     dist_root = dist_dir.resolve()
     index_html = dist_root / "index.html"
 
-    @app.get("/{spa_path:path}", include_in_schema=False)
-    def spa_or_asset(spa_path: str):
+    # response_model=None: die Route liefert bewusst FileResponse/JSONResponse
+    # direkt (SPA-Fallback + Assets); kein Pydantic-Modell aus der Annotation.
+    @app.get("/{spa_path:path}", include_in_schema=False, response_model=None)
+    def spa_or_asset(spa_path: str) -> FileResponse | JSONResponse:
         # Unbekannte /api-Pfade sind API-Fragen, keine SPA-Routen: ehrliches 404
         # statt index.html (Abschlussreview B02, Reviewer 2 F5).
         if spa_path == "api" or spa_path.startswith("api/"):

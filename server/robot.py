@@ -22,7 +22,7 @@ Die Bibliothek selbst ist erst ab C02 Laufzeit-Dependency; der Abgleich-Test
 gegen ihre Enums folgt dann.
 """
 
-from enum import Enum
+from enum import StrEnum
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, Field
@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 RobotMode = Literal["simulator", "device"]
 
 
-class RobotState(str, Enum):
+class RobotState(StrEnum):
     """Gerätezustand — Teilmenge von `RoborockStateCode`, keine erfundenen Namen."""
 
     IDLE = "idle"
@@ -85,7 +85,8 @@ def _clamp(value: int) -> int:
 
 
 class SimulatedRobot:
-    """Deterministischer Simulator: schreitet pro Abruf fort, keine Wanduhr, kein Thread.
+    """Deterministischer Simulator: schreitet pro Abruf fort, keine Wanduhr,
+    kein Thread.
 
     Initialzustand, Batterie und Abbruchintervall sind Konstruktionsparameter
     (Planreview C01 R1-F2): Tests pinnen Grenzen direkt, Env-Var nur für den

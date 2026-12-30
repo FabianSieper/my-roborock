@@ -10,7 +10,6 @@ Belege:
 
 from pathlib import Path
 
-import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -27,7 +26,7 @@ def _minimal_app_with_health() -> FastAPI:
     return test_app
 
 
-def test_mount_skips_missing_dist(tmp_path):
+def test_mount_skips_missing_dist(tmp_path: Path) -> None:
     """Ohne Dist-Verzeichnis kein Mount, kein Crash — Frisch-Klon-Fall."""
     test_app = _minimal_app_with_health()
     mount_frontend(test_app, tmp_path / "nicht-vorhanden")
@@ -36,7 +35,7 @@ def test_mount_skips_missing_dist(tmp_path):
         assert client.get("/api/health").json() == {"status": "ok"}
 
 
-def test_serves_index_health_spa_fallback_and_assets(tmp_path):
+def test_serves_index_health_spa_fallback_and_assets(tmp_path: Path) -> None:
     dist = tmp_path / "browser"
     dist.mkdir()
     (dist / "index.html").write_text("<app-root></app-root>")
@@ -80,7 +79,7 @@ def test_serves_index_health_spa_fallback_and_assets(tmp_path):
         assert client.get("/").status_code == 200
 
 
-def test_real_app_serves_frontend_when_built():
+def test_real_app_serves_frontend_when_built() -> None:
     """Echte App: mit Build liefert / die App, ohne Build 404 (kein Crash)."""
     with TestClient(app) as client:
         if DIST_DIR.exists():

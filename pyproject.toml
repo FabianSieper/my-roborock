@@ -13,4 +13,21 @@ dependencies = [
 dev = [
     "pytest==9.2.0",
     "httpx2==2.18.4",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
 ]
+
+# --- Coding-Standards-Werkzeuge (B06, ANFORDERUNGEN.md §S) ---------------------
+
+[tool.ruff]
+# Ruleset: Fehler (F), Pycodestyle (E), Import-Sortierung (I), pyupgrade (UP),
+# Bug-Präventoren (B). Kein Format-Override: ruff format übernimmt Normierung.
+lint.select = ["E", "F", "I", "UP", "B"]
+# FastAPI-Idiom: Depends() im Default ist beabsichtigt (B008-Falsch-Positiv).
+lint.flake8-bugbear.extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.mypy]
+# Strict für den gesamten Bestand (server + tests); ein Fallback nur auf
+# server/ ist nötig, falls die Tests strengen Typisierungen nicht halten.
+strict = true
+files = ["server", "tests"]
