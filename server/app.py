@@ -57,6 +57,10 @@ def mount_frontend(app: FastAPI, dist_dir: Path) -> None:
         # statt index.html (Abschlussreview B02, Reviewer 2 F5).
         if spa_path == "api" or spa_path.startswith("api/"):
             return JSONResponse({"detail": "Not Found"}, status_code=404)
+        # Dist kann nach dem Mount fehlen (z. B. rm -rf im laufenden Betrieb,
+        # beobachtet im uvicorn-Log): ehrliches 404 statt Crash auf index.html.
+        if not index_html.is_file():
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
         candidate = (dist_root / spa_path).resolve()
         if spa_path and candidate.is_file() and candidate.is_relative_to(dist_root):
             return FileResponse(candidate)

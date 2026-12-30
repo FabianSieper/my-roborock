@@ -21,4 +21,8 @@ COPY server ./server
 COPY --from=webbuild /web/dist/browser ./web/dist/browser
 EXPOSE 8000
 # Kein Node-Entwicklungsserver im Laufzeitimage; Auslieferung über denselben Dienst.
-CMD ["uv", "run", "uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Direkt .venv/bin/uvicorn statt `uv run`: `uv run` würde zur Laufzeit erneut
+# synct (inkl. Dev-Gruppe) und damit Internet brauchen — Pi-Start ohne Netz
+# (E02) bricht sonst. --no-dev-Venv kommt fertig aus Stage 2. Bonus: uvicorn ist
+# PID 1 und empfängt SIGTERM direkt (sauberes `down`).
+CMD ["/app/.venv/bin/uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]

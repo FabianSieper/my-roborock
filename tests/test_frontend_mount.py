@@ -72,6 +72,13 @@ def test_serves_index_health_spa_fallback_and_assets(tmp_path):
         api_unknown = client.get("/api/irgendwas")
         assert api_unknown.status_code == 404
 
+        # Dist-Verzeichnis existiert, aber index.html fehlt (z. B. rm -rf im
+        # laufenden Betrieb): ehrliches 404 statt Crash (uvicorn-Log-Beobachtung).
+        (dist / "index.html").unlink()
+        assert client.get("/").status_code == 404
+        (dist / "index.html").write_text("<app-root></app-root>")
+        assert client.get("/").status_code == 200
+
 
 def test_real_app_serves_frontend_when_built():
     """Echte App: mit Build liefert / die App, ohne Build 404 (kein Crash)."""

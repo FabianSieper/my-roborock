@@ -2,6 +2,9 @@
 # Kein Broker, keine Datenbank, kein privilegiierter Modus. Ziel: Pi (linux/arm64).
 services:
   roborock-local:
+    # Zielarchitektur Pi (linux/arm64); lokaler Colima-Daemon ist aarch64.
+    # Ein x86-Rechner würde ohne dieses Feld stillschweigend amd64 bauen.
+    platform: linux/arm64
     build:
       context: .
       dockerfile: Dockerfile

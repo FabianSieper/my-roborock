@@ -3,20 +3,26 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B03 — **B02 GEPRÜFT** (Abschlussreview zwei kritische Subagenten: beide
-  ÄNDERN eng; alle Befunde umgesetzt — Layout-Test je Viewport, ehrlicher-Start-Test
-  (Platzhalter sichtbar, kein Gerätezustand, Badge-Slot leer), exakte Satz-Asserts,
-  `/api`-Unbekannt → 404, Scaffold-Deps entfernt, Übergabe/Config-Kommentare).
-  22/22 Playwright (11 Fälle × 2 Viewports), pytest 5 passed. B03-Entwurf (Dockerfile
-  mehrstufig node:22-slim→python:3.11-slim+uv, compose.yaml ein Service, Python-
-  Healthcheck) liegt in STATUS.md; Prototyp-Build lokal erfolgreich (Container healthy,
-  kein node im Runtime-Image, same-origin).
-- Nächste Aktion: B03-Planreview mit zwei kritischen Subagenten → Umsetzung B03.
+- Aktive Aufgabe: B04 (Taskfile + README) — **B03 GEPRÜFT** (Planreview zwei kritische
+  Subagenten parallel: beide ÄNDERN mit deckungsgleichem Kernbefund — `uv run` im CMD
+  synczt zur Laufzeit die Dev-Gruppe und braucht Internet → Offline-Start bricht;
+  Korrektur `/app/.venv/bin/uvicorn` als PID 1, plus `platform: linux/arm64`,
+  `**/__pycache__` in .dockerignore, erweiterte Akzeptanzfälle). Re-Verifikation bestanden:
+  `--network none` → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein
+  __pycache__, no-node, Smoke (health/title/asset same-origin), down×2 idempotent,
+  config-ok, Container healthy.
+- B02 GEPRÜFT (Abschlussreview: Layout-Test je Viewport, ehrlicher-Start-Test, exakte
+  Asserts, `/api`-404, Scaffold-Deps entfernt; 22/22 Playwright, pytest 5).
+- Nächste Aktion: B04 (Taskfile run/stop/status/test/build + README) — Planentwurf, dann
+  zwei kritische Planreviewer parallel. B03 ist GEPRÜFT (Beide Planreviewer ÄNDERN →
+  Korrekturen umgesetzt + re-verifiziert: Offline-Start `--network none` → 200 ok,
+  `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__, no-node,
+  down×2 idempotent, config-ok, Smoke healthy).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 7fd6542 (B02.4). Uncommitet: Review-Korrekturen
-  (server/app.py, tests/, web/tests/, web/package.json+lock, playwright.config.ts,
-  Dockerfile/compose.yaml/.dockerignore, STATUS.md). Nächster Test: Playwright+pytest
-  nach Review-Korrekturen (bereits grün: 22/22 + 5).
+- Letzter stabiler Stand: Commit 97171b1 (B02-Review-Korrekturen + B03-Entwurf).
+  Uncommitet: 404-Guard für fehlendes index.html (server/app.py + Test), B03-Review-
+  Korrekturen (Dockerfile-CMD, compose platform, .dockerignore), STATUS.md. Nächster
+  Test: B04-Taskfile-Lauf (`task run/stop/status` gegen den laufenden Stack).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -33,8 +39,8 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B01 | GEPRÜFT | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | GEPRÜFT | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch zwei kritische UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | GEPRÜFT | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
-| B03 | AKTIV | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
-| B04 | OFFEN | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
+| B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
+| B04 | AKTIV | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | OFFEN | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. |
 | C01 | OFFEN | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
@@ -182,7 +188,7 @@ Smoke: `uv run uvicorn server.app:app --port 8000` + `curl -sf localhost:8000/` 
 - Urteil beider: nach diesen Korrekturen (alle im Plantext/§2, keine Codeänderung) ohne
   erneuten Vollreview **implementationfreigabefähig** → Umsetzung startet.
 
-### B03 · Compose-Dienst liefert gebaute Oberfläche und API — ENTWURF (Planreview ausstehend)
+### B03 · Compose-Dienst liefert gebaute Oberfläche und API — GEPRÜFT (2026-12-30)
 
 **Beobachtbares Ergebnis**: `docker-compose up -d --build` aus dem Repo-Root startet einen
 einzigen Dienst. Browser auf `http://<host>:8000/` bekommt die Angular-App (same-origin),
@@ -200,18 +206,25 @@ dieselbe Auslieferung.
    localhost:8000/api/health` → `{"status":"ok"}`; `curl -sf localhost:8000/` → Angular-
    index.html (enthält „Roborock Local"); ein JS-Asset lädt vom selben Origin.
 2. Health + Form: `docker-compose ps` → `healthy` innerhalb von start_period; im Runtime-
-   Image kein node/npm; kein privilegierter Modus; keine Volumes/Broker/DB.
+   Image kein node/npm; kein privilegierter Modus; keine Volumes/Broker/DB. Zusätzlich
+   (Planreview B03): `docker exec … /app/.venv/bin/python -c "import pytest"` muss mit
+   `ModuleNotFoundError` scheitern (keine Dev-Pakete im Runtime-Venv) und ein Start mit
+   `--network none` muss denselben Dienst liefern (Offline-Start, E02-Vorwegnahme).
 3. Lebenszyklus: `docker-compose down` beendet sauber (idempotent; in B03 keine Daten);
    erneuter Start funktioniert; `docker-compose config` validiert.
 
 **Prüfkommandos**: `docker-compose up -d --build`; `curl -sf localhost:8000/api/health`;
 `curl -sf localhost:8000/ | head`; `docker-compose ps`; `docker-compose exec
-roborock-local sh -c 'command -v node || echo no-node'`; `docker-compose down`;
+roborock-local sh -c 'command -v node || echo no-node'`; `docker-compose exec
+roborock-local /app/.venv/bin/python -c "import pytest"` (erwartet Fehler); `docker run
+-d --rm --network none <image>` + Exec-urlopen-Check (erwartet 200 ok); `docker inspect
+<image> --format '{{.Architecture}}'` (erwartet arm64); `docker-compose down` (×2);
 `docker-compose config -q`.
 
 **Entscheidungen im Plan** (für Reviewer):
 - Basen: `node:22-slim` (Build) + `python:3.11-slim` (Runtime), beide multi-arch arm64;
-  lokaler Docker-Daemon ist bereits aarch64 (Docker Desktop), Pi-Ziel linux/arm64.
+  lokaler Daemon ist Colima (VM `aarch64`, `colima list`), Pi-Ziel linux/arm64;
+  `platform: linux/arm64` im Service macht die Zielarchitektur explicit (Review-Befund).
 - `uv==0.13.4` fest via pip; `uv sync --frozen --no-dev --no-install-project` (uv.lock
   committet; keine Dev-Abhängigkeiten im Runtime; kein build-system am Root-Projekt →
   `--no-install-project` vermeidet setuptools-Ratespielerei).
@@ -222,8 +235,9 @@ roborock-local sh -c 'command -v node || echo no-node'`; `docker-compose down`;
 - `docker compose`-Plugin fehlt lokal → `docker-compose`-Binary (v5.6.1); Taskfile (B04)
   muss mit dem Vorhandenen umgehen können.
 
-**Status**: Dockerfile + .dockerignore + compose.yaml als Entwurf angelegt; Prototyp-Build
-läuft (`docker-compose up -d --build`), Ergebnis folgt im Prüfprotokoll.
+**Status**: Umgesetzt und verifiziert (Prototyp + Planreview-Korrekturen, siehe
+Prüfprotokoll). Laufzeit-CMD ist `/app/.venv/bin/uvicorn` (kein `uv run` — sonst Sync
+mit Dev-Gruppe und Netzzwang zur Laufzeit). Nächste Aktion: B04 (Taskfile/README).
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
@@ -946,3 +960,36 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
 - Anmerkung: `docker compose`-Plugin fehlt lokal → `docker-compose`-Binary (v5.6.1);
   B04-Taskfile muss beides umgehen können.
 - Nächste Aktion: B03-Planreview (zwei kritische Subagenten parallel).
+
+2026-12-30 / B03 Planreview (zwei kritische Subagenten parallel) + Korrekturen + Re-Verifikation
+- Reviewer 1 (Plan/Diff): **ÄNDERN** — F1 (schwer): `uv run` im CMD synczt zur Laufzeit
+  die Dev-Gruppe (Beleg: pytest/httpx im Runtime-Venv; `--network none` → „Failed to
+  download pytest … dns error"); Offline-Start (E02) bricht, mit `restart: unless-stopped`
+  droht Neustart-Schleife. F2 (mittel): Kernbehauptung ohne Akzeptanztest → Fall 2
+  erweitern. F3 (leicht): kein `platform:` in compose; `__pycache__` nur Wurzel-Match.
+- Reviewer 2 (Offline/Ehrlichkeit): **ÄNDERN** — F1 (schwer, deckungsgleich): gleicher
+  Befund, empirisch mit `--network none` gegen echtes Image; Korrekturvorschlag
+  `uv run --no-sync` end-to-end offline durchgespielt. F2 (leicht): „healthy" im Prototyp
+  behauptet mehr als der Healthcheck misst (API-Check; UI per curl in Fall 1) — nur
+  Wortlaut.
+- Meine Entscheidung: Reviewer-1-CMD `.venv/bin/uvicorn` (stärker als `uv run --no-sync`:
+  kein uv im Laufzeitpfad, uvicorn = PID 1 empfängt SIGTERM direkt → Fall 3 robuster).
+  Reviewer-2-Offline-Nachweis wird Prüfkommando. Beide F2/F3-Pluspunkte mit umgesetzt.
+- Korrekturen: `Dockerfile` CMD `/app/.venv/bin/uvicorn` + Warum-Kommentar; `compose.yaml`
+  `platform: linux/arm64`; `.dockerignore` `**/__pycache__`; Akzeptanzfall 2 + Prüfkommandos
+  in STATUS.md erweitert (import-pytest-muss-scheitern, Offline-Start, arch-Check).
+- Re-Verifikation (Reviewer 1: Image-Probes genügen, kein Vollreview nötig):
+  - `docker-compose build` + `up -d` → Container healthy, CMD `/app/.venv/bin/uvic…`.
+  - Offline-Start: `docker run -d --rm --network none <image>` → Exec-urlopen →
+    **200 {'status': 'ok'}**.
+  - `import pytest` im Runtime-Venv → **ModuleNotFoundError** (keine Dev-Pakete).
+  - `docker inspect` → **arch=arm64**; `ls /app/server/__pycache__` → No such file.
+  - `command -v node` → **no-node**; Smoke: health `{"status":"ok"}`, Titel „Roborock
+    Local", Asset `main-QKB2I3YH.js` → 200 same-origin.
+  - `config -q` ok; `down` ×2 idempotent; erneutes `up -d` → healthy.
+- Colima-Korrektur (bei Port-Debugging aufgefallen): lokaler Daemon ist **Colima**
+  (VM aarch64, Docker 29.5.2), nicht Docker Desktop. Host-seitiger ssh-Mux-Proxy hing
+  (`-O forward` exit 255, docker.sock tot, Port 8000 nicht weitergeleitet) → mit
+  `colima start` wiederhergestellt; `unless-stopped`-Container (swipe-anything) kamen automatisch
+  zurück. Lehre für B04: `task status` muss einen toten Daemon/Stack verständlich zeigen.
+- Urteil: **B03 GEPRÜFT**. Nächste Aktion: B04 (Taskfile + README).
