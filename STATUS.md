@@ -3,15 +3,25 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **D00 (UI-Grundrichtung)** — **Rev 3 FREIGEGEBEN**.
-  Re-Check (zwei Reviewer gegen Rev 3 + `5fcd420`): R1 + R2 je **ÄNDERN
-  (eng)** — R1-N1 (`app.ts` fehlt in §8), R1-N2 (390×800 vs. echtes
-  390×844), R1-N3 (Fokus-Ring 4,0 vs. 4,22), R2-N1 (Test-11-Umbau ohne
-  P6-Träger). Alle vier Korrekturen in `docs/ui-richtung-d00.md`
-  eingearbeitet; Urteil je Reviewer: freigabefähig ohne erneuten
-  Vollreview → **Umsetzung** laut Rev 3 §8 (`app.css`/`app.html`/`app.ts`
-  + Test-Updates, Ziel pytest 20 + Playwright 50). **B06** nächste
-  unabhängige Aufgabe (Plan formuliert, Reviewer ausstehend).
+- **D00 abgeschlossen — GEPRÜFT**: Umsetzung `0132447` + border-box-Fix
+  `5d1f3f2` + Review-Fixes `892c5cb`. Abschlussreview R1 **FREIGABE (eng)**
+  + R2 **ÄNDERN (eng)**; Judge-Adoption: Containment-Asserts (robot.spec
+  Test 4 Worst Case + navigation.spec Desktop-Paar/640px/Footer-Containment),
+  `serviceDotColor`/`serviceLabel` null-fest (throw statt stillem Rot-Fallback),
+  Poll-Ordnungs-Guard (In-Flight-Flag, Tick während laufendem Abruf
+  übersprungen — neuer Test 14), `--neutral-off`-Alias-Token, Icon-Revert
+  `y2="3"`. `task test` → **72 passed** (pytest 20 + Playwright 52 = robot 14
+  + navigation 6 + health 6 × 2 Viewports; neuer Baseline-Wert). Safari-
+  Durchlauf auf `892c5cb`: beide Breakpoints per DOM-Check (schmal: mobile
+  Punkt sichtbar, nav fixed, Karte live; breit: nav static, Grid 220px,
+  Desktop-Punkt sichtbar, aktives Paar rgb(96,165,250)/rgb(31,36,48), Karte
+  640px), Tab-Interaktion per dispatched clicks (Karte bleibt auf allen Tabs).
+  Compositing weiter durch Environment-Lock blockiert (kein Frontmost-Prozess,
+  Fenster auf fremdem Space) → DOM-Beleg statt pixels, dokumentiert.
+- Aktive Aufgabe: **B06 (Coding-Standards-Werkzeuge)** — Umsetzung startet
+  laut Plan Rev 2 (`0d4b32b`, FREIGEGEBEN): B06.1 Python (ruff+mypy),
+  B06.2 Frontend (eslint+prettier), B06.3 Wiring der `task test`-Gates.
+  Danach C02/C03, D01/F01, E01–E03.
 - **C01 abgeschlossen — GEPRÜFT**: C01.1 (`137377f`), C01.2 (`2afa31f`),
   C01.3 (`79a8685`). Abschlussreview R1 **ÄNDERN (eng)** + R2 **FREIGABE**
   (Bedingung: Zähler + veraltete Übergabe beim Abschluss korrigieren).
@@ -32,19 +42,17 @@
   S1–S5, Zeiger-Tabelle); AGENTS.md verweist darauf, alle drei Review-Prompts
   (Plan, UI, Abschluss) prüfen §S; offene Werkzeuge (ruff/mypy, eslint) →
   Aufgabe **B06** (OFFEN).
-- Nächste Aktion: **D00-Umsetzung** laut Rev 3 §8: `app.css` (Dark-Tokens,
-  Header-Punkt + Label, Badge, Sidebar), `app.html` (Karte aus dem
-  `@switch` in die Shell), `app.ts` (Punktfarben + Service-Zustand),
-  Test-Updates (3 Far-Assertions, „Dienst ok"-Umbau, Test-11-Umbau,
-  health.spec Test 6 + robot.spec Test 13 neu) → `task test` (Soll
-  pytest 20 + Playwright 50), Munim/Safari-Durchlauf, Abschlussreview.
-  Danach: **B06** (Plan-Review läuft → Umsetzung), D01/F01, C02, C03.
+- Nächste Aktion: **B06-Umsetzung** (Plan Rev 2 FREIGEGEBEN `0d4b32b`:
+  B06.1 Python ruff+mypy, B06.2 Frontend eslint+prettier, B06.3 Wiring der
+  `task test`-Gates in Reihenfolge ruff → ruff format --check → mypy → pytest
+  → lock-aware npm ci → eslint → build → prettier --check → Playwright).
+  Danach C02/C03, D01/F01, E01–E03.
 - Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
   B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: D00-Entwurf Rev 3 + Test-Inventar-Fix (`5fcd420`)
-  + Re-Check-Korrekturen (dieser Commit) + Anforderungs-Zentralisierung
-  (`a8938fe`). Nächster Test: `task test` nach D00-Umsetzung (Ziel 70).
+- Letzter stabiler Stand: D00-Review-Fixes `892c5cb`; `task test` → 72
+  passed (neue Baseline). Nächster Test: `task test` nach B06-Umsetzung
+  (72 + Lint-Gates ruff/mypy/eslint/prettier).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -64,11 +72,11 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| B06 | OFFEN | Coding-Standards-Werkzeuge verankern (N07/S4): ruff (+mypy) für Python, eslint für Angular; `task test` führt Lint + Typprüfung aus. Akzeptanz: `task test` grün mit Lint-Schritt; Bestand zeigt keine neuen Fehler (oder Fehler zuerst beheben). |
+| B06 | AKTIV | Coding-Standards-Werkzeuge verankern (N07/S4): ruff (+mypy) für Python, eslint für Angular; `task test` führt Lint + Typprüfung aus. Akzeptanz: `task test` grün mit Lint-Schritt; Bestand zeigt keine neuen Fehler (oder Fehler zuerst beheben). — Plan Rev 2 FREIGEGEBEN (`0d4b32b`): mypy strict (`files=["server","tests"]`, Fallback strict nur `server/`), ruff E,F,I,UP,B + einmalige Format-Normierung, prettier über `web/.prettierrc` (Normierung nach D00-Landung = jetzt), eslint angular-eslint 22.9.0 Flat-Config gepinnt, kein separates `tsc --noEmit` (dokumentierte Lücke für Playwright-Specs), lock-aware npm-ci, Gate-Reihenfolge billigster Check zuerst; Baseline erhoben (ruff 12, mypy 23, prettier ~18 echte Dateien). |
 | C01 | GEPRÜFT | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 (137377f), C01.2 (2afa31f), C01.3 (79a8685); Abschlussreview R1 ÄNDERN (eng) + R2 FREIGABE (Bedingung), alle Befunde umgesetzt (57576d2); `task test` 66 passed. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
-| D00 | AKTIV | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 3 (`45338f5` + `5fcd420`): Dark-Tokens, Kerndaten-Karte als Shell-Inhalt, Header-Punkt ersetzt Erfolgs-Banner. Re-Check: R1+R2 je ÄNDERN (eng) → 4 Korrekturen eingearbeitet, FREIGABE ohne Vollreview. Umsetzung: app.css/app.html/app.ts + Test-Updates (Ziel pytest 20 + Playwright 50). |
+| D00 | GEPRÜFT | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 3 FREIGEGEBEN; Umsetzung `0132447` + border-box-Fix `5d1f3f2` + Review-Fixes `892c5cb`; Abschlussreview R1 FREIGABE (eng) + R2 ÄNDERN (eng), Judge-Adoption umgesetzt; `task test` → 72 passed; Safari-Durchlauf beide Breakpoints per DOM-Beleg (Compositing-Blocker dokumentiert). |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
@@ -123,20 +131,7 @@ Hier nur den nächsten kleinen Schritt ausarbeiten. Ziel, Dateien, Fälle, Prüf
 
 *(Ältere Plan-Blöcke darunter = Historie erledelter Aufgaben; Nachweise stehen im Prüfprotokoll. Der aktive Plan steht oben.)*
 
-### D00 (AKTIV) — Plan extern: `docs/ui-richtung-d00.md` Rev 3 (FREIGEGEBEN)
-
-Umsetzung läuft laut Rev 3 §8: `app.css` (Dark-Tokens, Header-Punkt + Label,
-Badge-Dark-Paar, Sidebar), `app.html` (Kerndaten-Karte aus dem `@switch` in
-die Shell; Erfolgs-Banner entfällt), `app.ts` (Punktfarben `#9aa4b2` /
-`#3b82f6` / `#34d399` + Service-Zustand null/ok/Fehler für den Header-Punkt).
-Test-Updates: 3 Far-Assertions, „Dienst ok"-Umbau in health.spec Tests 1+5
-und robot.spec Test 11 (Health-Gate endet im Fehlerzustand; P6-Y-Ordnung an
-den Fehler-Bannern), neu health.spec Test 6 (kein Punkt vor erstem Response)
-+ robot.spec Test 13 (Karten-Persistenz). Ziel: pytest 20 + Playwright 50.
-Re-Check-Korrekturen (R1-N1/N2/N3, R2-N1) sind in Rev 3 eingearbeitet;
-Urteil je Reviewer: freigabefähig ohne erneuten Vollreview.
-
-### B06 · Coding-Standards-Werkzeuge verankern (ruff/mypy/eslint/prettier) — PLAN (Rev 2, Review FREIGEGEBEN)
+### B06 · Coding-Standards-Werkzeuge verankern (ruff/mypy/eslint/prettier) — AKTIV (Plan Rev 2 FREIGEGEBEN `0d4b32b`; Teilaufgaben B06.1–B06.3)
 
 **Beobachtbares Ergebnis**: `task test` führt zusätzlich Lint + Typprüfung aus
 und ist grün:
@@ -150,7 +145,7 @@ und ist grün:
 - Testzahl unverändert zur **zuletzt recordeden** `task test`-Run in
   STATUS.md (Regressionssicherung, S3): Bestandteile einzeln ausweisen
   (pytest / Playwright-Fälle × Viewports) gegen genau diesen Record.
-  Heutig: 66 = pytest 20 + Playwright 46; nach D00-Landung: 70.
+  Baseline für B06: **72 = pytest 20 + Playwright 52** (Stand `892c5cb`).
 
 **Betroffene Dateien**:
 - Geändert: `pyproject.toml` (Dev-Gruppe: ruff + mypy; `[tool.ruff]` /
@@ -234,6 +229,18 @@ F2 Baseline-Pinning fehlt, F3 README/P2.1-Sync fehlt; R2: F1 wie R1-F1
 F3 Specs-Typlücke überzeichnet. Judge-Bewertung: alle Befunde gültig,
 reine Plan-/Textkorrekturen, kein Befund widerlegt den Gesamtschnitt →
 Korrekturen oben adopted; **FREIGEGEBEN ohne Vollreview**.
+
+### D00 (GEPRÜFT) — Plan extern: `docs/ui-richtung-d00.md` Rev 3 (FREIGEGEBEN)
+
+Umsetzung laut Rev 3 §8: `app.css` (Dark-Tokens, Header-Punkt + Label,
+Badge-Dark-Paar, Sidebar), `app.html` (Kerndaten-Karte aus dem `@switch` in
+die Shell; Erfolgs-Banner entfällt), `app.ts` (Punktfarben + Service-Zustand
+null/ok/Fehler für den Header-Punkt). Test-Updates: 3 Far-Assertions,
+„Dienst ok"-Umbau in health.spec Tests 1+5 und robot.spec Test 11, neu
+health.spec Test 6 (kein Punkt vor erstem Response) + robot.spec Test 13
+(Karten-Persistenz). Landung `0132447` + border-box-Fix `5d1f3f2` +
+Review-Fixes `892c5cb`; Nachweise im D00-Prüfprotokoll +
+D00-Abschlussreview-Fix-Protokoll unten.
 
 ### C01 · Simulator hinter dem Gerätevertrag — wechselnder Status, reproduzierbarer Abbruch, Modus-Kennzeichnung — GEPRÜFT (Rev 2)
 
@@ -1888,3 +1895,109 @@ stets mit ein, alle Anforderungen zentral (eine Source of Truth).
   ruff/mypy; Angular ohne eslint → Aufgabe **B06** (OFFEN) angelegt.
 - D00-Entwurf Rev 3 vorab committed (`45338f5`), damit der Re-Check auf dem
   neuen Stand läuft.
+
+### D00-Prüfprotokoll (2026-12-30, Umsetzung + Munim/Safari-Abnahme)
+
+Umsetzung laut Rev 3 §8:
+- `0132447`: Dark-Tokens (`styles.css` global: `:root`/`body`/border-box-los),
+  Component-Styles nur Verwendungen; Shell-Umbau (Karte + Platzhalter aus
+  `@switch` in `.shell-data`, Header-Punkt mobil unter Titelzeile / Desktop
+  unten links in der Sidebar, Erfolgs-Banner entfällt, Fehlerbanner bleibt);
+  `app.ts` Punktfarben + `serviceState()`/`serviceDotColor()`/`serviceLabel()`;
+  Test-Updates (health.spec 6 Tests, robot.spec Test 3/11/13, navigation.spec
+  Fokus-Ring).
+- `5d1f3f2`: Fix aus dem Safari-Lauf — globales `box-sizing: border-box`
+  (Sidebar `min-height: 100dvh` + 16px-Padding lief ohne border-box über die
+  Viewport-Höhe; der Desktop-Footer mit `margin-top: auto` rutschte um 16px
+  unter den Break, im DOM sichtbar aber uncomposited) + `.main-column`
+  `padding-bottom: 64px` (gemessene Bottom-Leiste ≈ 61px: Icon 24 + Gap 4 +
+  Label + 8px-Padding je Seite; Item-`min-height: 48px` ist durch den Inhalt
+  nicht begrenzend).
+
+`task test` auf Final-Stand `5d1f3f2`: **70 passed** (pytest 20 + Playwright
+50 = Ziel erreicht). Vorher auf `0132447` ebenfalls 70.
+
+**Munim/Safari-Durchlauf** (2026-12-30, echtes Safari, Bundle per DOM-Check):
+- **Schmal 390×800 (Build 0132447)**: Titelzeile + „Simulator"-Badge rechts;
+  „● Dienst ok" unter der Titelzeile (grün, sichtbares Label); Karte mit
+  Zustands-Punkt (blau bei „Rückkehr zur Basis"/„Reinigt"), Batterie %,
+  Stand HH:MM:SS; Bottom-Leiste drei Tabs, aktiver Tab hervorgehoben.
+  Kein Erfolgs-Banner. Transienter 503: Fehlerbanner mit letztem Stand —
+  Grenzfall beobachtet.
+- **Breit 1280×860 (Build 5d1f3f2, nach border-box-Fix)**: Seitenleiste mit
+  Titel + Badge; Kerndaten-Karte; „● Dienst ok" unten links sichtbar
+  (DOM: `service-state--desktop` display:flex, `service-state--mobile`
+  display:none); Titelzeile versteckt.
+- **Bedienablauf (schmal)**: Start → Karte → Einstellungen; Karte bleibt auf
+  allen Tabs sichtbar (R2-F3); Klick erreicht die Tabs; Enter aktiviert den
+  fokussierten Tab (JS-Fokus + Enter → `aria-current` wechselt).
+- **BLOCKIERT-Teil**: Live-Compositing auf dem Final-Stand — nach einem
+  Favorites-Klick (cardmarket.com/Cloudflare) renderte die Web-Fläche nur
+  noch schwarz (Toolbar composited, DOM per `do JavaScript` lebt: App
+  gemountet, Kartenwerte, Service-State); Display-Screens zeigten nur
+  Wallpaper, System Events meldete 0 Fenster → Environment-Lock/Space-
+ wechsel, nicht App-Fehler. Resize/Reload/Minimize-Restore/Caffeinate ohne
+  Wirkung. Visuelle Nachprüfung des CSS-only-Diffs (48→64px
+  `padding-bottom`) deshalb per DOM + Playwright getragen; der visuelle
+  Beleg stammt vom Boxfix-Build (identische Struktur).
+- Urteil: **BESTANDEN** für 0132447/5d1f3f2-Struktur; Compositing-Blocker
+  dokumentiert (kein App-Befund).
+- Abschlussreview: zwei kritische Subagenten parallel gestartet (Urteile
+  folgen).
+
+### D00-Abschlussreview + Fix-Protokoll (2026-12-30)
+
+**Urteile**: R1 **FREIGABE (eng)**, R2 **ÄNDERN (eng)**; R2 hatte `task test`
+selbst laufen lassen (damals 70 passed). Judge-Bewertung: der doppelte Befund
+R1-F1/R2-F1 (fehlende §7-Testabdeckung für Containment/Layout) ist deckungs-
+gleich zweimal gefunden → Pflicht-Fix jetzt. Adoptiert: R1-F1/R2-F1
+(Containment-Asserts), R2-F3 (`serviceDotColor`/`serviceLabel` null-fest),
+R1-F2 (`--neutral-off`-Alias-Token mit Kommentar), R1-F3 (Icon-Regression
+`y2="20"` → `y2="3"` zurücknehmen — git-diff belegt versehentliche Änderung),
+R2-F2 (Poll-Ordnungs-Guard). Nicht adoptiert: keine weiteren.
+
+**Fix-Commit `892c5cb`** (5 Dateien, +121/−17):
+- `robot.spec.ts` Test 4: Worst-Case-Containment — `scrollHeight === clientHeight`
+  (kein Scrollen) + Bounding-Box-Containment von `.status-card` und `.nav`
+  im 390×844-Viewport (nur im Touch-Projekt, per Viewport-Breite verzweigt).
+- `navigation.spec.ts` Layout-Form-Test: Desktop-Asserts — aktives Eintrags-Paar
+  `color rgb(96,165,250)` / `background-color rgb(31,36,48)`, `.status-card`-
+  Breite ≤ 641px, `.service-state--desktop`-Box innerhalb des Viewports
+  (zugleich Regressionstest für den border-box-Fix `5d1f3f2`).
+- `app.ts`: `serviceDotColor()`/`serviceLabel()` verzweigen explizit über
+  `'ok'`/`'error'` und **werfen** bei null (Template-Guard ist einzige
+  None-Quelle; künftiger Guard-Verlust wird laut statt stiller Rot-Erfindung).
+  Parameter-Variante (`state: 'ok' | 'error'`) verworfen: Angular narrowt im
+  `@if`-Guard nicht über Funktionsaufrufe hinweg (TS2345 im Build).
+- `app.ts`: Poll-Ordnungs-Guard — `robotPollRunning`-Flag; Tick während
+  laufendem Abruf wird übersprungen, damit ein spät eingehender alter Poll
+  einen neueren Zustand nie überschreibt.
+- `app.html`: Icon-Revert (`y2="20"` → `y2="3"`, drei Icons betroffen).
+- `styles.css`: `--neutral-off: #9aa4b2` als Alias von `--text-2` mit
+  Kommentar (bewusst identisch, kein eigener Ton).
+- `robot.spec.ts` **Test 14 neu** (Poll-Ordnung): erster Response hängt über
+  ein Intervall hinaus; Tick bei ~5 s muss übersprungen sein (calls === 1),
+  nach Freigabe läuft Polling fort (calls ≥ 2). → Playwright 52 (robot 14 +
+  navigation 6 + health 6 × 2 Viewports), **`task test` → 72 passed**. Neue
+  Baseline.
+
+**Munim/Safari-Durchlauf auf `892c5cb`** (2026-12-30):
+- Environment: kein Frontmost-Prozess (System Events meldet 0); beide
+  Safari-Fenster `visible:true`/`miniaturized:false` aber `visibilityState:
+  hidden` und auf fremdem Space; Display-Capture zeigt nur Wallpaper.
+  Gegenmaßnahmen erfolglos: activate/AXRaise/Cmd-N/`make new document`
+  (neues Fenster ebenfalls hidden)/Window-Menü-Klick/Caffeinate/Resize.
+  `screencapture -l` liefert Toolbar + Schatten, Web-Fläche schwarz.
+  → Compositing-Blocker wie beim Final-Stand oben; DOM-Beleg trägt.
+- **Schmal 390×844**: app-root gemountet, h1 „Roborock Local", mobile
+  Service-Punkt sichtbar + Label „Dienst ok", Desktop-Instanz verborgen,
+  nav `position: fixed`, Karte live („Reinigt", „Batterie 99 %", Stand),
+  Icon-`y2`-Werte enthalten drei `3` → **Icon-Revert lebt**.
+- **Interaktion (dispatched clicks)**: Start → Karte („Karte folgt mit
+  C03." sichtbar, Karte bleibt) → Einstellungen („Einstellungen folgen ab
+  D01.", Karte bleibt) → Start (`aria-current=page`, Karte live).
+- **Breit 1280×800**: nav `static`, Grid `220px 1060px`, Desktop-Punkt
+  sichtbar / mobile verborgen, aktives Paar `rgb(96,165,250)` auf
+  `rgb(31,36,48)`, Kartenbreite exakt 640px (border-box-Regression gedeckt).
+- Urteil: **BESTANDEN** (DOM-Beleg beide Breakpoints + Interaktion);
+  Compositing-Blocker dokumentiert (kein App-Befund). D00 → **GEPRÜFT**.
