@@ -3,27 +3,24 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — **Rev 4 gefasst, Umsetzung
-  laufend**. Planreview: R1 ÄNDERN (F1 zweisichtiger LAN-Beleg curl+lsof `*:8000`,
-  F2 `E2E_BASE_URL`-Override-Mechanismus, F3 Mac/Pi-Labelung) und R2 ÄNDERN
-  (F1 cwd-Pinning `cd web && …`, F2 Pi-Restzeilen-Fix) — beide nach Korrekturen ohne
-  Vollreview freigabefähig. Scope per Nutzerentscheid 2026-12-30: kein
-  Pi-spezifischer Umbau, nichts deployen; Pi-Test zurückgestellt (Fall 3),
-  Pi-Voraussetzungen als README-Annahmen. **B04 GEPRÜFT** (f5bf0e8: Taskfile
-  run/stop/status/test/build + README; R1 F1–F6 + R2 Befund A/B).
+- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — **Umsetzung + Akzeptanztests
+  bestanden, Abschlussreview offen**. Fälle 1+2 belegt: LAN-Smoke **10/10** via
+  `E2E_BASE_URL`-Override (Default-Regression 22/22 unverändert), curl+lsof-Belege,
+  `arch=arm64`, README-Abschnitt „Architektur und Testumgebung"; Fall 3 (Pi-Test)
+  zurückgestellt per Nutzerentscheid 2026-12-30 („lokal entwickeln mit Pi im
+  Hinterkopf", Pi-Voraussetzungen als README-Annahmen). Planreview: R1 + R2 jeweils
+  ÄNDERN → alle Befunde überführt, freigabefähig ohne Vollreview. **B04 GEPRÜFT**
+  (f5bf0e8: Taskfile run/stop/status/test/build + README).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: B05-Umsetzung: (1) `E2E_BASE_URL`-Override in
-  `web/playwright.config.ts` (Default/CI unverändert), (2) einmaliger LAN-Smoke-Lauf
-  (`cd web && E2E_BASE_URL=http://192.168.178.132:8000 npx playwright test
-  tests/health.spec.ts`), (3) LAN-Belege Fall 1 (curl + lsof `*:8000` +
-  Titel/Asset same-origin), (4) Architektur-Beleg Fall 2 (arch=arm64 belegt) +
-  README-Abschnitt Architektur/Testumgebung, (5) Commit/Push. B04 ist GEPRÜFT
-  (f5bf0e8, gepusht).
+- Nächste Aktion: B05-Abschlussreview — zwei kritische Subagenten parallel (Diff:
+  `web/playwright.config.ts`, `README.md`, `STATUS.md`; Akzeptanzfälle +
+  Testergebnisse im B05-Prüfprotokoll). Danach nächste Aufgabe: C01 (Simulator).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: Commit ed93799 (B05-Plan Rev 2, gepusht). Uncommitet: STATUS.md (Rev 3).
-  Nächster Test: B05-Planreview R2-Urteil, dann Umsetzung.
+- Letzter stabiler Stand: Commit 97bdf85 (B05-Plan Rev 4, gepusht). Uncommitet:
+  `web/playwright.config.ts` (Override), `README.md` (Architektur-Abschnitt),
+  `STATUS.md` (B05-Umsetzung + Protokoll). Nächster Test: Abschlussreview.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -42,7 +39,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B02 | GEPRÜFT | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
-| B05 | AKTIV | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. |
+| B05 | AKTIV | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. (Umsetzung + Akzeptanztests bestanden; Abschlussreview offen.) |
 | C01 | OFFEN | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
@@ -426,11 +423,23 @@ mit Fall 3** (R2-F2).
   + Pi-Restzeilen-Korrektur). Beide Reviewer: nach Korrekturen ohne Vollreview
   freigabefähig → direkt Umsetzung.
 
-**Status**: Rev 4 gefasst (R1+R2-Befunde überführt); **Umsetzung laufend**. Schritte:
-(1) `E2E_BASE_URL`-Override in `web/playwright.config.ts` (Default/CI unverändert),
-(2) LAN-Smoke-Lauf (web-cwd, gegen laufenden Stack), (3) LAN-Belege Fall 1
-(curl + lsof + Titel/Asset same-origin), (4) Architektur-Beleg Fall 2 (arch=arm64
-bereits belegt) + README-Abschnitt, (5) STATUS.md + Commit/Push.
+**Status**: Rev 4 (freigabefähig ohne Vollreview); **Umsetzung + Akzeptanztests
+bestanden, Abschlussreview offen**.
+- Fall 1 (LAN-Erreichbarkeit): `curl http://192.168.178.132:8000/api/health` → 200
+  `{"status":"ok"}`; Titel + Asset über LAN-IP → 200 same-origin; `lsof` →
+  `ssh … TCP *:8000 (LISTEN)` (Host-seitig, alle Interfaces). LAN-Smoke
+  `cd web && E2E_BASE_URL=http://192.168.178.132:8000 npx playwright test
+  tests/health.spec.ts` → **10/10** (5 health-Fälle × 2 Viewports). Default-
+  Regression unverändert **22/22**; `task test` komplett: pytest 5 + Playwright 22 ✓.
+  Root-cwd-Gegenprobe (R2-F1): Root-Lauf schlägt weiterhin fehl (Config nur in
+  `web/`) — cwd-Pinning belegt.
+- Fall 2 (Architektur): `docker image inspect roborock-local:latest` →
+  `arch=arm64 os=linux`. README-Abschnitt „Architektur und Testumgebung" ergänzt
+  (Mac/Colima-Label für alle lokalen Werte, Pi-Voraussetzungen als Annahmen,
+  Beweisstärke „host-seitig belegt; zweites Gerät ausstehend"); ehrliche Lücken
+  aktualisiert (Pi-Test zurückgestellt per Nutzerentscheid; zweites Gerät ausstehend).
+- Fall 3 (Pi-Test): zurückgestellt per Nutzerentscheid 2026-12-30 — dokumentiert in
+  README und hier; echte Messwerte erst bei Hardware-Zugriff.
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
@@ -1286,3 +1295,35 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
   Befund A/B umgesetzt + Abnahmetest bestanden). Nächste Aktion: B05 (Pi-arm64-Image
   + LAN-Check; lokaler Beleg für Architektur/Emulation, echter Pi-Test offen bis
   Hardware-Zugriff).
+
+### B05-Prüfprotokoll (2026-12-30, Umsetzung + Akzeptanztests)
+
+**Umsetzung**: `E2E_BASE_URL`-Override in `web/playwright.config.ts`
+(`process.env.E2E_BASE_URL || 'http://127.0.0.1:8000'` — Default/CI unverändert);
+README-Abschnitt „Architektur und Testumgebung" (Image arm64 nativ auf Apple
+Silicon, Colima-Label für alle lokalen Werte, Pi-Voraussetzungen als Annahmen,
+`docker stats`-Präzisierung, Beweisstärke-Stufung); ehrliche Lücken aktualisiert.
+
+**Akzeptanzfälle**:
+1. LAN-Erreichbarkeit ✓ — curl LAN-IP → 200 `{"status":"ok"}`; Titel + Asset →
+   200 same-origin; `lsof -nP -iTCP:8000 -sTCP:LISTEN` → `ssh … TCP *:8000`
+   (Host-seitig, alle Interfaces — die eigentliche Risikoquelle, R1-F1).
+   LAN-Smoke: `cd web && E2E_BASE_URL=http://192.168.178.132:8000 npx playwright
+   test tests/health.spec.ts` → **10/10** (5 health-Fälle × touch-390 +
+   desktop-1280). Gegenprobe R2-F1: Root-cwd-Lauf schlägt weiterhin fehl
+   („did not expect test()") — cwd-Pinning auf `web/` belegt.
+2. Architektur ✓ — `docker image inspect roborock-local:latest` → `arch=arm64
+   os=linux` (nativ auf Apple Silicon, kein Emulations-Bedarf für den Pi).
+   README-Abschnitt + Testumgebungs-Doku ergänzen die B03-Belege.
+3. Pi-Test — zurückgestellt per Nutzerentscheid („noch nicht pi-spezifisch,
+   nichts deployen, lokal entwickeln mit Pi im Hinterkopf"); Pi-Voraussetzungen
+   als README-Annahmen; LAN-Belege für den Pi-Fall vorbereitet (save/load-Pfad
+   existiert seit B04). Belege für später: drei Pi-OUIs im ARP (.135 = b8:27:eb,
+   SSH alive/Permission denied; .106/.108 = dc:a6:32), mDNS löst nicht auf.
+
+**Regressionen**: Default-Playwright **22/22** (Override verändert nichts);
+`task test` komplett: pytest **5** + Playwright **22** ✓. Stack läuft/healthy
+durchgehend (`task status` ✓).
+
+**Nächste Aktion**: Abschlussreview — zwei kritische Subagenten parallel (Diff:
+playwright.config.ts, README.md, STATUS.md; Akzeptanzfälle oben; Testergebnisse).

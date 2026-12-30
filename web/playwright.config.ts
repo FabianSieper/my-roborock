@@ -7,7 +7,10 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:8000',
+    // B05 Fall 1 (LAN-Check): einmaliger Abnahmelauf gegen die echte LAN-IP via
+    // E2E_BASE_URL-Override. Default und CI bleiben 127.0.0.1; der Override wird
+    // nur gesetzt, wenn E2E_BASE_URL nicht leer ist.
+    baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:8000',
     trace: 'retain-on-failure',
   },
   projects: [

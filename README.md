@@ -50,6 +50,29 @@ gebaut oder gezogen. Gezielter Neubau: `task build`.
 liest die Datei **aktuell noch nicht** — die Zugänge werden mit C02 (reales Gerät)
 angebunden. Bis dahin läuft der Dienst ohne Geräteverbindung.
 
+## Architektur und Testumgebung
+
+- **Image**: linux/arm64, nativ gebaut auf Apple Silicon (Beleg B03/B05:
+  `docker image inspect roborock-local:latest` → `arch=arm64`). Auf x86-Hosts läuft
+  dasselbe Image unter Emulation (QEMU) — funktionsgleich, aber langsamer. Der Pi
+  bekommt dasselbe arm64-Image ohne Emulation.
+- **Testumgebung Mac/Colima (arm64)**: Alle bis hier belegten Werte (Health,
+  Lebenszyklus, Playwright-Läufe) stammen aus einer Colima-VM auf einem
+  Apple-Silicon-Mac. Der Host-Zugriff läuft über den Colima-ssh-Mux-Proxy
+  (`*:8000`); beobachteter Fehlermodus: Proxy tot → „Container healthy, Seite tot"
+  (siehe Fehlersuche). Diese Werte sind **kein Pi-Beweis**.
+- **Pi als Zielhardware (Test steht aus)**: Raspberry Pi 4/5, Raspberry Pi OS
+  64-bit. Voraussetzungen als dokumentierte Annahmen: Docker mit Compose (Binary
+  oder Plugin — werden zur Laufzeit erkannt), `task`-Binary, Internet für den
+  ersten Build oder Offline-Pfad per `docker save`/`load` (siehe unten). Auf dem Pi
+  misst `docker stats` direkt den Container (keine VM-Schicht). Startzeit und
+  Speicher werden erst bei echtem Hardware-Test gemessen.
+- **LAN-Erreichbarkeit — host-seitig belegt, zweites Gerät ausstehend**: Health,
+  Titel und Asset antworten same-origin über die echte LAN-IP (200); der
+  Playwright-Health-Smoke läuft einmalig gegen die LAN-IP via `E2E_BASE_URL`-
+  Override (Default und CI bleiben 127.0.0.1). Zugriff von einem zweiten Gerät
+  (z. B. Browser auf dem Handy) steht aus.
+
 ## Offline-Installation (Pi ohne Internet)
 
 Das Image trägt einen festen Tag, unabhängig vom Clone-Verzeichnisnamen:
@@ -84,4 +107,6 @@ Image fehlt. Ein anders benanntes Clone-Verzeichnis ist unkritisch.
 - Modus (Simulator/reales Gerät) und Geräteverbindung: Platzhalter bis C01/C02.
 - `.env` wird noch nicht vom Dienst gelesen (C02).
 - Keine persistenten Daten (B03 bewusst ohne Volumes).
-- Echter Pi-Test steht aus (B05).
+- Echter Pi-Test zurückgestellt per Nutzerentscheid 2026-12-30 („lokal entwickeln
+  mit Pi im Hinterkopf"); Pi-Voraussetzungen siehe „Architektur und Testumgebung".
+- LAN-Zugriff von einem zweiten Gerät (Handy-Browser) steht aus.
