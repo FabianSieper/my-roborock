@@ -17,7 +17,9 @@
   UI-Reviewer vor Umsetzung; strukturelle Bedienentscheidungen (Banner-Priorität,
   Badge, Gating) bleiben gültig, sofern der Entwurf sie nicht ändert.
 - Nächste Aktion: **C01.3-Abschlussreview** (zwei kritische Subagenten parallel
-  über das gesamte C01: Diff, Dateien, Testergebnisse), dann D00 (UI-Relaunch).
+  über das gesamte C01: Diff, Dateien, Testergebnisse) und **D00-Entwurf Rev 1**
+  (`docs/ui-richtung-d00.md`) mit zwei UI-Reviewern parallel — alle vier laufen.
+  Danach: C01-Abschluss, D00-Umsetzung.
 - Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
   B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
@@ -46,7 +48,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 fertig (137377f); C01.2 UI fertig + bestanden (2afa31f); C01.3 Taskfile-Modus-Lücke gefüllt + live belegt (alle 3 Fälle, 44 Tests grün); Rest: Abschlussreview + STATUS/Matrix-Abschluss. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
-| D00 | OFFEN | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. Eigener Entwurf, zwei UI-Reviewer, dann Umsetzung über Navigation + alle drei Ansichten. |
+| D00 | AKTIV | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 1 (`docs/ui-richtung-d00.md`): Dark-Tokens, Kerndaten-Karte ohne Scrollen, Header-Punkt ersetzt Erfolgs-Banner; zwei UI-Reviewer parallel laufen. Danach Umsetzung (app.css/app.html + Test-Updates). |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
