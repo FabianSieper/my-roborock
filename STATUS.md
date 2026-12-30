@@ -297,25 +297,41 @@ Geräteverbindung HTTP 200 mit JSON-Body `{"status": "ok"}`. Der Health-Check pr
 Ein pytest-Test prüft die Antwort automatisiert (rot → grün).
 
 **Betroffene Dateien** (alle neu): `pyproject.toml` (Dependencies gepinnt: fastapi, uvicorn,
-pytest, httpx; requires-python >= 3.11), `server/__init__.py`, `server/app.py`
-(HTTP-API-Schicht; Gerätekommunikation/Fachlogik bleiben leer bis C01), `tests/test_health.py`,
-`.gitignore` (`.venv/`, `__pycache__/` ergänzt), STATUS.md.
+pytest, httpx; requires-python >= 3.11), `uv.lock` (determinierter Install für B03/B05, committet),
+`server/__init__.py`, `server/app.py`
+(HTTP-API-Schicht; Gerätekommunikation/Fachlogik bleiben leer bis C01), `tests/test_health.py`.
+`.gitignore` braucht keine Änderung — alle Python-Einträge (`__pycache__/`, `*.pyc`, `.venv/`,
+`.pytest_cache/`) sind bereits vorhanden (verifiziert); `uv.lock` wird nicht ignoriert.
 
 **Akzeptanzfälle** (max. 3):
 1. `GET /api/health` liefert 200 mit `{"status": "ok"}` — Test besteht ohne Roboter, ohne
    Netzwerk-Fixture und ohne Geräteanmeldung (TestClient direkt auf die App).
 2. Health enthält keinen Gerätezustand: Antwort-Schlüssel sind genau `{"status"}`; kein
    `device`/`mode`-Feld (Geräteverbindung separat, C01/B02).
-3. `uv run pytest` läuft reproduzierbar aus dem Repo ohne globale Pakete; Fehlerfall sichtbar:
+3. `uv sync --frozen && uv run pytest` läuft reproduzierbar aus dem Repo ohne globale Pakete
+   (`uv.lock` gepinnt, auch für den späteren Image-Build); Fehlerfall sichtbar:
    vor Implementierung schlägt der Test fehl (404 statt 200).
 
 **Prüfkommandos**:
 - `uv run pytest -q` → alle Tests grün (nach Implementierung).
+- `uv run uvicorn server.app:app --port 8000` im Hintergrund + `curl -sf localhost:8000/api/health`
+  → `{"status": "ok"}` (Einstiegspunkt-Smoke für B03/B04; kein Compose, keine UI).
 - `uv run python -c "import fastapi, httpx"` → Abhängigkeiten im Venv verfügbar.
 - Rot-Prüfung vor Implementierung: `uv run pytest -q` → Fehlschlag mit 404-Assertion.
 
 **Grenzen**: Kein Compose, kein Taskfile, keine Angular-App, kein Gerätecode, keine UI (B03/B04/B01a).
 Keine Cloud-Zugriffe im Test. Simulator kommt mit C01.
+
+**Planreview 1** (frischer Subagent, nur lesend): Urteil **ÄNDERN** — drei Korrekturen, kein
+Akzeptanzfall gekippt:
+- Befund 1: Einstiegspunkt nur in-process getestet → Uvicorn-Smoke-Prüfung
+  (`uv run uvicorn server.app:app` + curl) als Prüfkommando ergänzt. → **übernommen**.
+- Befund 2: Pins ohne Lockfile = halbe Reproduzierbarkeit (driftet bei B03/B05) → `uv.lock`
+  committen, Akzeptanzfall 3 um `uv sync --frozen` ergänzt. `git check-ignore` bestätigt:
+  `uv.lock` wird nicht ignoriert. → **übernommen**.
+- Befund 3: `.gitignore` behauptet Ergänzungen, die bereits vorhanden sind (verifiziert:
+  `__pycache__/`, `*.pyc`, `.venv/`, `.pytest_cache/` alle da) → Formulierung korrigiert.
+  → **übernommen**.
 
 ### B01a · UI-Gesamtentwurf (vor erstem UI-Code)
 
