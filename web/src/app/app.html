@@ -44,13 +44,21 @@
         <line x1="12" y1="21" x2="12" y2="12" />
         <line x1="12" y1="8" x2="12" y2="3" />
         <line x1="20" y1="21" x2="20" y2="16" />
-        <line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="20" y1="12" x2="20" y2="20" />
         <line x1="1" y1="14" x2="7" y2="14" />
         <line x1="9" y1="8" x2="15" y2="8" />
         <line x1="17" y1="16" x2="23" y2="16" />
       </svg>
       <span>Einstellungen</span>
     </button>
+    @if (serviceState() !== null) {
+      <!-- Desktop: Service-Punkt unten links in der Seitenleiste (D00 §3) —
+           dieselbe Komponente wie mobil, je eine pro Breakpoint sichtbar. -->
+      <p class="service-state service-state--desktop" role="status">
+        <span class="service-dot" [style.background]="serviceDotColor()" aria-hidden="true"></span>
+        <span class="service-label">{{ serviceLabel() }}</span>
+      </p>
+    }
   </nav>
 
   <div class="main-column">
@@ -61,42 +69,52 @@
       }
     </header>
 
-    @if (serviceState() !== null || robotOffline()) {
+    @if (serviceState() !== null) {
+      <!-- Mobil: Service-Punkt + Label unter der Titelzeile (D00 §2). null vor
+           erstem Health-Response: kein Punkt, kein Label — nichts erfinden. -->
+      <p class="service-state service-state--mobile" role="status">
+        <span class="service-dot" [style.background]="serviceDotColor()" aria-hidden="true"></span>
+        <span class="service-label">{{ serviceLabel() }}</span>
+      </p>
+    }
+
+    <!-- Kerndaten-Karte = Shell-Inhalt (D00 §2/§6.4, R2-F3): bleibt auf allen
+         Tabs sichtbar; Platzhalter nur vor dem ersten Response. -->
+    <div class="shell-data">
+      @if (robotStatus() === null) {
+        <p class="placeholder">Status wird geladen …</p>
+      } @else {
+        <div class="status-card" [class.status-card--offline]="robotOffline()">
+          <div class="status-card__state">
+            <span class="status-dot" [style.background]="dotColor()" aria-hidden="true"></span>
+            <span>{{ stateLabel(robotStatus()!.state) }}</span>
+          </div>
+          <span class="status-card__battery">Batterie {{ robotStatus()!.battery_percent }} %</span>
+          <span class="status-card__stand">Stand: {{ formatTime(robotStand()!) }}</span>
+        </div>
+      }
+    </div>
+
+    @if (robotOffline() || serviceState() === 'error') {
       <div class="banner-area">
         @if (robotOffline()) {
           <div class="banner banner-offline robot-banner" role="alert">
             <span>{{ robotBannerText() }}</span>
           </div>
         }
-        @if (serviceState() !== null) {
-          @if (serviceState() === 'ok') {
-            <p class="banner banner-ok" role="status">Dienst ok</p>
-          } @else {
-            <div class="banner banner-error" role="alert">
-              <span>Dienst nicht erreichbar</span>
-              <button type="button" (click)="refresh()">Erneut versuchen</button>
-            </div>
-          }
+        @if (serviceState() === 'error') {
+          <!-- Erfolgs-Banner „Dienst ok" entfällt (D00 §6.1) — der Header-Punkt
+               trägt den Erfolg; der Fehlerbanner bleibt (er braucht den Button). -->
+          <div class="banner banner-error" role="alert">
+            <span>Dienst nicht erreichbar</span>
+            <button type="button" (click)="refresh()">Erneut versuchen</button>
+          </div>
         }
       </div>
     }
 
-    <main class="content">
+    <main class="content" [class.content--empty]="activeView() === 'start'">
       @switch (activeView()) {
-        @case ('start') {
-          @if (robotStatus() === null) {
-            <p class="placeholder">Status wird geladen …</p>
-          } @else {
-            <div class="status-card" [class.status-card--offline]="robotOffline()">
-              <div class="status-card__state">
-                <span class="status-dot" [style.background]="dotColor()" aria-hidden="true"></span>
-                <span>{{ stateLabel(robotStatus()!.state) }}</span>
-              </div>
-              <span class="status-card__battery">Batterie {{ robotStatus()!.battery_percent }} %</span>
-              <span class="status-card__stand">Stand: {{ formatTime(robotStand()!) }}</span>
-            </div>
-          }
-        }
         @case ('karte') {
           <p class="placeholder">Karte folgt mit C03.</p>
         }

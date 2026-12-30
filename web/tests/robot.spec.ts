@@ -127,13 +127,13 @@ test('503-Pfad: Banner mit letztem Stand, ausgegraute Karte, Badge bleibt; Erhol
     `Keine Verbindung zum Roboter — letzter bekannter Stand: ${stand1}`,
   );
   await expect(page.locator('.status-card')).toHaveClass(/status-card--offline/);
-  await expect(page.locator('.status-dot')).toHaveCSS('background-color', 'rgb(156, 163, 175)');
+  await expect(page.locator('.status-dot')).toHaveCSS('background-color', 'rgb(154, 164, 178)');
   await expect(page.locator('.robot-banner button')).toHaveCount(0);
   await expect(page.locator('.sim-badge:visible')).toBeVisible();
 
   await expect(page.locator('.robot-banner')).toHaveCount(0, { timeout: 8_000 });
   await expect(page.locator('.status-card')).not.toHaveClass(/status-card--offline/);
-  await expect(page.locator('.status-dot')).toHaveCSS('background-color', 'rgb(37, 99, 235)');
+  await expect(page.locator('.status-dot')).toHaveCSS('background-color', 'rgb(59, 130, 246)');
   const stand2 = await readStand(page);
   expect(stand2).not.toEqual(stand1);
 });
@@ -296,10 +296,11 @@ test('Abort ohne Badge; fremder robot-Teil mit Badge — Modus-Signal und Karten
 });
 
 // Test 11 — Verzögertes Health (P6): Roboter-Banner sichtbar, bevor der
-// Health-Banner da ist; nach Freigabe erscheint er darunter (Y-Ordnung).
-// Steuerbares Gate statt Delay (R2-N1): deterministisch, prüft Anfangs- und
+// Health-Zustand da ist; das Gate endet im FEHLERZUSTAND (R2-N1) → P6-Y-Ordnung
+// („Roboter-Banner oben, Health-Banner darunter") wird an den Fehler-Bannern
+// geprüft. Steuerbares Gate statt Delay: deterministisch, prüft Anfangs- und
 // Endzustand von P6.
-test('Verzögertes Health: Roboter-Banner zuerst, Health-Banner darunter (P6, steuerbares Gate)', async ({ page }) => {
+test('Verzögertes Health endet im Fehlerzustand: Roboter-Banner oben, Fehler-Banner darunter (P6, steuerbares Gate)', async ({ page }) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -310,11 +311,7 @@ test('Verzögertes Health: Roboter-Banner zuerst, Health-Banner darunter (P6, st
     if (healthCalls === 1) {
       await gate;
     }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: '{"status":"ok"}',
-    });
+    await route.fulfill({ status: 500, body: 'boom' });
   });
   await page.route(statusUrl, (route) =>
     route.fulfill({
@@ -325,17 +322,20 @@ test('Verzögertes Health: Roboter-Banner zuerst, Health-Banner darunter (P6, st
   );
   await page.goto('/');
 
+  // Während das Gate offen ist: kein Health-Zustand → kein Label, kein Banner.
   await expect(page.locator('.robot-banner')).toBeVisible();
   await expect(page.getByText('Dienst ok', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Dienst gestört', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Dienst nicht erreichbar', { exact: true })).toHaveCount(0);
 
   release();
-  await expect(page.getByText('Dienst ok', { exact: true })).toBeVisible();
+  await expect(page.locator('.banner-error')).toBeVisible();
+  // P6-Y-Ordnung: Roboter-Banner oben, Health-Fehlerbanner darunter.
   const robotBox = await page.locator('.robot-banner').boundingBox();
-  const okBox = await page.locator('.banner-ok').boundingBox();
+  const errorBox = await page.locator('.banner-error').boundingBox();
   expect(robotBox).not.toBeNull();
-  expect(okBox).not.toBeNull();
-  expect(robotBox!.y).toBeLessThan(okBox!.y);
+  expect(errorBox).not.toBeNull();
+  expect(robotBox!.y).toBeLessThan(errorBox!.y);
 });
 
 // Test 12 — Alle vier deutschen Zustandslabels gepinnt (Abschlussreview C01
@@ -356,4 +356,30 @@ test('Vier Zustands-Labels: Bereit, Reinigt, Rückkehr zur Basis, Lädt (§2b)',
   await expect(page.getByText('Rückkehr zur Basis', { exact: true })).toBeVisible({ timeout: 8_000 });
   await expect(page.getByText('Lädt', { exact: true })).toBeVisible({ timeout: 8_000 });
   await expect(page.getByText('Batterie 100 %', { exact: true })).toBeVisible();
+});
+
+// Test 13 — Karten-Persistenz (R2-F3, D00 §6.3d): die Kerndaten-Karte ist
+// Shell-Inhalt. Zu „Karte" und „Einstellungen" wechseln → View-Inhalt wechselt,
+// Karte mit Zustand-Label, Batterie und Stand bleibt sichtbar.
+test('Kerndaten-Karte bleibt auf allen Tabs sichtbar (R2-F3, D00 §6.3d)', async ({ page }) => {
+  await mockStatusSequence(page, [
+    { body: { mode: 'simulator', robot: { state: 'cleaning', battery_percent: 42 } } },
+  ]);
+  await page.goto('/');
+  await expect(page.getByText('Reinigt', { exact: true })).toBeVisible();
+
+  const switches = [
+    { id: 'tab-karte', placeholder: 'Karte folgt mit C03.' },
+    { id: 'tab-einstellungen', placeholder: 'Einstellungen folgen ab D01.' },
+  ] as const;
+  for (const { id, placeholder } of switches) {
+    await page.locator(`#${id}`).click();
+    // View-Inhalt hat gewechselt …
+    await expect(page.getByText(placeholder, { exact: true })).toBeVisible();
+    // … die Kerndaten-Karte ist geblieben.
+    await expect(page.locator('.status-card')).toBeVisible();
+    await expect(page.getByText('Reinigt', { exact: true })).toBeVisible();
+    await expect(page.getByText('Batterie 42 %', { exact: true })).toBeVisible();
+    await expect(page.locator('.status-card__stand')).toBeVisible();
+  }
 });

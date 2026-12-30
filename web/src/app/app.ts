@@ -14,14 +14,28 @@ const STATE_LABELS: Record<RobotState, string> = {
   charging: 'Lädt',
 };
 
-/** Punktfarben je Zustand (C01.2 §2b): idle neutralgrau, Arbeit Akzentblau,
- *  Laden Erfolg-Grün. Offline wiederverwendet idle-Grau — keine neue Farbe. */
+/** Punktfarben je Zustand (C01.2 §2b, D00 §1/§6.2 — Dark-Palette): idle
+ *  Grauton (--text-2), Arbeit Akzentblau (--accent), Laden Erfolg-Grün
+ *  (--ok). Offline wiederverwendet idle-Grau — keine neue Farbe. */
 const STATE_DOT_COLORS: Record<RobotState, string> = {
-  idle: '#9ca3af',
-  cleaning: '#2563eb',
-  returning_home: '#2563eb',
-  charging: '#166534',
+  idle: '#9aa4b2',
+  cleaning: '#3b82f6',
+  returning_home: '#3b82f6',
+  charging: '#34d399',
 };
+
+/** Punktfarben des Header-Punkts (D00 §2): ok = --ok, Fehler = --danger. */
+const SERVICE_DOT_COLORS = {
+  ok: '#34d399',
+  error: '#f87171',
+} as const;
+
+/** Visible Labels des Header-Punkts (D00 §2): Rot/Grün ist nie das einzige
+ *  Signal; der Label-Text ist der accessible Name der Live-Region. */
+const SERVICE_LABELS = {
+  ok: 'Dienst ok',
+  error: 'Dienst gestört',
+} as const;
 
 /** App-Shell (B02.3 + C01.2): Navigation + Dienst-Zustand + Roboter-Status.
  *  Ansicht = Signal (kein Router): Smartphone Bottom-Tabs, Desktop-Seitenleiste.
@@ -83,7 +97,17 @@ export class App {
 
   /** Punktfarbe: offline idle-Grau, sonst die Zustandsfarbe. */
   protected dotColor(): string {
-    return this.robotOffline() ? '#9ca3af' : STATE_DOT_COLORS[this.robotStatus()!.state];
+    return this.robotOffline() ? '#9aa4b2' : STATE_DOT_COLORS[this.robotStatus()!.state];
+  }
+
+  /** Punktfarbe des Header-Punkts (D00 §2): ok grün, Fehler rot. */
+  protected serviceDotColor(): string {
+    return this.serviceState() === 'ok' ? SERVICE_DOT_COLORS.ok : SERVICE_DOT_COLORS.error;
+  }
+
+  /** Visible Label des Header-Punkts (D00 §2) — zugleich accessible Name. */
+  protected serviceLabel(): string {
+    return this.serviceState() === 'ok' ? SERVICE_LABELS.ok : SERVICE_LABELS.error;
   }
 
   /** Banner-Satz: ohne bekannten Stand nennt er keinen Zeitstempel (P5 —

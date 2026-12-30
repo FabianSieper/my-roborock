@@ -68,5 +68,6 @@ test('focus-visible-Ring 2px Akzentfarbe auf Tabs (§2b)', async ({ page }) => {
   });
   expect(outline.width).toBe('2px');
   expect(outline.style).toBe('solid');
-  expect(outline.color).toBe('rgb(37, 99, 235)');
+  // D00 §1/§6.2: Fokus-Ring in --accent #3b82f6 (Dark-Palette).
+  expect(outline.color).toBe('rgb(59, 130, 246)');
 });

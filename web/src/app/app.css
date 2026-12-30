@@ -1,27 +1,24 @@
-/* Globale Gestaltung nach Entwurf §2 (Rev 3): Farben, Abstände, Navigation. */
-
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 15px;
-  color: #1a1d21;
-  background: #ffffff;
-}
+/* Globale Gestaltung nach Entwurf Rev 3 (D00): Dark-Mode-only-Tokens,
+   Farben, Abstände, Navigation. Token-Tabelle: docs/ui-richtung-d00.md §1.
+   :root-Tokens und body liegen in src/styles.css (global): Component-Styles
+   werden mit [_ngcontent] gescoped, und <html>/<body> tragen dieses Attribut
+   nicht — gescoped würden die Regeln nie greifen. */
 
 .app {
   min-height: 100dvh;
 }
 
-/* --- Fokus sichtbar (§2b): Ring 2px Akzentfarbe, Offset 2px, auf jedem
-   fokussierbaren Element. --- */
+/* --- Fokus sichtbar (§2b): Ring 2px --accent (auf --surface ≈ 4,9:1, auf
+    --surface-2 ≈ 4,2:1 — beide ≥ 3:1 für Nicht-Text), Offset 2px, auf jedem
+    fokussierbaren Element. --- */
 button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* --- Navigation ---
    Smartphone: Bottom-Tab-Leiste (fixiert unten). Desktop (>= 768px):
-   linke Seitenleiste 220px mit App-Titel (§2). Breakpoint 768px =
+   linke Seitenleiste 220px mit App-Titel (§2/§3). Breakpoint 768px =
    Implementierungsdetail (Entwurf nennt Smartphone/Desktop ohne px). */
 .nav {
   position: fixed;
@@ -29,13 +26,14 @@ button:focus-visible {
   left: 0;
   right: 0;
   display: flex;
-  background: #ffffff;
-  border-top: 1px solid #e4e7ec;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
   z-index: 10;
 }
 
 .nav-title {
   display: none; /* Smartphone: App-Titel steht in der Titelzeile oben. */
+  color: var(--text);
 }
 
 .nav-item {
@@ -50,17 +48,47 @@ button:focus-visible {
   background: none;
   border: none;
   font-size: 13px;
-  color: #5b6472; /* Sekundärtext ≈ 6:1. */
+  color: var(--text-2); /* ≈ 7:1 auf --surface. */
   cursor: pointer;
 }
 
+/* Aktiver Eintrag: --surface-2-Fläche + --accent-text-Text (≈ 6,1:1 auf
+   --surface-2, R2-F2); --accent bleibt Fläche/Marker, nie Text auf
+   --surface-2. */
 .nav-item[aria-current='page'] {
-  color: #2563eb; /* Aktiver Tab in Akzentfarbe (§2). */
+  color: var(--accent-text);
+  background: var(--surface-2);
 }
 
 .nav-item svg {
   width: 24px;
   height: 24px;
+}
+
+/* --- Dienst-Zustand (D00 §2/§3): 8px-Punkt + sichtbares Label in einer
+    role="status"-Live-Region; Rot/Grün nie das einzige Signal. Zwei
+    Instanzen (mobil unter der Titelzeile, desktop unten links in der
+    Seitenleiste) — identische Komponente, je eine pro Breakpoint sichtbar.
+    serviceState() === null rendert beides nicht (nichts erfinden). --- */
+.service-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.service-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.service-state--desktop {
+  display: none;
 }
 
 /* --- Hauptspalte --- */
@@ -74,7 +102,7 @@ button:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 16px;
-  border-bottom: 1px solid #e4e7ec;
+  border-bottom: 1px solid var(--border);
 }
 
 .title-bar h1 {
@@ -82,28 +110,38 @@ button:focus-visible {
   font-size: 20px;
 }
 
-/* --- Simulator-Badge (C01.2 §2a): grauer Outline-Badge, wirkt nicht
-   klickbar, kein Banner. Kontrast Text #374151 auf Weiß ≈ 10,3:1. --- */
+/* --- Simulator-Badge (C01.2 §2a, D00 §1 R1-F4): Dark-Paar — Text
+    --text-2 (≈ 7:1 auf --surface), Outline --border, Hintergrund
+    transparent. Wirkt nicht klickbar, kein Banner. Gilt an beiden
+    Breakpoints. --- */
 .sim-badge {
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: #374151;
+  background: transparent;
+  color: var(--text-2);
   font-size: 13px;
   padding: 2px 10px;
   white-space: nowrap;
 }
 
 /* Der Badge in der Bottom-Leiste ist Desktop-only: Smartphone trägt ihn
-   rechts in der Titelzeile (§2a). */
+    rechts in der Titelzeile (§2a). */
 .nav .sim-badge {
   display: none;
+}
+
+/* --- Shell-Inhalt (D00 §2/§6.4, R2-F3): Kerndaten-Karte sitzt außerhalb
+    des View-Slots und bleibt auf allen Tabs sichtbar. --- */
+.shell-data {
+  padding: 12px 16px 0; /* Section-Gap 12px (§4). */
 }
 
 .banner-area {
   display: flex;
   flex-direction: column;
   gap: 12px; /* Gestapelte Banner: sichtbarer Abstand, kein Verdecken (§2c). */
-  padding: 16px 16px 0;
+  padding: 8px 16px 0; /* Reduziert auf 8px (D00 §2): Kerndaten + Banner
+                        passen zusammen ins 390×844-Sichtfeld. */
 }
 
 .content {
@@ -113,8 +151,14 @@ button:focus-visible {
   gap: 12px;
 }
 
-/* --- Zustands-Paare (§2): Erfolg BG #dcfce7/Text #166534, Fehler
-   BG #fee2e2/Text #991b1b — beide >= 4,5:1 (rechnerisch geprüft). --- */
+/* „Start" hat keinen View-Inhalt (die Karte ist Shell-Inhalt): keine
+    toter Raum. Doppelte Klasse schlägt auch den Desktop-Block. */
+.content.content--empty {
+  padding: 0;
+}
+
+/* --- Zustands-Paare (D00 §1): Fehler-Text --danger auf --surface
+    (≈ 6,5:1); Offline-Paar BG --surface-2 / Text --text-2 (≈ 6,2:1). --- */
 .banner {
   border-radius: 12px;
   padding: 12px 16px;
@@ -123,50 +167,51 @@ button:focus-visible {
   justify-content: space-between;
   gap: 12px;
   font-size: 15px;
-}
-
-.banner-ok {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--surface);
 }
 
 .banner-error {
-  background: #fee2e2;
-  color: #991b1b;
+  color: var(--danger);
 }
 
-/* Offline-Paar (C01.2 §2c): neutrales Grau, differenziert zum Health-Fehler. */
+/* Offline-Paar (C01.2 §2c, D00 §1): neutrales Grau, differenziert zum
+    Health-Fehler. */
 .banner-offline {
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
+/* Primär-Button: --accent-Fläche mit --bg-Text (≈ 5,2:1; weiß auf --accent
+    nur ≈ 3,7:1 → dunkler Text nötig). */
 .banner button {
   min-width: 44px;
   min-height: 44px;
   border: none;
   border-radius: 8px;
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--bg);
   font-size: 15px;
   cursor: pointer;
 }
 
+/* Platzhalter-Paare (D00 §1 R2-F5): --text-2 auf --bg (≈ 7,4:1) — kein
+    eigenes gedämpftes Grau. */
 .placeholder {
   margin: 0;
-  color: #5b6472;
+  color: var(--text-2);
 }
 
-/* --- Statuskarte (C01.2 §2b): Zustand links (Punkt + Label), Batterie
-   rechts, Stand-Zeile darunter. Karte ist keine Live-Region. --- */
+/* --- Statuskarte (C01.2 §2b, D00 §2): Zustand links (Punkt + Label),
+    Batterie rechts, Stand-Zeile darunter. Karte ist keine Live-Region. --- */
 .status-card {
   display: grid;
   grid-template-columns: 1fr auto;
   row-gap: 8px;
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   padding: 16px;
+  max-width: 640px; /* Desktop: nicht gedehnt (D00 §3). */
 }
 
 .status-card__state {
@@ -187,22 +232,23 @@ button:focus-visible {
 .status-card__battery {
   align-self: center;
   justify-self: end;
-  color: #5b6472;
+  color: var(--text-2);
 }
 
 .status-card__stand {
   grid-column: 1 / -1;
-  color: #5b6472;
+  color: var(--text-2);
   font-size: 13px;
 }
 
-/* Ausgegrauter Karten-Zustand (503): Text #5b6472 (≈ 6:1); der Punkt trägt
-   idle-Gau über dotColor() — bleibt im vorhandenen Farbvokabular. */
+/* Ausgegrauter Karten-Zustand (503): Text --text-2 (≈ 7:1 auf --surface);
+    der Punkt trägt idle-Grau über dotColor() — bleibt im vorhandenen
+    Farbvokabular. */
 .status-card--offline {
-  color: #5b6472;
+  color: var(--text-2);
 }
 
-/* --- Desktop ab 768px: Seitenleiste 220px (§2). --- */
+/* --- Desktop ab 768px: Seitenleiste 220px, dunkel (D00 §3). --- */
 @media (min-width: 768px) {
   .app {
     display: grid;
@@ -217,7 +263,7 @@ button:focus-visible {
     min-height: 100dvh;
     padding: 16px;
     border-top: none;
-    border-right: 1px solid #e4e7ec;
+    border-right: 1px solid var(--border);
   }
 
   .nav-title {
@@ -247,12 +293,36 @@ button:focus-visible {
     font-size: 15px;
   }
 
+  /* Aktiver Eintrag: Akzent-Marker (2px-Balken links, --accent) — Text und
+     Marker sind getrennte Signale (D00 §3). Padding-Kompensation hält die
+     Textausrichtung stabil. */
+  .nav-item[aria-current='page'] {
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+  }
+
+  /* Desktop: Dienst-Punkt unten links in der Seitenleiste, mit visible
+     Label — dieselbe Komponente wie mobil (D00 §3, R2-F1). */
+  .service-state--mobile {
+    display: none;
+  }
+
+  .service-state--desktop {
+    display: flex;
+    margin-top: auto; /* An das Sidebar-ende schieben. */
+    padding: 0;
+  }
+
   .title-bar {
     display: none; /* Desktop: App-Titel steht in der Seitenleiste. */
   }
 
   .main-column {
     padding-bottom: 0;
+  }
+
+  .shell-data {
+    padding: 24px 24px 0;
   }
 
   .banner-area {
