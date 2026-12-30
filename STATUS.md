@@ -3,14 +3,18 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B02 — Planreview abgeschlossen (beide Reviewer: ÄNDERN eng, alle Befunde
-  übernommen; ohne erneuten Vollreview implementationfreigabefähig). Umsetzung startet.
-- Nächste Aktion: B02.1 Scaffold (`web/`; Pins: Angular 22.3.4 / CLI 22.3.2 / TS 6.0.3 /
-  zone.js 0.16.4 / Playwright 1.66.1) → B02.2 Health + Fehlerpfad → B02.3 Shell/Tastatur →
-  B02.4 Munim/Safari-Durchlauf.
+- Aktive Aufgabe: B02 — **B02.1 Scaffold fertig** (commit folgt): `web/` mit Angular 22.3.4
+  (zoneless, `@angular/build` 22.3.2), TS 6.0.3, rxjs 7.8.2, Playwright 1.66.1; `outputPath:
+  "dist"` → Artefakte deterministisch in `web/dist/browser`; Playwright-Config (touch-390 +
+  desktop-1280, webServer = uvicorn); roter Test „Dienst ok" (2/2 Viewports rot, Grund:
+  Anzeige fehlt — korrekt). `uv run pytest -q` grün, auch ohne Dist.
+- Nächste Aktion: B02.2 — `server/app.py` Mount-Funktion (nur bei existierendem
+  `web/dist/browser`, nach den `/api`-Routen, tmp_path-Test) + App-Shell mit typed
+  `HealthResponse`, Erfolg/Fehler-Pfade je Viewport + exakte deutsche Sätze.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit ecd81aa (B02-Plan). Uncommitet: Planrevision (Review-Fixes) +
-  ui-entwurf (Rev-3-Header, §2-Dienst-Erweiterung). Nächster Test: npm ci + Build + Playwright.
+- Letzter stabiler Stand: Commit 7dc2d0d (B02-Planrevision). Uncommitet: B02.1 Scaffold
+  (`web/`, package-lock, playwright.config, tests/health.spec.ts). Nächster Test: `npm run
+  build` + `npx playwright test` nach B02.2.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -776,3 +780,22 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
   bewusste Erweiterung ergänzt (keine Layout-Änderung).
 - Urteil beider Reviewer: ohne erneuten Vollreview implementationfreigabefähig.
 - Nächste Aktion: B02.1 Scaffold.
+
+2026-12-30 / B02.1 Scaffold
+- `ng new roborock-local --directory web --style=css --strict --routing=false --ssr=false
+  --skip-git --skip-tests --ai-config=none --defaults` (CLI 22.3.2). Danach Pins manuell
+  exakt in package.json gesetzt; Lockfile committet.
+- **Abweichungen vom Plan** (belegt): Angular 22 nutzt `@angular/build` 22.3.2 statt
+  build-angular (gleicher TS-Peer >=6.0 <6.1, per `npm view` bestätigt); App ist **zoneless**
+  (kein zone.js — Angular-22-Default, einfacher, kein Pin nötig); `outputPath: "dist"` statt
+  `"dist/browser"`, weil der Builder das Plattformverzeichnis `browser` anhängt — verifiziert
+  per `find dist` → `dist/browser/index.html` exactly; Mount-Pfad des Plans bleibt gültig.
+- Strict: Scaffold lieferte kein `strict: true` → manuell ergänzt (`strict` +
+  `strictTemplates`); Build mit Strict grün.
+- Playwright-Config: Projekte touch-390 (390×844, hasTouch, isMobile) und desktop-1280
+  (1280×800); webServer `cd .. && uv run uvicorn server.app:app --port 8000`,
+  reuseExistingServer außer CI. Chromium installiert.
+- Roter Test `tests/health.spec.ts` („Dienst ok"): 2/2 rot, Grund „element not found"
+  (Anzeige fehlt — korrekter Grund). `npm run build` → `web/dist/browser`.
+- Python-Regression: `uv run pytest -q` → 2 passed, auch nach `rm -rf web/dist`.
+- Nächste Aktion: B02.2 (Mount-Funktion + Health-Anzeige + Fehlerpfad).
