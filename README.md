@@ -40,7 +40,7 @@ gebaut oder gezogen. Gezielter Neubau: `task build`.
 |---|---|
 | `task run` | Startet den Dienst im Hintergrund. Baut nur bei fehlendem Image, wartet max. 60 s auf `/api/health` und zeigt die URL. Bei Timeout: Unterscheidung „Container healthy aber Port tot" (Daemon/Port-Forwarding) vs. „Container nicht healthy" (Logs-Auszug). |
 | `task stop` | Stoppt den Stack idempotent. Es gibt derzeit **keine persistenten Daten** (bewusste Lücke aus B03, keine Volumes). `restart: unless-stopped` startet einen manuell gestoppten Container nicht selbst neu. |
-| `task status` | Vier ehrliche Zustände: Daemon nicht erreichbar / gestoppt bzw. nie gestartet / läuft (Health + URL) / Container läuft aber Dienst tot. Modus und Geräteverbindung sind Platzhalter bis C01/C02. |
+| `task status` | Vier ehrliche Zustände: Daemon nicht erreichbar / gestoppt bzw. nie gestartet / läuft (Health, Modus, Geräteverbindung und URL — Modus und Verbindung direkt aus `/api/status`, C01.3) / Container läuft aber Dienst tot. |
 | `task test` | pytest + Playwright (schmaler Touch- und Desktop-Viewport) ohne echte Gerätebewegungen. Läuft der Stack, testet Playwright dessen Container-Dist; für den Frisch-Pfad vorher `task stop`. |
 | `task build` | Baut das Image `roborock-local:latest` gezielt neu. Läuft der Stack, bleibt er beim alten Image, bis `task stop && task run`. |
 
@@ -122,9 +122,9 @@ Image fehlt. Ein anders benanntes Clone-Verzeichnis ist unkritisch.
 
 ## Ehrliche Lücken (Stand 2026-12-30)
 
-- Modus: Simulator-Modus läuft (C01, `/api/status` + Badge); reales Gerät und
-  Geräteverbindung folgen mit C02. `task status` zeigt den Modus noch als
-  Platzhalter — die Verdrahtung folgt.
+- Modus: Simulator-Modus läuft (C01, `/api/status` + Badge); `task status` zeigt
+  Modus und Geräteverbindung real (C01.3). Das echte Gerät (Modus `device`) folgt
+  mit C02 — bis dahin ist die angezeigte Geräteverbindung die des Simulators.
 - `.env` wird noch nicht vom Dienst gelesen (C02).
 - Keine persistenten Daten (B03 bewusst ohne Volumes).
 - Echter Pi-Test zurückgestellt per Nutzerentscheid 2026-12-30 („lokal entwickeln

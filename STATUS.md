@@ -3,25 +3,27 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **C01 (Simulator)** — C01.1 Backend GEPRÜFT (`137377f`,
-  pytest 18/18). **C01.2 UI implementiert und bestanden**: `robot.ts`/
-  `robot.service.ts`/`app.ts`/`app.html`/`app.css` + `robot.spec.ts` (11 Fälle ×
-  2 Viewports); `task test` **44 passed** (pytest 18 + Playwright 26);
-  Munim/Safari-Durchlauf **BESTANDEN** (breit + schmal: Badge, Roboter-Banner +
-  Ausgrau-Karte im 5-s-Takt, Navigation, Banner-Persistenz). Commit folgt.
+- Aktive Aufgabe: **C01 (Simulator)** — C01.1 Backend GEPRÜFT (`137377f`).
+  C01.2 UI implementiert + bestanden, committed (`2afa31f`; 44 Tests grün,
+  Munim/Safari-Durchlauf bestanden). **C01.3 implemented + live belegt**:
+  `task status` zeigt echten Modus + Geräteverbindung aus `/api/status`
+  (alle drei Akzeptanzfälle live, Greps sauber, `task test` 44 passed);
+  README-Platzhalter entfernt. Rest: Abschlussreview (zwei kritische Subagenten
+  parallel) + STATUS/Matrix-Abschluss.
 - **Neue Nutzeranforderung 2026-12-30 → Aufgabe D00**: UI-Relaunch — so viel
   wie möglich gleichzeitig anzeigen, gleichzeitig übersichtlich bleiben,
   Informationen smart darstellen (auch am Handy gut anschaubar), optisch modern,
   farbige Akzente, ruhig Dark-Mode-only. D00 braucht eigenen Entwurf + zwei
   UI-Reviewer vor Umsetzung; strukturelle Bedienentscheidungen (Banner-Priorität,
   Badge, Gating) bleiben gültig, sofern der Entwurf sie nicht ändert.
-- Nächste Aktion: **C01.3** (Taskfile-Modus-Lücke fixen + Abschlussreview mit
-  zwei kritischen Subagenten parallel + STATUS/Matrix-Abschluss), danach D00.
+- Nächste Aktion: **C01.3-Abschlussreview** (zwei kritische Subagenten parallel
+  über das gesamte C01: Diff, Dateien, Testergebnisse), dann D00 (UI-Relaunch).
 - Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
   B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: C01.2 Implementierung (Commit folgt); davor `3715937`
-  (Entwurf Rev 3, committed + gepusht). Nächster Test: C01.3-Abschlussreview.
+- Letzter stabiler Stand: C01.2 Implementierung (`2afa31f`, committed + gepusht);
+  C01.3 (Taskfile/README/STATUS) uncommitted — Commit folgt mit dem
+  Abschlussreview-Ergebnis. Nächster Test: C01.3-Abschlussreview.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -41,7 +43,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 fertig (137377f, pytest 18/18); C01.2 UI implementiert + bestanden (44 Tests grün, Safari-Durchlauf bestanden); Rest: C01.3 (Taskfile-Modus-Lücke + Abschlussreview). |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 fertig (137377f); C01.2 UI fertig + bestanden (2afa31f); C01.3 Taskfile-Modus-Lücke gefüllt + live belegt (alle 3 Fälle, 44 Tests grün); Rest: Abschlussreview + STATUS/Matrix-Abschluss. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D00 | OFFEN | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. Eigener Entwurf, zwei UI-Reviewer, dann Umsetzung über Navigation + alle drei Ansichten. |
@@ -221,6 +223,81 @@ eng — Rev 3 erfüllt beide); **Implementierung fertig und bestanden**
 **Offener Punkt für C01.3**: `task status` zeigt den Modus noch als Platzhalter
 (Taskfile.yml Zeile ~119) — Verdrahtung auf echten Modus nachziehen (Taskfile
 steht nicht im freigegebenen C01-Dateumfang, daher hier als Lücke markiert).
+
+### C01.3 · Taskfile-Modus-Lücke + Abschlussreview — GEPRÜFT (Rev 2, Befunde übernommen)
+
+**Beobachtbares Ergebnis**: `task status` auf laufendem Stack zeigt den echten
+Modus und die echte Geräteverbindung statt der Platzhalter
+„folgt mit C01/C02". Quelle ist der bestehende Device-Vertrag `/api/status`
+(200: `{mode, robot:{state, battery_percent}}`; 503: `{mode, error}`).
+Kein neuer Endpunkt, keine neuen Env-Variablen, keine UI-Änderung → **kein
+UI-Review nötig** (nur Taskfile-Text, unsichtbar für die App).
+
+**Betroffene Dateien**: `Taskfile.yml` (status-Task), `README.md`
+(**Pflicht** — Zeile 43 „Platzhalter bis C01/C02" und Zeile 125–127 würden
+falsch; Review R1-F2/R2-F2), `STATUS.md`.
+
+**Akzeptanzfälle** (max 3):
+1. Laufender Stack (Simulator, Health ok): `task status` zeigt `Zustand: läuft`,
+   `Modus: simulator` und `Geräteverbindung:` abgeleitet aus `/api/status`
+   (verbunden + Zustand, oder ehrlich `robot_unreachable`). Kein
+   „folgt mit C01/C02" mehr im Taskfile.
+2. Gerätereihe unterbrochen: `task status` zeigt `robot_unreachable`, Modus
+   bleibt sichtbar, Task endet ohne Fehler. **Repro gepinnt** (R1-F1/R2-F1):
+   `ROBOROCK_SIMULATOR_INTERRUPT_EVERY=1 task stop &&
+   ROBOROCK_SIMULATOR_INTERRUPT_EVERY=1 task run` → jeder Abruf ist 503 →
+   deterministisch `robot_unreachable`. Hinweis protokolliert: jeder
+   `task status`-Lauf bring den Simulator-Zähler einen Schritt weiter.
+3. Regression B04: gestoppt / nie gestartet / Daemon tot zeigen weiterhin die
+   vier ehrlichen Zustände unverändert.
+
+**Prüfkommandos**:
+- `task status` (laufender Stack) → Modus + Geräteverbindung real.
+- Repro Fall 2 (s.o.), danach auf Default zurücksetzen.
+- `task stop` + `task status` → „gestoppt (Container vorhanden)" unverändert.
+- `grep -n "folgt mit" Taskfile.yml` → keine Treffer.
+- `grep -n "Platzhalter" README.md` → nur noch der ehrliche C02-Rest
+  (Geräteverbindung des echten Geräts), kein Taskfile-Bezug (R1-F2).
+- `task test` → 44 passed unverändert (Regressionssicherung).
+
+**Umsetzung** (Extraktions-Vertrag, R1-F3/R2-F3 festgehalten): Im Health-ok-
+Zweig zweites `curl -s --max-time 5 /api/status` — **ohne `-f`** (der 503-Body
+ist nötig). Entscheidung am Body, nicht am Statuscode: `"robot"` vorhanden →
+verbunden; `"error"` vorhanden → `robot_unreachable`; weder → `unbekannt`.
+`mode`/`state`/`error` wertoffen extrahieren (`grep -o` + `cut`, kein auf
+`"simulator"` verdrahteter Wert); jedes fehlende/leere Feld → `unbekannt`;
+`|| true` auf jedem neuen Curl/Pipe (grep ohne Treffer = Exit 1). FastAPI
+rendert kompakt ohne Leerzeichen → Muster ohne `"?`-Variante. Feste
+Ausgabezeilen:
+- `Modus: simulator`
+- `Geräteverbindung: verbunden (Zustand cleaning, Akku 99 %)`
+- `Geräteverbindung: robot_unreachable`
+- `Geräteverbindung: unbekannt`
+
+**Planreview**: R1 **ÄNDERN** (F1 Repro nicht deterministisch, F2 README
+Pflicht, F3 Extraktionsvertrag unter­spezifiziert), R2 **ÄNDERN eng** (F1/F2
+gleich, F3 Curl-Flag/Modus-Wertoffenheit). Alle Befunde wörtlich übernommen;
+beide stufen den Stand danach als ohne Vollreview umsetzungsfähig ein.
+
+**C01.3-Prüfprotokoll (2026-12-30, live belegt)**:
+- Taskfile: Health-ok-Zweig fragt jetzt `/api/status` ab (Curl ohne `-f`),
+  entscheidet am Body (`robot` → verbunden, `error` → robot_unreachable,
+  weder → unbekannt), Extraktion wertoffen via `grep -o`/`cut` mit `|| true`;
+  feste Zeilen wie im Plan verankert. README Zeile 43 + 125–127 aktualisiert.
+- **Fall 1** (Default-Stack): `task status` →
+  `Modus: simulator` + `Geräteverbindung: verbunden (Zustand
+  returning_home, Akku 98 %)` ✓.
+- **Fall 2** (Repro `ROBOROCK_SIMULATOR_INTERRUPT_EVERY=1 task stop && … task run`):
+  zwei aufeinanderfolgende `task status` → deterministisch
+  `Geräteverbindung: robot_unreachable`, Modus sichtbar, kein Fehler ✓.
+- **Fall 3** (Regression): `task stop` + `task status` →
+  „gestoppt (Container vorhanden)" unverändert ✓.
+- Greps: `grep "folgt mit" Taskfile.yml` → keine Treffer;
+  `grep "Platzhalter" README.md` → keine Treffer (auch der C02-Rest nutzt
+  das Wort nicht mehr) ✓.
+- `task test` → **44 passed** (pytest 18 + Playwright 26) — Regressionssicherung ✓.
+- Rest von C01.3: Abschlussreview (zwei kritische Subagenten parallel über
+  das gesamte C01) + STATUS/Matrix-Abschluss.
 
 ### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 

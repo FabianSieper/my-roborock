@@ -116,8 +116,31 @@ tasks:
           *'"status":"ok"'*)
             echo "Zustand: läuft"
             echo 'Health: ok (/api/health antwortet {"status":"ok"})'
-            echo "Modus: Simulator/reales Gerät — folgt mit C01/C02"
-            echo "Geräteverbindung: folgt mit C01/C02"
+            # Modus + Geräteverbindung aus dem Device-Vertrag (C01.3). Curl
+            # bewusst ohne -f: der 503-Body trägt den Modus und den ehrlichen
+            # Fehler. Entscheidung am Body (robot/error), nicht am Statuscode.
+            sb=$(curl -s --max-time 5 http://127.0.0.1:8000/api/status 2>/dev/null || true)
+            mode=$(printf '%s' "$sb" | grep -o '"mode":"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+            [ -n "$mode" ] || mode="unbekannt"
+            echo "Modus: $mode"
+            case "$sb" in
+              *'"robot"'*)
+                state=$(printf '%s' "$sb" | grep -o '"state":"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+                battery=$(printf '%s' "$sb" | grep -o '"battery_percent":[0-9]*' | head -1 | cut -d: -f2 || true)
+                [ -n "$state" ] || state="unbekannt"
+                if [ -n "$battery" ]; then
+                  echo "Geräteverbindung: verbunden (Zustand $state, Akku $battery %)"
+                else
+                  echo "Geräteverbindung: verbunden (Zustand $state)"
+                fi
+                ;;
+              *'"error"'*)
+                echo "Geräteverbindung: robot_unreachable"
+                ;;
+              *)
+                echo "Geräteverbindung: unbekannt"
+                ;;
+            esac
             echo "URL: http://localhost:8000"
             ;;
           *)
