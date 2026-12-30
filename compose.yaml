@@ -12,6 +12,13 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
+    environment:
+      # Modus-Regler (C01): heute gültig {simulator}; "device" folgt mit C02
+      # und kippt dann mit eigenem Fehler statt still zu fallBacken.
+      ROBOROCK_MODE: ${ROBOROCK_MODE:-simulator}
+      # Nachstellung des Verbindungsabbruchs (Default 5; Tests pinnen den
+      # Konstruktor — diese Var ist der Betriebs-Regler).
+      ROBOROCK_SIMULATOR_INTERRUPT_EVERY: ${ROBOROCK_SIMULATOR_INTERRUPT_EVERY:-5}
     ports:
       - "8000:8000"
     healthcheck:
