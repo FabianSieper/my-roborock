@@ -93,7 +93,9 @@ button:focus-visible {
 
 /* --- Hauptspalte --- */
 .main-column {
-  padding-bottom: 64px; /* Platz für die fixierte Bottom-Leiste. */
+  /* Platz für die fixierte Bottom-Leiste. Gemessen ≈ 61px (Icon 24 +
+     Gap 4 + Label + 8px-Padding je Seite); 64px gibt Luft. */
+  padding-bottom: 64px;
 }
 
 .title-bar {

@@ -3,6 +3,15 @@
    [_ngcontent]-Attributselektoren, und <html>/<body> tragen dieses Attribut
    nicht (gescoped würde `:root`/`body` nie matchen). */
 
+/* Border-Box global: min-height/max-height/width inklusive Padding — sonst
+   läuft die Desktop-Sidebar (min-height 100dvh + 16px-Padding) über die
+   Viewport-Höhe und der Dienst-Punkt rutscht unter den Break. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 /* --- D00-Farbtokens (§1, docs/ui-richtung-d00.md): Dark-Mode-only. --- */
 :root {
   --bg: #0f1115; /* Seitenhintergrund */
