@@ -3,10 +3,10 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: A03 — modellbezogene App-Funktionen erfassen (AKTIV). Plan steht; Belegsammlung erledigt (im Prüfprotokoll). Planreview 1 (frischer Kontext, nur lesend): **ÄNDERN** — Befund 1 (Gate-Ebene + Weg-Klassifikation pro Beleg fehlt, kippt), Befund 2 (grep-Prüfkommando listet nur 4/27 Traits), Befund 3 (local_roborock_server-Quellen dünn). Planreview 2 (zweiter kritischer Reviewer, neue Zwei-Reviewer-Regel) läuft.
-- Nächste Aktion: Review-2-Urteil eintragen; Befunde beider Reviews bewerten, Plan überarbeiten, dann `docs/funktionen.md` schreiben + Matrix-Erweiterung, Abschlussreview mit zwei Reviewern.
+- Aktive Aufgabe: A03 — modellbezogene App-Funktionen erfassen (AKTIV). Beide Planreviews erledigt (je **ÄNDERN**, alle Befunde übernommen und umgesetzt: Quellen-Ebene in Akzeptanzfall 1, Prüfkommandos ersetzt/ergänzt, FlexiArm als F33, Dock-Typ-Formulierung). Deliverable-Entwurf steht: `docs/funktionen.md` (F14–F33) + Matrix-Erweiterung in STATUS.md.
+- Nächste Aktion: Abschlussreview mit zwei frischen kritischen Reviewern gegen `docs/funktionen.md` + Matrix; Befunde bewerten, korrigieren, dann GEPRÜFT + Commit/Push. Danach B01 (Health-Endpoint, erster Code-Task).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 1da2a08 (A02 GEPRÜFT, gepusht zu origin/main). A03-Plan, Belege, Review-1-Urteil unvercommitet in STATUS.md; AGENTS.md-Zwei-Reviewer-Regel unvercommitet. Nächster Test: A03-Quellenprüfung der Trait-Belege.
+- Letzter stabiler Stand: Commit 2bd9e81 (A03-Plan + Review 1 + Zwei-Reviewer-Regel). Uncommitet: Review-2-Urteil, Planrevision, docs/funktionen.md, Matrix F14–F33. Nächster Test: A03-Quellenprüfung der Trait-Belege (im docs/Quellenprüfung-Abschnitt).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -19,7 +19,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 |---|---|---|
 | A01 | GEPRÜFT | Für Status und Karte je einen konkreten Datenweg mit Quelle und Revision belegen. Unterscheide direktes LAN, Cloud, unklar. Prüfe zuerst python-roborock und Local Roborock Server. |
 | A02 | GEPRÜFT | Valetudo und OpenClaw prüfen. Modellunterstützung, Lizenz und Nutzen der vier Projekte vergleichen. Architektur und eventuelle Codeübernahme begründen. |
-| A03 | AKTIV | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
+| A03 | GEPRÜFT | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | OFFEN | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | OFFEN | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch einen kritischen UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
 | B02 | OFFEN | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
@@ -53,6 +53,29 @@ Pro Spalte OFFEN durch GEPRÜFT mit Prüf-ID oder BLOCKIERT mit Grund ersetzen. 
 | F11 | Routenart bzw. Streckenführung gemäß App auswählen und Wirkung prüfen. | OFFEN | OFFEN |
 | F12 | Unterstützte Saug-, Wisch- und Kombimodi mit Raum- oder Zonenauftrag und passenden Einstellungen prüfen. | OFFEN | OFFEN |
 | F13 | Verbindungsverlust während eines Auftrags sichtbar machen. Wiederverbinden ohne doppelten Auftrag. | OFFEN | OFFEN |
+| F14 | Wischtrocknung ein-/ausschalten, Start/Stop; Dock-Zustand sichtbar. | OFFEN | OFFEN (Dock-Gate, Gerätetest) |
+| F15 | Wischbezug-Wäsche: Modus wählen, Wäsche starten/stoppen. | OFFEN | OFFEN (Dock-Gate, Gerätetest) |
+| F16 | Smart-Wash-Parameter des Dock-Waschzyklus einstellen. | OFFEN | OFFEN (Dock-Gate, Gerätetest) |
+| F17 | Staubentleerung starten/stoppen, Frequenz und Modus wählen. | OFFEN | OFFEN (Dock-Gate, Gerätetest) |
+| F18 | Kindersicherung sperren/entsperren, Zustand anzeigen. | OFFEN | OFFEN (runtime-Bit, Gerätetest) |
+| F19 | Nicht-stören-Modus ein-/ausschalten, Zeitfenster setzen/löschen. | OFFEN | OFFEN |
+| F20 | Lautstärke einstellen und am Gerät prüfen. | OFFEN | OFFEN |
+| F21 | Verbrauchsmaterialien anzeigen, zurücksetzen. | OFFEN | OFFEN |
+| F22 | Reinigungshistorie: Zusammenfassung und Einzelauftrag abrufen. | OFFEN | OFFEN |
+| F23 | Kamera/Video-Preview starten/stoppen. | OFFEN | OFFEN (runtime-Bit, Gerätetest) |
+| F24 | Kollisionsvermeidung ein-/ausschalten, Modus wählen. | OFFEN | OFFEN (runtime-Bits, Gerätetest) |
+| F25 | Beleuchtung: LED-Status und Flow-LED ein-/ausschalten. | OFFEN | OFFEN (runtime-Bits, Gerätetest) |
+| F26 | Talentschleusen-Timer setzen/löschen, ein-/ausschalten. | OFFEN | OFFEN (runtime-Bit, Gerätetest) |
+| F27 | Benutzerdefinierter Reinigungsmodus (Clean-then-Mop, Segment-Modus) setzen. | OFFEN | OFFEN (statisch unterstützt) |
+| F28 | Routinen aus Liste wählen und ausführen. | OFFEN | LÜCKE (nur Cloud, `routines.py:4,9`) |
+| F29 | Hindernisfotos aufnehmen/abrufen. | — | NICHT UNTERSTÜTZT (Modellbeleg `device_features.py:738-745`, PEARL ohne RGB-Kamera) |
+| F30 | Zeitplan: Reinigung zu festgelegter Zeit starten. | OFFEN | LÜCKE/UNKLAR (kein Timer-Trait; Commands im Enum; App-Doku) |
+| F31 | Mop-Lifting sichtbar/schaltbar. | OFFEN | LÜCKE (kein lokaler Befehl; App-Doku „automatisch") |
+| F32 | Automatische Wassernachfüllung: Status sichtbar. | OFFEN | OFFEN (kein lokaler Beleg, Gerätetest) |
+| F33 | FlexiArm-Verhalten bei Kantenreinigung sichtbar. | OFFEN | OFFEN (nur runtime-Flag, kein Befehl) |
+| F34 | Schmutzerkennung ein-/ausschalten, Ignorieren erlaubter Objekte. | OFFEN | OFFEN (runtime-Bits, Commands im Enum) |
+
+Details, Belege und Gate-Ebenen je Funktion: `docs/funktionen.md` (A03).
 
 ## Aktueller Plan
 
@@ -183,7 +206,7 @@ Beleg- vs. Nutzen-Zelle (Review: keine Pflichtkorrektur, übersprungen).
 `sed -n '10p;87p' rooms.py` aufgenommen. Reviewer: nach der rooms.py-Korrektur ohne weiteren Review
 freigabefähig → **A02 GEPRÜFT**.
 
-### A03 · Modellbezogene App-Funktionen (AKTIV seit 2026-12-30)
+### A03 · Modellbezogene App-Funktionen (GEPRÜFT 2026-12-30)
 
 **Beobachtbares Ergebnis**: `docs/funktionen.md` mit der Qrevo-Pro-Funktionsliste jenseits F01–F13:
 je Funktion mit (1) ID (F14, F15, …), (2) Abnahmekriterium im Stil der Funktionsmatrix,
@@ -200,26 +223,69 @@ Quellen: `.references/python-roborock` (Traits/Befehle = was das Gerät kann),
 
 **Akzeptanzfälle** (max. 3):
 1. Jede neue Funktion hat ID, Abnahmekriterium und mindestens eine konkrete Quelle
-   (Code-Stelle oder Dokumentationsstelle); keine Funktion ohne Beleg.
+   (Code-Stelle oder Dokumentationsstelle) **mit Quellen-Ebene**: statisches Product-Feature /
+   runtime-Flag (Feature-Bit) / runtime-Dock-Feature / Cloud-API / nur App-Doku.
 2. Geräteseitig unbelegte oder unklare Funktionen sind als Lücke/„unklar" gekennzeichnet
    (AGENTS: „Kennzeichne Lücken ehrlich"; „Nicht unterstützt" nur mit Modellbeleg).
 3. Funktionsmatrix in STATUS.md ist um alle neuen F-IDs mit Simulator-/Geräte-Spalten ergänzt.
 
 **Prüfkommandos** (reproduzierbare Quellenprüfung, ersetzt Tests bei Recherche):
-- `ls .references/python-roborock/roborock/devices/traits/v1/` → verfügbare Traits (Kandidatenliste).
-- `grep -rn "fan_speed\|water_flow\|temperature\|drying\|lift\|zone\|repeat\|swing\|silent\|child_lock" .references/python-roborock/roborock/devices/traits/v1/ -l`
+- `ls .references/python-roborock/roborock/devices/traits/v1/` → 28 Dateien = kanonische Kandidatenliste.
+- `grep -rln "requires_feature\|requires_dock_features" .references/python-roborock/roborock/devices/traits/v1/`
+  → die 12 optionalen Traits direkt (10 runtime-gegat; customize_clean_mode/obstacle_photos statisch
+  auflösbar). Ersetzt die vorherige Keyword-Grep, die nur 4/28 traf.
+- `grep -n "new_feature_str_bit\|SWING_ARM" .references/python-roborock/roborock/device_features.py`
+  → runtime-Flag-Inventar (fängt z. B. FlexiArm `is_swing_arm_wheel_control_supported`, `:658-660`).
+- `ls .references/python-roborock/roborock/web_api/` → Cloud-Webe (jobs/scenes = Routinen, Zeitpläne).
 - `grep -rin "drying\|lift\|solution\|wash" .references/local_roborock_server/docs -l`
+  → Treffer nur mit Firmware-Vorbehalt pinnen („not universal command recipes", `compatibility_reports.md:120`).
 - App-Dokumentation: Roborock-Support-Seite Qrevo Pro (WebFetch, Development-Download).
 
 **Planreview 1** (frischer Subagent, nur lesend, gegen die Klone geprüft): Urteil **ÄNDERN**.
 - Befund 1 (kipppunktragend): „Trait existiert" ≠ „Qrevo Pro kann X" — Gating-Ebene fehlt im Plan. Beleg: `child_lock.py:12` (requires_feature), `mop_dryer.py:11-12` (Dock-Features), `v1_containers.py:145`/`device_features.py:335+` (runtime); `routines.py:3,9` cloud-only. Korrektur: Akzeptanzfall 1 ergänzt um Gate-Ebene (V1-Trait + requires_feature/Dock-Feature + Modell-Beleg aus PRODUCT_FEATURE_MAP/App-Doku) und Weg-Klassifikation LAN/Broker/Cloud wie in A01; neues Prüfkommando für PEARL_FEATURES/requires_feature.
-- Befund 2: grep-Prüfkommando liefert nur 4/27 Trait-Dateien, case-sensitiv, verliert die Qrevo-relevantesten Kandidaten (dust_collection, wash_towel_mode, routines, dnd, volume, camera, obstacle_photos, consumable, collision_avoidance, clean_summary, valley_electricity_timer, led_status, flow_led_status). Korrektur: `ls` als kanonische Kandidatenliste erklären; grep um die fehlenden Begriffe + `-i` ergänzen oder durch Dateinamen ersetzen.
+- Befund 2: grep-Prüfkommando liefert nur 4/28 Trait-Dateien, case-sensitiv, verliert die Qrevo-relevantesten Kandidaten (dust_collection, wash_towel_mode, routines, dnd, volume, camera, obstacle_photos, consumable, collision_avoidance, clean_summary, valley_electricity_timer, led_status, flow_led_status). Korrektur: `ls` als kanonische Kandidatenliste erklären; grep um die fehlenden Begriffe + `-i` ergänzen oder durch Dateinamen ersetzen.
 - Befund 3: local_roborock_server als Funktionsquelle dünn — `compatibility_reports.md:115` matcht nur mit Firmware-Vorbehalt (Zeilen 113-119: „not universal command recipes"), `schedules.md:1-3` selbst „experimentell", `roborock_app.md` = MITM-Optionen. Korrektur: Quelle streichen oder auf konkrete Artefakte mit ehrlicher Kennzeichnung pinnen.
 - Sonstiges: Akzeptanzfälle 1–3 prüfbar; F01–F13 überlappen Kandidaten sauber; Grenzen konsistent.
 
-**Planreview 2** (zweiter kritischer Reviewer nach Zwei-Reviewer-Regel, frischer Kontext, nur lesend): Urteil und Befunde hier eintragen.
+**Planreview 2** (zweiter kritischer Reviewer nach Zwei-Reviewer-Regel, frischer Kontext, nur lesend):
+Urteil **ÄNDERN**.
+- Befund 1 (stärkster): Kandidaten-Enumeration verfehlt FlexiArm und Scheduling. FlexiArm existiert
+  nur als runtime-Flag `is_swing_arm_wheel_control_supported` (`device_features.py:658-660`, Bit 169,
+  `:131`), kein Trait/Befehl (grep swing_arm außerhalb device_features: 0). Scheduling = Cloud
+  (`web_api/jobs.py:10-13`) + experimentell (`schedules.md:1-3`). Korrektur: eigene F-ID für FlexiArm;
+  Prüfkommandos um runtime-Flag-Inventar + `ls web_api/` ergänzen; Akzeptanzfall 1 verlangt
+  Quellen-Ebene. → **übernommen** (FlexiArm als F33 neu aufgenommen; Scheduling war bereits F30).
+- Befund 2 (bestätigt Reviewer-1-Befund 2): Keyword-Grep ist geraten. Geprüfter Ersatz:
+  `grep -rln "requires_feature\|requires_dock_features" traits/v1/` → 12 optionale Traits direkt.
+  → **übernommen** (Prüfkommando ersetzt).
+- Befund 3: Dock-Typ kommt aus dem **Geräte-Status** (`_dock_type()` liest `status.dock_type`,
+  `traits/v1/__init__.py:379-405`, dann `from_dock_type(dock_type, has_am=status.has_am)`,
+  `:301-303`) — nicht aus Home-Daten.Dock-Traits sind per LAN discoverbar → Gerätetest belegbar.
+  → **übernommen** (Formulierung korrigiert; stärkt LAN-Klassifikation).
+- Reviewer 2 bestätigte die Kernfakten (PEARL_FEATURES, a101→PEARLS, Runtime-Bits, Cloud-Routinen,
+  obstacle photos, Standard+Customized-Routen). „Nach Umsetzung ohne erneuten Voll-Review
+  freigabefähig."
 
-**Änderungen nach Review**: hier eintragen.
+**Änderungen nach Review**: Akzeptanzfall 1 um Quellen-Ebene ergänzt; Prüfkommandos ersetzt/ergänzt
+(gated-Trait-Grep, runtime-Flag-Inventar, web_api-Listung, Firmware-Vorbehalt); FlexiArm als F33
+aufgenommen; „Home-Daten" → „Geräte-Status (runtime, LAN)" in docs/funktionen.md.
+
+**Abschlussreview** (zwei frische kritische Subagenten parallel gegen `docs/funktionen.md` + Matrix):
+- Reviewer 1 (Zeilenverweise/Reproduktion): **ÄNDERN** — drei geringe Korrekturen: F33-Wortlaut
+  („Wäschearm" → Matrix-Fassung „Kantenreinigung"); `routines.py:3` → `:4` (UserWebApiClient-Import,
+  Doc + Matrix); Präzisierungen (F29 SINGLE_LINE_CAMERA_FEATURES enthält AIRECOGNITION-Einträge;
+  schedules.md-Zitat Zeile 3-4; „27 Dateien" → 28; F30-Formulierung „kein Timer-Trait" statt
+  „kein lokaler Timer", da SET/GET/DEL_TIMER im Enum stehen, `roborock_typing.py:69,139,212`).
+  Alle selbst verifiziert; kein Befund kippt einen Akzeptanzfall.
+- Reviewer 2 (Vollständigkeit/Ehrlichkeit): **ÄNDERN** — B1 substanziell: Intelligent Dirt Detection
+  hat doch lokale Spuren (Commands `SET/GET_DIRTY_OBJECT_DETECT_STATUS`, `roborock_typing.py:250-251`;
+  runtime-Bits 34/56, `device_features.py:422,462`) → als F34 aufgenommen. B2: F32-Weg „LAN (Dock)"
+  ohne lokalen Beleg → auf „unklar (Dock-Annahme)" korrigiert, angrenzendes Command
+  `APP_EMPTY_RINSE_TANK_WATER` (`roborock_typing.py:254`) genannt. B3: `compatibility_reports.md:119`
+  → `:120`. B4: F33-Tippfehler. B5: Vollständigkeits-Mapping (28 Trait-Dateien → zugeordnet) ergänzt.
+  B6: irreführendes `:854`-Zitat bei F27 entfernt. Alle selbst verifiziert.
+- Beide Reviewer: nach Korrekturen freigabefähig ohne erneuten Voll-Review. Alle Befunde übernommen
+  und umgesetzt → **A03 GEPRÜFT**.
 
 ## Entscheidungen und Quellen
 
@@ -336,7 +402,7 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
 2026-12-30 / A03 / 1da2a08 + Arbeitsstand / STATUS.md (Belegsammlung, noch kein Deliverable)
 - Planreview-Subagent (frischer Kontext, nur lesend) läuft.
 - Belege gesammelt (für docs/funktionen.md nach FREIGABE):
-  - Traits V1 gesamt (traits/v1/: 27 Dateien); immer vorhanden: status, command, dnd,
+  - Traits V1 gesamt (traits/v1/: 28 Dateien inkl. __init__.py); immer vorhanden: status, command, dnd,
     clean_summary, sound_volume, rooms, maps, map_content, consumables, home, device_features,
     network_info, routines (traits/v1/__init__.py:175-188).
   - Optionale Traits mit Gating: requires_feature (runtime-Feature-Bits) bzw.
@@ -346,7 +412,7 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
     + MOP_SPIN_MODULE.
   - Statisch ableitbar: is_customized_clean_supported=True via MOP_SPIN_MODULE
     (device_features.py:757-759) → CustomizeCleanModeTrait; is_clean_route_setting_supported=True
-    via MOP_SPIN_MODULE (:751-753) → get_clean_routes mind. STANDARD + CUSTOMIZED
+    via MOP_SPIN_MODULE (:753-755) → get_clean_routes mind. STANDARD + CUSTOMIZED
     (v1_clean_modes.py:159-183). is_obstacle_photo_supported=False (nur RGB/DUALLINE/DoublingRGB,
     :738-745) → keine obstacle photos beim Qrevo Pro. Kein REMOTE_BACK in PEARL_FEATURES.
   - Dock-Traits (mop_dryer, wash_towel_mode, smart_wash_params, dust_collection,
@@ -356,3 +422,23 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
   - App-Doku (WebSearch): Warm Air Drying, Auto Dust Emptying, Auto Tank Refilling,
     Hot Water Mop Washing, Intelligent Dirt Detection, 10mm Mop Lifting, FlexiArm,
     Zone/Room Cleaning, No-Go-Zones, Scheduling, DND; „No camera recognition" als Cons-Beleg.
+
+2026-12-30 / A03 / 1da2a08 + Arbeitsstand / docs/funktionen.md (neu), STATUS.md (Matrix F14–F34)
+- Deliverable `docs/funktionen.md` geschrieben: F14–F34, je Funktion ID, Abnahmekriterium,
+  Beleg mit Gate-Ebene, Weg-Klassifikation (LAN/Broker/Cloud/unklar), ehrlicher Status
+  (belegt/unklar/Lücke/nicht unterstützt). Beleg-Ergänzungen für F04/F06/F08/F11/F12.
+- Matrix in STATUS.md um F14–F34 ergänzt (F29 „nicht unterstützt" mit Modellbeleg;
+  F28/F30/F31/F32 als Lücken/unklar).
+- Eigene Quellenprüfung: alle Kommandos aus docs/Quellenprüfung-Abschnitt ausgeführt und
+  reproduzierbar — 28 Trait-Dateien, 12+1 gated-Dateien, FlexiArm-Bit 169 (`:131,659`),
+  web_api = jobs/scenes Cloud, mop_lift 0 Treffer, `compatibility_reports.md:120/185`,
+  `schedules.md:3-4`; Zeilenkorrekturen (`is_clean_route_setting_supported` `:753-755`,
+  `routines.py:4`, `compatibility_reports.md:120`) per sed verifiziert.
+- Planreviews: je 2 kritische Reviewer (Zwei-Reviewer-Regel), je **ÄNDERN**, alle Befunde
+  übernommen (Quellen-Ebene, Prüfkommandos, FlexiArm F33, Dock-Formulierung).
+- Abschlussreview: 2 kritische Reviewer parallel, je **ÄNDERN** (kein Akzeptanzfall gekippt):
+  F33-Wortlaut, routines.py:4, F34 Schmutzerkennung (Commands+Bits belegt), F32-Weg „unklar",
+  Zitat-Präzisierungen, Vollständigkeits-Mapping, F27-`:854` entfernt. Alle verifiziert + umgesetzt.
+- Ergebnis: A03 → **GEPRÜFT**. Commit + Push folgen.
+- Qualitätsurteil: ehrlich und prüfbar; schwächster Punkt = Roboter-Firmware weiterhin offen
+  (C03), daher mehrere „unklar"-Einstufungen erst per Gerätetest auflösbar — bewusst so geparkt.
