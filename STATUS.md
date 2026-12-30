@@ -3,24 +3,25 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — Planentwurf, dann zwei kritische
-  Planreviewer parallel. **B04 GEPRÜFT** (Taskfile run/stop/status/test/build + README;
-  Abschlussreview zwei kritische Subagenten parallel: R1 ÄNDERN → F1 Daemon-Check via
-  `docker info` + Label-Fallback, F2 Offline-Claim belegt (22/22 bei blockiertem Netz),
-  F3 echtes 60-s-Deadline-Budget, F4–F6 Kurzkorrekturen; R2 ÄNDERN → Befund A
-  Go-Template-verschlucktes `docker inspect`-Formatstring (toter healthy-Zweig) per
-  `{{ "{{" }}`-Escaping gefixt + Abnahmetest Port-blockiert bestanden, Befund B
-  README-Reuse-Satz. Finale Regression: pytest 5, Playwright 22, Lebenszyklus clean).
+- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — **Rev 3 gefasst** (Scope-Reduktion
+  per Nutzerentscheid 2026-12-30: „noch nicht pi-spezifisch, nichts deployen, lokal
+  entwickeln mit Pi im Hinterkopf" → echter Pi-Test zurückgestellt, Pi-Voraussetzungen
+  als README-Annahmen). Planreview: R1 ÄNDERN (F1 zweisichtiger LAN-Beleg curl+lsof
+  `*:8000`, F2 `E2E_BASE_URL`-Override-Mechanismus statt undefiniertem Smoke, F3
+  Mac/Pi-Labelung + `docker stats`-Mixung) — alle in Rev 2/3 überführt; R2 (Betriebs-
+  perspektive) läuft noch, Follow-up mit neuem Scope geschickt. **B04 GEPRÜFT**
+  (f5bf0e8: Taskfile run/stop/status/test/build + README; R1 F1–F6 + R2 Befund A/B).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: B05 — Planentwurf in STATUS.md, dann zwei kritische Planreviewer
-  parallel. Lokaler Teil: `docker buildx`/compose-Check für linux/arm64-Image +
-  Emulations-Nachweis auf diesem Mac; echter Pi-Test (LAN-Oberfläche, Startzeit,
-  Speicher) folgt bei Hardware-Zugriff. B04 ist GEPRÜFT (f5bf0e8, gepusht).
-- Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit f5bf0e8 (B04, gepusht). Arbeitsbaum clean.
-  Nächster Test: B05-Planreview (zwei kritische Subagenten parallel).
+- Nächste Aktion: R2-Urteil abwarten → Umsetzung B05: `E2E_BASE_URL`-Override in
+  `web/playwright.config.ts` (Default/CI unverändert), einmaliger LAN-Smoke-Lauf,
+  LAN-Belege Fall 1 (curl + lsof), Architektur-Beleg Fall 2, README-Abschnitt
+  Architektur/Testumgebung (Mac/Colima arm64 vs. Pi arm64, Pi-Voraussetzungen als
+  Annahmen). B04 ist GEPRÜFT (f5bf0e8, gepusht).
+- Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
+- Letzter stabiler Stand: Commit ed93799 (B05-Plan Rev 2, gepusht). Uncommitet: STATUS.md (Rev 3).
+  Nächster Test: B05-Planreview R2-Urteil, dann Umsetzung.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -344,9 +345,9 @@ Befund B README-Satz). Finale Regression: pytest 5, Playwright 22, Lebenszyklus 
 
 **Beobachtbares Ergebnis**: Das linux/arm64-Image läuft auf diesem Host und ist vom LAN
 aus erreichbar (Health, Titel, Assets same-origin über die LAN-IP, nicht nur
-127.0.0.1). Architektur und Testumgebung sind dokumentiert. Echter Pi-Test (Startzeit,
-Speicher, LAN von einem zweiten Gerät) als eigener Nachweis — bei fehlendem Zugriff
-BLOCKIERT mit konkreter Anfrage.
+127.0.0.1). Architektur und Testumgebung sind dokumentiert. Echter Pi-Test als eigener
+Nachweis **zurückgestellt per Nutzerentscheid** (lokale Entwicklung, Pi im Hinterkopf);
+Pi-Voraussetzungen als dokumentierte Annahmen.
 
 **Betroffene Dateien**: `compose.yaml`/`Dockerfile` (nur Prüfung, kein Neubau erwartet),
 `README.md` (Architektur-/Testumgebungs-Abschnitt), STATUS.md.
@@ -363,13 +364,14 @@ BLOCKIERT mit konkreter Anfrage.
 2. Architektur-Beleg: `docker image inspect roborock-local:latest` → arch=arm64;
    Build auf diesem Host nativ (Apple Silicon) — Emulation nur für x86-Hosts;
    README nennt Architektur + Testumgebung (Mac/Colima arm64 vs. Pi arm64).
-3. Pi-Test: `task run` auf dem Pi + LAN-Zugriff von einem zweiten Gerät; Startzeit +
-   Speicher gemessen. Fehlt SSH-Zugriff → BLOCKIERT, Anfrage an den Nutzer,
-   unabhängige Teilschritte (1+2) laufen trotzdem. **Neue Belege (2026-12-30)**:
+3. Pi-Test: **ZURÜCKGESTELLT per Nutzerentscheid 2026-12-30** („noch nicht
+   pi-spezifisch machen, nichts deployen, einfach lokal entwickeln mit dem Pi im
+   Hinterkopf"). Der echte Pi-Test (Startzeit, Speicher, zweites Gerät) bleibt als
+   offener Nachweis dokumentiert; Pi-Voraussetzungen (Docker, compose-Plugin, task,
+   save/load-Pfad) stehen als Annahmen im README. **Belege (2026-12-30)**:
    ARP zeigt drei Pi-OUIs (192.168.178.135 = b8:27:eb; .106/.108 = dc:a6:32);
    `ssh pi@192.168.178.135` → „Permission denied (publickey,password)" = SSH-Server
    alive, aber kein Key-Zugriff; `raspberrypi.local` löst nicht auf (mDNS aus).
-   Konkrete Anfrage: Welcher Hostname/User + Zugangsweise (Key/Passwort) für Fabians Pi?
 
 **Prüfkommandos**: `uname -m`; `ipconfig getifaddr en0`; `task run`; `curl` gegen die
 LAN-IP; `lsof -nP -iTCP:8000 -sTCP:LISTEN` (Erwartung `*:8000`); `docker image inspect
@@ -401,11 +403,16 @@ die Colima-VM, nicht den Pi — R1-F3).
   Messwerte vermischen sich (`docker stats` misst Colima-VM) + README-Veraltung →
   explizites Label + konkrete BLOCKIERT-Anfrage.
 - Reviewer 2 (Betriebs-/Offline-Perspektive): läuft noch — Urteil offen.
-- **Meine Entscheidung**: Alle drei Befunde in Rev 2 überführt (Akzeptanzfälle 1+3,
+- **Nutzerentscheid 2026-12-30**: kein Pi-spezifischer Umbau, nichts deployen; lokal
+  entwickeln mit Pi im Hinterkopf → Akzeptanzfall 3 per Entscheidung zurückgestellt,
+  Scope = Fälle 1+2 + README-Abschnitt (Architektur/Testumgebung, Pi-Voraussetzungen
+  als Annahmen). Reviewer 2 bekommt den neuen Scope als Follow-up.
+- **Meine Entscheidung**: Alle drei R1-Befunde in Rev 2 überführt (Akzeptanzfälle 1+3,
   Prüfkommandos, Entscheidungen). Nach R2-Urteil: bei FREIGABE direkt Umsetzung.
 
-**Status**: Rev 2 gefasst; Umsetzung offen. Nächste Aktion: R2-Urteil abwarten,
-dann Umsetzung (playwright.config-Override, README-Abschnitt, LAN-Belege, Pi-Anfrage).
+**Status**: Rev 3 gefasst (Scope-Reduktion per Nutzerentscheid); Umsetzung offen.
+Nächste Aktion: R2-Urteil abwarten, dann Umsetzung (`E2E_BASE_URL`-Override in
+playwright.config.ts, README-Abschnitt, LAN-BelegeFall 1, Architektur-BelegFall 2).
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
