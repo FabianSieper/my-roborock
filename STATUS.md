@@ -40,7 +40,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2); C01.1 Backend fertig (137377f, pytest 18/18); C01.2 UI-Entwurf als Nächstes. |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2); C01.1 Backend fertig (137377f, pytest 18/18); C01.2 UI-Entwurf steht (acf843d) + README-Modus-Doku (23ff8fa), zwei UI-Reviewer parallel. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
@@ -208,8 +208,12 @@ Vollreview implementationfreigabefähig):
   stufen den Stand nach Übernahme als ohne Vollreview implementationfreigabefähig ein.
 
 **Status**: **GEPRÜFT (Rev 2)** — C01.1 Backend fertig (137377f, pytest 18/18,
-Muster 200×4/503/200 live belegt, `device`-Startup-Fehler live); C01.2 UI-Entwurf
-als Nächstes.
+Muster 200×4/503/200 live belegt, `device`-Startup-Fehler live). C01.2:
+UI-Entwurf `docs/ui-entwurf-c01-status.md` geschrieben (acf843d), **zwei
+kritische UI-Reviewer parallel laufen**; README-Modus-Doku fertig (23ff8fa).
+**Offener Punkt für C01.3**: `task status` zeigt den Modus noch als Platzhalter
+(Taskfile.yml Zeile ~119) — Verdrahtung auf echten Modus nachziehen (Taskfile
+steht nicht im freigegebenen C01-Dateumfang, daher hier als Lücke markiert).
 
 ### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 
