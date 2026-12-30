@@ -65,8 +65,11 @@ zweiten Anforderungen.
 - `task status`: zeigt auch bei gestopptem Stack einen verständlichen Zustand;
   bei laufendem Dienst zusätzlich Health, Modus, Geräteverbindung und URL.
 - `task test`: führt die automatisierten Tests reproduzierbar **ohne echte
-  Gerätebewegungen** aus (pytest → npm ci bei Bedarf → Build → Playwright
-  beide Viewports).
+  Gerätebewegungen** aus. Gate-Reihenfolge (fail-fast, billigster Check
+  zuerst, B06-Entscheidung 2026-12-30): ruff check → ruff format --check →
+  mypy (strict) → pytest → lock-aware npm ci (nur bei fehlendem/stalem
+  `node_modules`) → eslint → ng build → prettier --check → Playwright
+  beide Viewports.
 - `task build`: gezielte Neubauten des Runtime-Images.
 
 **P2.2 Docker/Compose:**
@@ -160,9 +163,15 @@ Befunde mit Stelle, Gegenbeispiel und Schweregrad.
 - Jeder Inkrement endet mit grünem Testlauf, Typprüfung, Lint und Build —
   übersprungene Tests oder fehlende Werkzeuge sind offene Punkte, die in
   STATUS.md stehen.
-- **Belegter Stand 2026-12-30**: Angular strict + Templates sind durch den
-  Build erzwungen; Python hat Pydantic-Verträge, aber **kein ruff/mypy** und
-  Angular **kein eslint** eingebunden → offene Aufgabe **B06**.
+- **Belegter Stand 2026-12-30 (B06 gelandet)**: Angular strict + Templates
+  sind durch den Build erzwungen; Python hat ruff (`E,F,I,UP,B` + Format-Gate)
+  und mypy strict (`server/` + `tests/`); Angular hat eslint
+  (angular-eslint 22.9.0, recommended + template-recommended) und prettier.
+  Alle Gates laufen fail-fast in `task test` (Reihenfolge: ruff check →
+  ruff format --check → mypy → pytest → lock-aware npm ci → eslint → build →
+  prettier --check → Playwright). **Ehrliche Lücke**: die Playwright-Specs
+  haben kein separates Typ-Gate (kein `tsc --noEmit`; `ng build` deckt nur
+  die App) — dokumentiert, Optionsfall.
 - UI-Änderungen zusätzlich: Munim/Safari-Durchlauf am finalen Stand (Pflicht
   in AGENTS.md Schritt 4).
 

@@ -41,7 +41,7 @@ gebaut oder gezogen. Gezielter Neubau: `task build`.
 | `task run` | Startet den Dienst im Hintergrund. Baut nur bei fehlendem Image, wartet max. 60 s auf `/api/health` und zeigt die URL. Bei Timeout: Unterscheidung „Container healthy aber Port tot" (Daemon/Port-Forwarding) vs. „Container nicht healthy" (Logs-Auszug). |
 | `task stop` | Stoppt den Stack idempotent. Es gibt derzeit **keine persistenten Daten** (bewusste Lücke aus B03, keine Volumes). `restart: unless-stopped` startet einen manuell gestoppten Container nicht selbst neu. |
 | `task status` | Vier ehrliche Zustände: Daemon nicht erreichbar / gestoppt bzw. nie gestartet / läuft (Health, Modus, Geräteverbindung und URL — Modus und Verbindung direkt aus `/api/status`, C01.3) / Container läuft aber Dienst tot. |
-| `task test` | pytest + Playwright (schmaler Touch- und Desktop-Viewport) ohne echte Gerätebewegungen. Läuft der Stack, testet Playwright dessen Container-Dist; für den Frisch-Pfad vorher `task stop`. |
+| `task test` | Lint + Typprüfung + Tests ohne echte Gerätebewegungen: ruff, mypy (strict), pytest, eslint, ng build, prettier, Playwright (schmaler Touch- und Desktop-Viewport). Läuft der Stack, testet Playwright dessen Container-Dist; für den Frisch-Pfad vorher `task stop`. |
 | `task build` | Baut das Image `roborock-local:latest` gezielt neu. Läuft der Stack, bleibt er beim alten Image, bis `task stop && task run`. |
 
 ## Konfiguration

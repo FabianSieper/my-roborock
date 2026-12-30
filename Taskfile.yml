@@ -151,20 +151,28 @@ tasks:
         esac
 
   test:
-    desc: Automatisierte Tests ohne echte Gerätebewegungen (pytest + Playwright).
+    desc: Lint, Typprüfung und Tests ohne echte Gerätebewegungen (ruff, mypy, pytest, eslint, prettier, Playwright).
     silent: true
     cmds:
       - |
+        # Gates vom billigsten Check zum teuersten (B06, ANFORDERUNGEN §S4).
         # Erster Lauf braucht Netz (uv-Sync, npm ci, Chromium-Cache) — einmaliges Setup.
+        uv run ruff check . || exit 1
+        uv run ruff format --check . || exit 1
+        uv run mypy || exit 1
         uv run pytest -q || exit 1
         cd web
-        if [ ! -d node_modules ]; then
+        # Lock-aware npm ci (B06-Plan R2-F2): nur bei fehlendem oder veralteten
+        # node_modules — `package-lock.json` neuer als das Install-Marker.
+        if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
           npm ci --no-audit --no-fund || exit 1
         fi
+        npm run lint || exit 1
         # Immer neu bauen: Tests laufen gegen den frisch gebauten Dist (Determinismus,
         # Abschlussreview B02). Läuft der Stack, reused Playwright dessen Server und
         # testet den Container-Dist; Frisch-Pfad = Stack vorher mit 'task stop' beenden.
         npm run build || exit 1
+        npm run format:check || exit 1
         # Idempotent: vorhandener Browser-Cache macht den Schritt billig, ohne Netz möglich.
         npx playwright install chromium || exit 1
         # E2E_BASE_URL= leer erzwingen: dauerhafte Suite testet immer den Default
