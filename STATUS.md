@@ -3,12 +3,13 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B01a — UI-Gesamtentwurf (AKTIV). Entwurf `docs/ui-entwurf.md` Revision 2:
-  beide UI-Reviewer (je ÄNDERN, alle Befunde übernommen) → Re-Review der geänderten Abschnitte.
-- Nächste Aktion: Re-Review-Urteile abwarten → bei FREIGABE B01a auf GEPRÜFT; dann Umsetzung in
-  B02 (Angular) mit Playwright-Suite und Munim/Safari-Durchlauf.
+- Aktive Aufgabe: B01a — UI-Gesamtentwurf (AKTIV). Entwurf `docs/ui-entwurf.md` Revision 3
+  (final): Rev 2 + alle Re-Review-Befunde beider Reviewer (je ÄNDERN eng, N1–N4 jeweils
+  übernommen). Kurze Verifikations-Durchläufe laufen.
+- Nächste Aktion: Verifikations-Urteile abwarten → bei beidseitiger FREIGABE B01a auf GEPRÜFT;
+  dann Umsetzung in B02 (Angular) mit Playwright-Suite und Munim/Safari-Durchlauf.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit bf0ca74 (Entwurfsstand Rev 1). Uncommitet: Revision 2 + STATUS. Nächster Test: Re-Review-Urteile.
+- Letzter stabiler Stand: Commit 82940b1 (Rev 2). Uncommitet: Rev 3 (N1–N4-Fixes) + STATUS. Nächster Test: Verifikations-Urteile.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -419,8 +420,38 @@ nur lesend): Urteil **ÄNDERN** — vier substanzielle Befunde + Minor-Korrektur
 **Überarbeitung**: `docs/ui-entwurf.md` auf Revision 2 gehoben (§2/§2b Banner-Priorität +
 Tastatur, §3 Idle/Run/Pause-Skizzen + „Ganze Wohnung reinigen" + Semantik §3b, §4 IDs +
 Keyboard-Alternative, §5 Zeilen-Varianten/Policy/Gruppen-Split/F27 + Skizzen, §6 6-Spalten-
-Tabelle + A2b/A7/A10, §7 Tests 1–14, §8 offene Punkte). Re-Review der geänderten Abschnitte
-läuft (beide Reviewer als Fortsetzung).
+Tabelle + A2b/A7/A10, §7 Tests 1–14, §8 offene Punkte).
+
+**Re-Review 1** (FortsetzungReviewer-1-Session, nur lesend): Urteil **ÄNDERN (enger Schnitt)** —
+B1–B7 + Rev-2-Befunde alle behoben, Kontrastwerte nachgerechnet (alle Paare ≥ 6,4:1, halten);
+drei neue punktuelle Befunde:
+- N1: §5-Varianten vs. §3b-Klasse 1 — Reinigungs-Zeilen passen in keine Variante → vierte
+  Variante `Auftragsparameter` (geteilter Zustand mit Start-Picker) + Test 14 ergänzt.
+  → übernommen.
+- N2: Run-Skizze nennt Raum-Namen („Reinigt Küche") trotz IDs-first → „Reinigt 101".
+  → übernommen.
+- N3: F34/F23 ohne §3b-Klassenzuordnung → F34 Klasse 2 (sofortiger Befehl), F23 als
+  `Aktion` (Klasse 3, Start/Stop statt Switch). → übernommen.
+Randnotiz (übernommen): transienter Erfolgs-/Fehler-Banner = eigene Kategorie neben den
+Zustandsbanneren (§2 präzisiert).
+
+**Re-Review 2** (FortsetzungReviewer-2-Session, nur lesend): Urteil **ÄNDERN (enger Schnitt)** —
+Befunde 1–4 + Minor behoben; vier neue lokale Punkte:
+- N1: F11 „Routenart" in §5-Gruppe 1/Skizze verschwunden (war in Rev 1 noch da) → F11
+  wieder ergänzt + Überlappung F11/F27 in einem Satz aufgelöst. → übernommen.
+- N2: F27 als `Steuerung` gelabelt trotz §3b-Klasse 1 → durch vierte Variante
+  `Auftragsparameter` + explizite Labeling aller Gruppenzeilen gedeckt. → übernommen.
+- N3: Desktop-Skizze duplicierte Gruppen (Kollisionsvermeidung/Kamera/FlexiArm doppelt,
+  Gruppe 3+4 merged) + Timer fehlte in Smartphone-Skizze → Desktop-Skizze spiegelt die
+  normativen Gruppen 1:1 ohne Duplikate; Timer in beiden Skizzen. → übernommen.
+- N4: §3b-Klassenlisten unvollständig (F21 fehlte) → F21 in Klasse 2; „genau eines" →
+  „höchstens ein" in Test 13 (kein Banner bei {idle, online-frisch}); A2b-Label
+  „Fortsetzt…" → „Fortsetzen…"; Typo „):combination" behoben. → alle übernommen.
+
+**Überarbeitung Rev 3 (final)**: alle N1–N4 beider Re-Reviews umgesetzt (§3b drei Klassen
+inkl. F21/F34/F23-Aktion; §5 vier Zeilen-Varianten + F11/F27-Zeile + Gruppenzuordnung mit
+Varianten-Labels für jede Zeile; Skizzen 1:1 konsistent; §6 A2b-Label; §7 Tests 13/14
+präzisiert). Kurze Verifikations-Durchläufe beider Reviewer (nur §5, §3b, Skizzen) laufen.
 
 ## Entscheidungen und Quellen
 

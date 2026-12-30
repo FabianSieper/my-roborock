@@ -52,8 +52,10 @@ Oberfläche, keine Cloud zur Laufzeit. Der Simulator wird jederzeit sichtbar gek
     Titelzeile. Desktop: unter dem App-Titel in der Seitenleiste. Nur im Simulator-Modus
     sichtbar (C01).
 - **Rückmeldung je Befehl:** Button geht in `_ busy`-Zustand (Label „Startet…", disabled —
-  verhindert Doppelklick/Auftragsdoppelung, F02), danach Erfolgs-Banner („Reinigung gestartet")
-  oder Fehler-Banner mit Klartext + „Erneut versuchen". Keine stille Erfolgsmeldung.
+  verhindert Doppelklick/Auftragsdoppelung, F02), danach transienter Erfolgs-/Fehler-Banner
+  („Reinigung gestartet" bzw. Klartext + „Erneut versuchen"). Keine stille Erfolgsmeldung.
+  Der transiente Banner ist eine eigene Kategorie neben den Zustandsbanneren (Offline/
+  Veraltet): er verdeckt den Zustandsbanner nicht dauerhaft und läuft zeitlich getrennt ab.
 
 ### 2b. Tastaturbedienung (Pflicht, beide Viewports)
 
@@ -97,7 +99,7 @@ Oberfläche, keine Cloud zur Laufzeit. Der Simulator wird jederzeit sichtbar gek
 ```
 ┌───────────────────────────────┐
 │ ┌───────────────────────────┐ │
-│ │  ● Reinigt Küche     🔋74%│ │  Statuskarte: Tätigkeit + Raum(-ID)
+│ │  ● Reinigt 101       🔋74%│ │  Statuskarte: Tätigkeit + Raum(-ID)
 │ │  Stand: vor 2 s · 14 min  │ │  Laufzeit + Aktualität
 │ └───────────────────────────┘ │
 │ ┌───────────────────────────┐ │
@@ -140,8 +142,11 @@ Zwei Klassen, klar getrennt:
    (wirkt ab dem nächsten Start). Ob das Gerät die Stufe beim Start exakt übernimmt, ist
    Gerätetest-Offener Punkt (F08-Abnahme) — keine Behauptung vorab.
 2. **Geräte-/Dock-Einstellungen** (Lautstärke F20, LED F25, Kindersicherung F18, DND F19,
-   Kollisionsvermeidung F24, Wischtrocknung/Wäsche/Staubentleerung F14–F17, Timer F26):
-   **sofortiger Befehl** mit busy-Zustand und Bestätigung wie §2.
+   Kollisionsvermeidung F24, Wischtrocknung/Wäsche/Staubentleerung F14–F17, Timer F26,
+   Schmutzerkennung F34, Verbrauchsmaterial „Zurücksetzen" F21): **sofortiger Befehl** mit
+   busy-Zustand und Bestätigung wie §2.
+3. **Aktionen** (Kamera F23): Start/Stop-Button für die Video-Preview — keine Dauer-Schalter;
+   busy-Zustand + Bestätigung wie §2.
 
 ## 4. Ansicht „Karte"
 
@@ -174,8 +179,11 @@ Zwei Klassen, klar getrennt:
 
 ## 5. Ansicht „Einstellungen"
 
-**Drei Zeilen-Varianten** (jeder Eintrag hat genau eine):
+**Vier Zeilen-Varianten** (jeder Eintrag hat genau eine):
 - `Steuerung` — Label + Steuerung (Switch/Select/Stepper); sofortiger Befehl (§3b-Klasse 2).
+- `Auftragsparameter` — Label + Steuerung; **lokale Auswahl, wird mit dem Start-Befehl
+  übertragen, kein Sofort-Befehl** (§3b-Klasse 1). Ein geteilter Auswahl-Zustand zwischen
+  Start-Picker (§3) und Einstellungs-Zeile — eine Quelle der Wahrheit.
 - `Status-only` — Label + Wert, **kein** Schalter, kein Befehl (F32 Wassernachfüllung,
   F33 FlexiArm-Verhalten).
 - `Hinweis` — Label + Text „verfügbar nach Gerätetest" bzw. „nicht unterstützt", kein Befehl
@@ -188,27 +196,30 @@ Schalter. Dock-Zeilen (F14–F17) analog: nur bei belegtem Dock-Typ.
 ```
 Smartphone (Einstellungen, gruppierte Listen):      Desktop (gleiche Gruppen als Cards):
 ┌───────────────────────────────┐                   ┌───────────────────────────────┐
-│ Reinigung                      │                   │ Reinigung        │ Geräte     │
-│  Saugleistung      [Normal ▾]  │                   │  Saugleistung…   │  Lautstärke│
-│  Wasserfluss          ○─●─○    │                   │  …               │  Kindersic.│
-│  Durchgänge            1 2 3   │                   │                 │  Nicht-St. │
-│  Modus            [Saug ▾]     │                   │ ─────────────── │  Beleucht. │
-│  Eigener Modus (F27)  [Switch] │                   │ Komfort &       │  Kollis.-V.│
-│ ─────────────────────────────  │                   │ Sensorik        │  Kamera    │
-│ Dock (nur wenn Dock-Typ belegt)│                   │  Kollisionsv.   │  FlexiArm* │
-│  Wischtrocknung     [Switch]   │                   │  Kamera         │  Timer     │
-│  Staubentleerung     [Switch]  │                   │  FlexiArm* (Status)          │
-│ ─────────────────────────────  │                   │ ─────────────── │            │
-│ Gerät & Sicherheit             │                   │ Verbrauchsmat.  │ Historie   │
-│  Kindersicherung    [Switch]   │                   │  Filter ▓▓▓░ 58%│  28.12. …  │
-│  Nicht-stören       [Switch]   │                   │  [Zurücksetzen] │  27.12. …  │
-│  Lautstärke           ○───●    │                   │                 │            │
-│  Beleuchtung (LED)   [Switch]  │                   │ Zeitplan & Routinen (Hinweise)│
-│ ─────────────────────────────  │                   │  Zeitplan: Gerätetest offen  │
-│ Komfort & Sensorik             │                   │  Routinen: Cloud-Lücke       │
-│  Kollisionsvermeidung [Switch] │                   │  Mop-Lift: automatisch       │
-│  Kamera (Video)      [Switch]  │                   │                 │            │
-│  FlexiArm (nur Status)         │                   │ * = Status-only/Hinweis      │
+│ Reinigung                      │                   │ Reinigung        │ Gerät & Sich.│
+│  Saugleistung      [Normal ▾]  │                   │  Saugleistung…   │  Kindersich.│
+│  Wasserfluss          ○─●─○    │                   │  Wasserfluss…    │  Nicht-St.  │
+│  Durchgänge            1 2 3   │                   │  …               │  Lautstärke │
+│  Modus            [Saug ▾]     │                   │                 │  Beleucht.   │
+│  Routenart         [Std. ▾]    │  ← alle           │ ─────────────── │             │
+│  Eigener Modus (F27) [Modus ▾] │  Auftragsparameter│ Komfort & Sensorik            │
+│  Schmutzerkennung   [Switch]   │  (§3b, geteilter  │  Kollisionsvermeidung [Switch]│
+│ ─────────────────────────────  │  Zustand mit       │  Kamera (Video) [Start/Stop] │
+│ Dock (nur wenn Dock-Typ belegt)│  Start-Picker)    │  Timer (runtime) [Switch]     │
+│  Wischtrocknung     [Switch]   │                   │  FlexiArm (nur Status)        │
+│  Staubentleerung     [Switch]  │                   │ ─────────────── │             │
+│ ─────────────────────────────  │                   │ Verbrauchsmaterial            │
+│ Gerät & Sicherheit             │                   │  Filter ▓▓▓░ 58%              │
+│  Kindersicherung    [Switch]   │                   │  [Zurücksetzen]               │
+│  Nicht-stören       [Switch]   │                   │ ─────────────── │             │
+│  Lautstärke           ○───●    │                   │ Historie                     │
+│  Beleuchtung (LED)   [Switch]  │                   │  28.12. · 34 min · 41 m²      │
+│ ─────────────────────────────  │                   │ ─────────────── │             │
+│ Komfort & Sensorik             │                   │ Zeitplan & Routinen (Hinweise)│
+│  Kollisionsvermeidung [Switch] │                   │  Zeitplan: Gerätetest offen   │
+│  Kamera (Video)  [Start/Stop]  │  ← Aktion (§3b)   │  Routinen: Cloud-Lücke        │
+│  Timer (runtime)    [Switch]   │                   │  Mop-Lift: automatisch         │
+│  FlexiArm (nur Status)         │                   │                              │
 │ ─────────────────────────────  │                   └───────────────────────────────┘
 │ Verbrauchsmaterial              │
 │  Filter ▓▓▓░ 58% [Zurücksetzen] │
@@ -223,21 +234,27 @@ Smartphone (Einstellungen, gruppierte Listen):      Desktop (gleiche Gruppen als
 └───────────────────────────────┘
 ```
 
-Gruppenzuordnung (max. ~5 Zeilen pro Gruppe, R2-Befund 1):
+Gruppenzuordnung (max. ~5 Zeilen pro Gruppe, R2-Befund 1; Desktop-Skizze spiegelt diese
+Gruppen 1:1 ohne Duplikate):
 1. **Reinigung** — Saugleistung (F08), Wasserfluss (F09), Durchgänge (F10), Modus (F12),
-   eigener Modus Clean-then-Mop/Segment (F27, `Steuerung`), Schmutzerkennung (F34, runtime-Bit).
+   Routenart (F11), eigener Modus Clean-then-Mop/Segment (F27) — alle `Auftragsparameter`
+   (§3b-Klasse 1, geteilter Zustand mit dem Start-Picker); Schmutzerkennung (F34, runtime-Bit,
+   `Steuerung`). Überlappung: F11 = Routenart-Auswahl (Standard/benutzerdefiniert), F27 =
+   Inhalt des benutzerdefinierten Modus — getrennte Zeilen, kein Doppelschalter.
 2. **Dock** (nur bei belegtem Dock-Typ) — Wischtrocknung (F14), Wäsche (F15), Smart-Wash (F16),
-   Staubentleerung (F17), Wassernachfüllung (F32, `Status-only`).
+   Staubentleerung (F17) — je `Steuerung` (§3b-Klasse 2); Wassernachfüllung (F32,
+   `Status-only`).
 3. **Gerät & Sicherheit** — Kindersicherung (F18), Nicht-stören (F19), Lautstärke (F20),
-   Beleuchtung (F25).
-4. **Komfort & Sensorik** — Kollisionsvermeidung (F24), Kamera (F23), FlexiArm (F33,
-   `Status-only`), Timer (F26, runtime-Bit; Commands im Enum belegt `roborock_typing.py:69,139,212`).
-5. **Verbrauchsmaterial** — Balken je Material + „Zurücksetzen" (F21).
+   Beleuchtung (F25) — je `Steuerung` (§3b-Klasse 2).
+4. **Komfort & Sensorik** — Kollisionsvermeidung (F24, `Steuerung`), Kamera (F23, `Aktion`
+   §3b-Klasse 3), FlexiArm (F33, `Status-only`), Timer (F26, `Steuerung`, runtime-Bit; Commands im Enum belegt `roborock_typing.py:69,139,212`).
+5. **Verbrauchsmaterial** — Balken je Material + „Zurücksetzen" (F21, `Steuerung`, sofortiger
+   Befehl §3b-Klasse 2).
 6. **Historie** — Auftragsliste: Datum, Dauer, Fläche (F22).
 7. **Zeitplan & Routinen** — F30 (`Hinweis`), F28 (`Hinweis`, Cloud-Lücke), F31 (`Hinweis`:
    automatisch, Lücke).
 F29 erscheint nicht (Modellbeleg). F09-Kombinationsprüfung („unzulässige Kombinationen
-verhindern", z. B. Wasser × Modus):combination-Regeln folgen mit der Umsetzung als eigener
+verhindern", z. B. Wasser × Modus): Kombinations-Regeln folgen mit der Umsetzung als eigener
 Prüfschritt (offener Punkt, §8).
 
 ## 6. Bedienabläufe (Ausgangszustand → Eingabe → sichtbare Reaktion → Befehl → Rückmeldung)
@@ -246,7 +263,7 @@ Prüfschritt (offener Punkt, §8).
 |---|---|---|---|---|---|
 | A1 | Idle → „Ganze Wohnung reinigen" tippen | Button „Startet…" disabled | `start` (ohne Raum-IDs) | Banner „Reinigung gestartet", Status „Reinigt …" | Button zurück, Fehler-Banner, kein Statuswechsel |
 | A2 | Reinigt → „Pausieren" | Button „Pausiert…" | `pause` | Status „Pausiert", Fortsetzen prominent | Wie A1 |
-| A2b | Pausiert → „Fortsetzen" | Button „Fortsetzt…" | `start`/Fortsetzen-Befehl (genau einer) | Status „Reinigt …", Banner | Wie A1; Auswahl/Einstellungen bleiben |
+| A2b | Pausiert → „Fortsetzen" | Button „Fortsetzen…" | `start`/Fortsetzen-Befehl (genau einer) | Status „Reinigt …", Banner | Wie A1; Auswahl/Einstellungen bleiben |
 | A3 | Reinigt → „Stopp" | Inline-Bestätigung („Wirklich stoppen?"), Fokus in Dialog | `stop` (nach Bestätigung) | Status „Basis · Geladen" | Escape/Abbruch ohne Befehl |
 | A4 | Beliebiger Zustand → „Zur Basis" | Button „Dockt…" | `return_dock` | „Rückkehr zur Basis" → „Basis · Geladen" (F04: Dockt ≠ Gedockt) | Fehler-Banner |
 | A5 | Karte: 2 Räume wählen → „Reinigen (2)" | Button busy | `start` **mit Raum-IDs** | Banner „Reinigung 101, 102 gestartet" (IDs, keine Namen); Auswahl bleibt gesetzt | Fehler-Banner; Auswahl bleibt erhalten |
@@ -281,12 +298,12 @@ Prüfschritt (offener Punkt, §8).
     Escape verwirft die A3-Bestätigung ohne Befehl (B6).
 12. Zoom/Verschieben: Raum-ID unter festem Screen-Punkt bleibt dieselbe (Simulatorkarte, §7-9
     in §4, F07-Vorbedingung); A5-Erfolg → Auswahl bleibt gesetzt.
-13. Banner-Testmatrix {idle, Auftrag} × {online-frisch, online-alt, offline} → genau ein
-    Banner-Zustand (Offline > Veraltet) + Badge-Konsistenz; Kontrast der vier
-    BG/Text-Paare ≥ 4,5:1 (rechnerisch im Test).
+13. Banner-Testmatrix {idle, Auftrag} × {online-frisch, online-alt, offline} → **höchstens
+    ein** Banner-Zustand (keiner bei {idle, online-frisch}; Priorität Offline > Veraltet) +
+    Badge-Konsistenz; Kontrast der vier BG/Text-Paare ≥ 4,5:1 (rechnerisch im Test).
 14. Zeilen-Mapping: Bei simuliertem Status ohne runtime-Bit ist die Zeile nicht gerendert;
-    jede gerenderte Zeile hat genau eine Variante (Steuerung/Status-only/Hinweis);
-    Matrix-F-IDs ↔ gerenderte Zeilen als Mapping-Test.
+    jede gerenderte Zeile hat genau eine Variante (Steuerung/Auftragsparameter/Status-only/
+    Hinweis); Matrix-F-IDs ↔ gerenderte Zeilen als Mapping-Test.
 
 ## 8. Offene Punkte (ehrlich)
 
