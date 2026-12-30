@@ -153,6 +153,9 @@ button:focus-visible {
   }
 
   .nav-item {
+    /* Mobile-Regel `flex: 1` zurücknehmen: in der Seitenleiste stapeln
+       sich die Einträge oben, statt die volle Höhe zu füllen. */
+    flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-start;
     gap: 12px;

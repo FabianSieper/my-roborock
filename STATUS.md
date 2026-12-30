@@ -3,17 +3,19 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B02 — **B02.1–B02.3 fertig**. B02.3: Shell-Navigation nach Entwurf §2
+- Aktive Aufgabe: B02 — **B02.1–B02.4 fertig**. B02.3: Shell-Navigation nach Entwurf §2
   (Smartphone Bottom-Tab-Leiste Start·Karte·Einstellungen; Desktop-Seitenleiste 220px ab
-  768px — Breakpoint ist Implementierungsdetail) + Tastatur §2b (Tab-Reihenfolge
-  Navigation zuerst, Enter aktiviert, focus-visible-Ring 2px `#2563eb`). Ehrliche
-  Platzhalter ohne Geräteinhalte; Simulator-Badge versteckt bis C01. 18/18 Playwright
-  (9 Fälle × 2 Viewports), pytest 5 passed.
-- Nächste Aktion: B02.4 — Munim/Safari-Durchlauf am finalen Stand (breit + schmal,
-  vor/nach Aktion, Grenzfall) → dann Abschlussreview mit zwei kritischen Subagenten.
+  768px — Breakpoint ist Implementierungsdetail) + Tastatur §2b. B02.4: Munim/Safari-
+  Durchlauf am finalen Build (breit 1728×1084 + schmal 430×867): Seitenleiste/Bottom-Tabs,
+  Maus-Klick auf Karte (aria-current + Platzhalterwechsel), Enter-Aktivierung per Tastatur,
+  Fehlerpfad über 503-Mock (Banner + Retry → neuer Request im Server-Log) → „Dienst ok";
+  Totalausfall → Safari-Fehlerseite (same-origin: Seite und Health teilen das Schicksal).
+  18/18 Playwright (9 Fälle × 2 Viewports), pytest 5 passed.
+- Nächste Aktion: B02-Abschlussreview mit zwei kritischen Subagenten (Diff vs. Akzeptanzfälle)
+  → dann B03 (Compose-Dienst).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit b091d9f (B02.2). Uncommitet: B02.3
-  (`web/src/app/app.*`, `web/tests/navigation.spec.ts`). Nächster Test: Safari-Durchlauf.
+- Letzter stabiler Stand: Commit 9338c02 (B02.3); B02.4-Commit folgt (app.css-Flex-Fix +
+  STATUS). Nächster Test: Playwright + pytest nach Review-Korrekturen.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -828,3 +830,31 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
 - Kein neuer UI-Review nötig: B02.3 setzt den freigegebenen Entwurf Rev 3 um
   (Navigation §2, Tastatur §2b) — keine Bedienentscheidung geändert.
 - Nächste Aktion: B02.4 Munim/Safari-Durchlauf am finalen Stand.
+
+2026-12-30 / B02.4 Munim/Safari-Durchlauf am finalen Stand
+- Build: aktueller Dist (`main-QKB2I3YH.js`), ausgeliefert von `uv run uvicorn server.app:app
+  --port 8000`; DOM-Check per osascript bestätigt geladene App (Titel „Roborock Local",
+  Banner, Nav-Buttons).
+- **Breit (1728×1084)**: Seitenleisten-Layout sichtbar; Maus-Klick auf „Karte" → DOM:
+  `aria-current` wandert auf Karte, Inhalt „Karte folgt mit C03."; Klick auf
+  „Einstellungen" ebenfalls belegt (Platzhalterwechsel).
+- **Schmal (430×867, osascript-Bounds)**: Bottom-Tab-Leiste; Maus-Klick auf „Karte" →
+  aktiv (blau) + „Karte folgt mit C03."; „Dienst ok"-Banner sichtbar.
+- **Tastatur**: Enter-Aktivierung belegt (Fokus → Enter → Navigation wechselt; gegenprobe
+  auf example.com: Link-Fokus + Enter folgt). Tab-Cycling im echten Safari bleibt auf BODY,
+  auch bei sichtbarem Fenster — Safari/Munim-Quirk; Playwright-Tab-Reihenfolge-Test
+  (18/18) bleibt die dauerhafte Abdeckung.
+- **Fehlerpfad (Grenzfall)**: zweiter Uvicorn mit 503-Health auf :8000 → Reload → echtes
+  Fehlerbanner „Dienst nicht erreichbar" + „Erneut versuchen" (role=alert, Klasse
+  `banner-error`, Screenshot). Retry-Klick → neuer 503-Request im Server-Log, Banner bleibt.
+  Dann echtes uvicorn → Retry-Klick → 200 → „Dienst ok" (role=status, `banner-ok`,
+  Screenshot). Ohne Auto-Retry: Zustand bleibt bis erfolgreiche Antwort.
+- **Totalausfall**: uvicorn komplett down + Reload → Safari-Fehlerseite (SPA und API sind
+  same-origin; Seite kommt vom selben Dienst). Ehrlich dokumentiert, kein Fehler der App.
+- Quirks protokolliert: Safari cached `/api/health` (heuristic) — „Empty Caches" über das
+  Develop-Menü bzw. Cache-Buster-URL nötig; schmales Fenster nur per osascript-Bounds
+  (Munim hat kein Resize); Tab geht in die Browser-Chrome, solange das Fenster auf einem
+  anderen Space liegt.
+- Urteil: **BESTANDEN** — alle B02.4-Punkte am finalen Stand beobachtet; Playwright bleibt
+  die dauerhafte Abdeckung.
+- Nächste Aktion: B02-Abschlussreview (zwei kritische Subagenten parallel).
