@@ -19,7 +19,9 @@ test('Klick wechselt Ansicht und aktiven Tab', async ({ page }) => {
   await expect(page.getByText('Karte folgt mit C03.')).toBeVisible();
 });
 
-test('Tastatur: Tab erreicht Navigation der Reihenfolge nach, Enter aktiviert (§2b)', async ({ page }) => {
+test('Tastatur: Tab erreicht Navigation der Reihenfolge nach, Enter aktiviert (§2b)', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.locator('#tab-start')).toBeFocused();
@@ -32,7 +34,9 @@ test('Tastatur: Tab erreicht Navigation der Reihenfolge nach, Enter aktiviert (�
   await expect(page.getByText('Einstellungen folgen ab D01.')).toBeVisible();
 });
 
-test('Layout-Form je Viewport: Smartphone Bottom-Leiste, Desktop Seitenleiste (§2)', async ({ page }) => {
+test('Layout-Form je Viewport: Smartphone Bottom-Leiste, Desktop Seitenleiste (§2)', async ({
+  page,
+}) => {
   // Abschlussreview B02 (Reviewer 1 F1): die Layout-Form selbst muss dauerhaft
   // geprüft werden — sonst darf z. B. der Media-Block fehlen, ohne dass ein Test rot wird.
   await page.goto('/');
@@ -65,7 +69,9 @@ test('Layout-Form je Viewport: Smartphone Bottom-Leiste, Desktop Seitenleiste (�
   }
 });
 
-test('Start-Anzeige ehrlich: echter Gerätezustand aus dem Backend, Badge bei Simulator (C01.2)', async ({ page }) => {
+test('Start-Anzeige ehrlich: echter Gerätezustand aus dem Backend, Badge bei Simulator (C01.2)', async ({
+  page,
+}) => {
   // C01.2 ersetzt den Platzhalter: die Start-Ansicht zeigt echte Werte aus
   // /api/status (oder den Roboter-Banner bei Verbindungsverlust — beides ehrlich,
   // kein erfundener Zustand). Der Badge-Slot ist jetzt belegt: echtes Backend =

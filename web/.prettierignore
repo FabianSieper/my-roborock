@@ -1,0 +1,5 @@
+# Prettier-Normierung (B06.2): Artefakte und Lockfile bleiben unberührt.
+dist/
+test-results/
+.angular/
+package-lock.json

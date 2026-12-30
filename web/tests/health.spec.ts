@@ -43,7 +43,9 @@ test('fremder Body landet im Fehlerpfad', async ({ page }) => {
 // Retry ist manuell (kein Auto-Retry): der Button löst einen neuen Abruf aus.
 // D00 §6.3(c): die Fehlerphase trägt den roten Punkt + Label „Dienst gestört";
 // nach Retry grün + „Dienst ok" (rot/grün ist nie das einzige Signal).
-test('Retry löst neuen Abruf aus; Punkt rot „Dienst gestört" → grün „Dienst ok"', async ({ page }) => {
+test('Retry löst neuen Abruf aus; Punkt rot „Dienst gestört" → grün „Dienst ok"', async ({
+  page,
+}) => {
   await page.route(healthUrl, (route) => route.abort());
   await page.goto('/');
   const state = page.locator('.service-state:visible');

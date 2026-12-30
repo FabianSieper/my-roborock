@@ -6,8 +6,6 @@ export interface HealthResponse {
 /** Laufzeit-Prüfung gegen den Vertrag — fremde Bodies landen so in den Fehlerpfad. */
 export function isHealthy(value: unknown): value is HealthResponse {
   return (
-    typeof value === 'object' &&
-    value !== null &&
-    (value as { status?: unknown }).status === 'ok'
+    typeof value === 'object' && value !== null && (value as { status?: unknown }).status === 'ok'
   );
 }
