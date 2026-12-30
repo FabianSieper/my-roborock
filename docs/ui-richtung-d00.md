@@ -9,7 +9,13 @@ Rev 2 (`9ba2e99`) → UI-Review R2 (gegen Rev 1) = ÄNDERN (F1/F2 Pflicht vor
 Umsetzung, F3–F5 Ergänzungen) → **Rev 3** übernimmt die offenen R2-Befunde.
 Rev 2 hatte R1-F1 bereits erledigt (vollständiges Test-Inventar); R2-F4/F5
 werden hier mit dem aktuellen Teststand (C01-Abschluss: robot.spec
-jetzt 12 Fälle) fortgeschrieben.
+jetzt 12 Fälle) fortgeschrieben. **Re-Check** (zwei kritische Reviewer
+gegen Rev 3 + `5fcd420`) = ÄNDERN (eng): R2-F1–F5 belegt umgesetzt,
+Test-Inventar rechnerisch verifiziert; neue Befunde R1-N1 (`app.ts`
+fehlt in §8), R1-N2 (390×800 vs. echtes 390×844), R1-N3 (Fokus-Ring
+4,0 vs. 4,22) und R2-N1 (Test-11-Umbau ohne P6-Träger) hier
+eingearbeitet — Urteil je Reviewer: freigabefähig ohne erneuten
+Vollreview.
 
 **Geltungsbereich**: visuelle Grundrichtung für die gesamte App (Shell + alle
 drei Ansichten). Struktur- und Bedienentscheidungen aus B01a/C01.2 bleiben
@@ -44,8 +50,8 @@ D01). D00 führt **keine neuen Gerätebefehle** ein — reine Darstellung.
 `--accent`-Text auf `--surface-2` = **4,22:1 < 4,5:1**. Lösung: Text auf
 `--surface-2` nutzt `--accent-text` (≈ 6,1:1); `--accent` bleibt Fläche/
 Marker (Fokus-Ring, Button, Punkte). Fokus-Ring bleibt `--accent`:
-auf `--surface` 4,73:1, auf `--surface-2` ≈ 4,0:1 — beide ≥ 3:1 für
-nicht-Text (R2-Check).
+auf `--surface` 4,73:1, auf `--surface-2` ≈ 4,2:1 — beide ≥ 3:1 für
+nicht-Text (R2-Check; R1-N3: Wert korrigiert, exakt 4,22:1).
 
 **Zustand-Punkte** (funktionales Vokabular aus C01.2 bleibt, Helligkeit
 an Dark-Mode angepasst — bewusste Änderung, siehe §6):
@@ -74,7 +80,7 @@ eigenes gedämpftes Grau erfinden.
 Offline-Paar: Banner BG `--surface-2`, Text `--text-2`; Karte graut aus
 (`--text-2`), Punkt-Verhalten wie oben (idle-Grau).
 
-## 2. Layout Smartphone (390×800, mobil zuerst)
+## 2. Layout Smartphone (390×844, mobil zuerst)
 
 Ziel: **alle Kerndaten des Roboters auf einen Blick, ohne Scrollen —
 auf jedem Tab.**
@@ -202,9 +208,15 @@ Label (reine Anzeige). „Erneut versuchen" bleibt der einzige Button.
      `navigation.spec.ts` (`rgb(37,99,235)` → `rgb(59,130,246)`).
    - **„Dienst ok"-Banner-Weg (3 Tests)**: `health.spec.ts` Test 1
      („gesunde Antwort zeigt Dienst-ok-Zustand") und Test 5 („Retry löst
-     neuen Abruf aus") + `robot.spec.ts` Test 11 (P5-Verhalten:
-     `toHaveCount(0)` → sichtbar). Alle drei prüfen den **Header-Punkt +
-     visible Label** statt des Banners.
+     neuen Abruf aus") + `robot.spec.ts` Test 11. Alle drei prüfen den
+     **Header-Punkt + visible Label** statt des Banners. Test 11 zugleich
+     Umbau (R2-N1): das Health-Gate endet im **Fehlerzustand** statt in
+     `ok`; die P6-Y-Ordnung („Roboter-Banner oben, Health-Banner
+     darunter") wird an den **Fehler-Bannern** geprüft (`.robot-banner`
+     oben, `.banner-error` darunter). Die bisherigen `.banner-ok`-
+     Bounding-Box-Asserts entfallen, da der Erfolgs-Banner wegfällt;
+     Testzahl bleibt 25 (kein neuer Fall). („P5" war ein Tippfehler —
+     der Test trägt P6.)
    - **Neu (4 Fälle, davon 2 neue Testinstanzen × 2 Viewports)**:
      (a) vor erstem Response kein Punkt/Label → **health.spec Test 6**
      (beide Viewports); (b) ok = grün + Label „Dienst ok" → im
@@ -223,11 +235,13 @@ Label (reine Anzeige). „Erneut versuchen" bleibt der einzige Button.
 
 ## 7. Abnahmetests (aus den Abläufen abgeleitet)
 
-1. Mobile 390×800: Kerndaten (Zustand, Batterie, Stand) ohne Scrollen
+1. Mobile 390×844: Kerndaten (Zustand, Batterie, Stand) ohne Scrollen
    sichtbar; Header zeigt Titel + Badge + Service-Punkt. **Worst Case mit
    beiden Bannern** (R1-F5): Roboter-Banner **und** Health-Fehlerbanner
    gleichzeitig aktiv → bounding boxes der Kerndaten-Karte und der
-   Bottom-Leiste innerhalb 390×800 (`scrollHeight === clientHeight`).
+   Bottom-Leiste innerhalb 390×844 (`scrollHeight === clientHeight`).
+   (R1-N2: 390×844 = echtes Test-Viewport aus `playwright.config.ts`,
+   statt der bisherigen 800 — konsistent über alle Tests.)
 2. Desktop 1280×800: Seitenleiste dunkel, aktive Einträge erkennbar
    (`--surface-2` + `--accent-text`), Kerndaten-Karte max. 640px.
 3. Dienst ok: kein „Dienst ok"-Banner mehr; Header-Punkt grün mit
@@ -256,6 +270,11 @@ Label (reine Anzeige). „Erneut versuchen" bleibt der einzige Button.
   Breakpoints); Erfolgs-Banner entfällt; **Kerndaten-Karte aus dem
   `@switch` in die Shell** (außerhalb des View-Slots); DOM-Struktur/
   Klassen der Karte bleiben.
+- `app.ts`: Zustands-Punkt-Farben in `STATE_DOT_COLORS` und der
+  `dotColor()`-Fallback auf die neuen Werte setzen (`#9ca3af` →
+  `#9aa4b2`, `#2563eb` → `#3b82f6`, `#166534` → `#34d399`) — sonst
+  bleiben die Far-Assertions rot (R1-N1). Service-Zustand (null/ok/
+  Fehler) für den Header-Punkt bereitstellen.
 - Tests: gelistete Far-Assertions (3 Stellen), „Dienst ok"-Umbau in
   health.spec Tests 1+5 und robot.spec Test 11, zwei neue Testfälle
   (health.spec Test 6 + robot.spec Test 13, §6.3). Zielstand: pytest 20

@@ -3,13 +3,15 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **D00 (UI-Grundrichtung)** — **Rev 3 committed**
-  (`45338f5`): alle R2-Befunde F1–F5 übernommen (Header-Punkt-Vereinheitlichung
-  + `role="status"`-Live-Region, `--accent-text` `#60a5fa` für Active-Nav-Text,
-  Kerndaten-Karte als Shell-Inhalt auf allen Tabs, ehrliches Test-Inventar
-  mit robot.spec-12-Fällen, Badge-/Platzhalter-Paare in §1) + Kosmetik.
-  UI-Review R2 = ÄNDERN → **Re-Check mit zwei Reviewern** (je mit §S-Pflicht),
-  dann Freigabe + Umsetzung.
+- Aktive Aufgabe: **D00 (UI-Grundrichtung)** — **Rev 3 FREIGEGEBEN**.
+  Re-Check (zwei Reviewer gegen Rev 3 + `5fcd420`): R1 + R2 je **ÄNDERN
+  (eng)** — R1-N1 (`app.ts` fehlt in §8), R1-N2 (390×800 vs. echtes
+  390×844), R1-N3 (Fokus-Ring 4,0 vs. 4,22), R2-N1 (Test-11-Umbau ohne
+  P6-Träger). Alle vier Korrekturen in `docs/ui-richtung-d00.md`
+  eingearbeitet; Urteil je Reviewer: freigabefähig ohne erneuten
+  Vollreview → **Umsetzung** laut Rev 3 §8 (`app.css`/`app.html`/`app.ts`
+  + Test-Updates, Ziel pytest 20 + Playwright 50). **B06** nächste
+  unabhängige Aufgabe (Plan formuliert, Reviewer ausstehend).
 - **C01 abgeschlossen — GEPRÜFT**: C01.1 (`137377f`), C01.2 (`2afa31f`),
   C01.3 (`79a8685`). Abschlussreview R1 **ÄNDERN (eng)** + R2 **FREIGABE**
   (Bedingung: Zähler + veraltete Übergabe beim Abschluss korrigieren).
@@ -30,16 +32,19 @@
   S1–S5, Zeiger-Tabelle); AGENTS.md verweist darauf, alle drei Review-Prompts
   (Plan, UI, Abschluss) prüfen §S; offene Werkzeuge (ruff/mypy, eslint) →
   Aufgabe **B06** (OFFEN).
-- Nächste Aktion: **D00-Re-Check** (zwei kritische Reviewer parallel, Kurzzug:
-  Rev 3 gegen die R2-Befunde F1–F5 + §S-Prüfung), dann Freigabe und
-  D00-Umsetzung (`app.css`/`app.html` + Test-Updates laut Rev 3 §8).
-  Danach: B06, D01/F01, C02, C03.
+- Nächste Aktion: **D00-Umsetzung** laut Rev 3 §8: `app.css` (Dark-Tokens,
+  Header-Punkt + Label, Badge, Sidebar), `app.html` (Karte aus dem
+  `@switch` in die Shell), `app.ts` (Punktfarben + Service-Zustand),
+  Test-Updates (3 Far-Assertions, „Dienst ok"-Umbau, Test-11-Umbau,
+  health.spec Test 6 + robot.spec Test 13 neu) → `task test` (Soll
+  pytest 20 + Playwright 50), Munim/Safari-Durchlauf, Abschlussreview.
+  Danach: **B06** (Plan-Review läuft → Umsetzung), D01/F01, C02, C03.
 - Vorher fertig: B05 GEPRÜFT (4963286), B04 GEPRÜFT (f5bf0e8), B03 GEPRÜFT,
   B02 GEPRÜFT, B01a GEPRÜFT, B01 GEPRÜFT, A01–A03 GEPRÜFT.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: D00-Entwurf Rev 3 (`45338f5`, committed) +
-  Anforderungs-Zentralisierung (`ANFORDERUNGEN.md`, `AGENTS.md`, STATUS.md) —
-  Commit + Push folgen. Nächster Test: D00-Re-Check.
+- Letzter stabiler Stand: D00-Entwurf Rev 3 + Test-Inventar-Fix (`5fcd420`)
+  + Re-Check-Korrekturen (dieser Commit) + Anforderungs-Zentralisierung
+  (`a8938fe`). Nächster Test: `task test` nach D00-Umsetzung (Ziel 70).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -63,7 +68,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | C01 | GEPRÜFT | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 (137377f), C01.2 (2afa31f), C01.3 (79a8685); Abschlussreview R1 ÄNDERN (eng) + R2 FREIGABE (Bedingung), alle Befunde umgesetzt (57576d2); `task test` 66 passed. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
-| D00 | AKTIV | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 2 (`9ba2e99`): Dark-Tokens, Kerndaten-Karte ohne Scrollen, Header-Punkt ersetzt Erfolgs-Banner. UI-Review: R1 ÄNDERN (5 Befunde → Rev 2), R2 ÄNDERN (F1/F2 Pflicht vor Umsetzung, F3–F5 Ergänzungen → Rev 3 + Re-Check). Danach Umsetzung (app.css/app.html + Test-Updates). |
+| D00 | AKTIV | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 3 (`45338f5` + `5fcd420`): Dark-Tokens, Kerndaten-Karte als Shell-Inhalt, Header-Punkt ersetzt Erfolgs-Banner. Re-Check: R1+R2 je ÄNDERN (eng) → 4 Korrekturen eingearbeitet, FREIGABE ohne Vollreview. Umsetzung: app.css/app.html/app.ts + Test-Updates (Ziel pytest 20 + Playwright 50). |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
@@ -115,6 +120,92 @@ Details, Belege und Gate-Ebenen je Funktion: `docs/funktionen.md` (A03).
 ## Aktueller Plan
 
 Hier nur den nächsten kleinen Schritt ausarbeiten. Ziel, Dateien, Fälle, Prüfkommandos, Planreview und Änderungen eintragen.
+
+*(Ältere Plan-Blöcke darunter = Historie erledelter Aufgaben; Nachweise stehen im Prüfprotokoll. Der aktive Plan steht oben.)*
+
+### D00 (AKTIV) — Plan extern: `docs/ui-richtung-d00.md` Rev 3 (FREIGEGEBEN)
+
+Umsetzung läuft laut Rev 3 §8: `app.css` (Dark-Tokens, Header-Punkt + Label,
+Badge-Dark-Paar, Sidebar), `app.html` (Kerndaten-Karte aus dem `@switch` in
+die Shell; Erfolgs-Banner entfällt), `app.ts` (Punktfarben `#9aa4b2` /
+`#3b82f6` / `#34d399` + Service-Zustand null/ok/Fehler für den Header-Punkt).
+Test-Updates: 3 Far-Assertions, „Dienst ok"-Umbau in health.spec Tests 1+5
+und robot.spec Test 11 (Health-Gate endet im Fehlerzustand; P6-Y-Ordnung an
+den Fehler-Bannern), neu health.spec Test 6 (kein Punkt vor erstem Response)
++ robot.spec Test 13 (Karten-Persistenz). Ziel: pytest 20 + Playwright 50.
+Re-Check-Korrekturen (R1-N1/N2/N3, R2-N1) sind in Rev 3 eingearbeitet;
+Urteil je Reviewer: freigabefähig ohne erneuten Vollreview.
+
+### B06 · Coding-Standards-Werkzeuge verankern (ruff/mypy/eslint) — PLAN (Review ausstehend)
+
+**Beobachtbares Ergebnis**: `task test` führt zusätzlich Lint + Typprüfung aus
+und ist grün:
+- Python: `uv run ruff check .` (+ `ruff format --check .`, falls das
+  Format-Gate übernommen wird) und `uv run mypy` (Scope `server/` + `tests/`)
+  laufen vor pytest; beide fehlerfrei. Bestand ohne neue Fehler — bekannter
+  Fix: `spa_or_asset`-Return-Annotation in `server/app.py` (Z. 142).
+- Frontend: `npm run lint` (eslint + angular-eslint 22.x Flat-Config,
+  recommended + template-recommended) läuft vor `npm run build` in `web/`;
+  fehlerfrei.
+- Testzahl unverändert zur vorherigen `task test`-Run (Regressionssicherung):
+  aktuell 66; nach D00-Landung 70.
+
+**Betroffene Dateien**:
+- Geändert: `pyproject.toml` (Dev-Gruppe: ruff + mypy; `[tool.ruff]` /
+  `[tool.mypy]`-Config), `uv.lock`, `Taskfile.yml` (test-Task: Gate-Reihenfolge),
+  `web/package.json` (`lint`-Script + eslint/angular-eslint-Dev-Deps),
+  `web/package-lock.json`, `server/app.py` (Annotation-Fix), ggf. `tests/`,
+  `ANFORDERUNGEN.md` (§S4: offene Lücke → geschlossen), STATUS.md.
+- Neu: `web/eslint.config.js`, ggf. `web/.prettierrc`.
+- Unverändert (Belegpflicht): Dockerfile (`uv sync --frozen --no-dev` →
+  Dev-Deps landen nicht im Image), Runtime-Deps, compose.yaml.
+
+**Akzeptanzfälle** (max. 3):
+1. `task test` grün mit allen Gates in fail-fast-Reihenfolge: ruff check →
+   ruff format --check (falls Gate) → mypy → pytest → `cd web` → npm ci
+   (falls nötig) → eslint → build → Playwright. Exit 0; Testzahl wie im
+   vorherigen Lauf.
+2. Bestand ohne neue Fehler: ruff/mypy/eslint auf dem Current State → 0
+   Findings, oder Befunde im selben Inkrement behoben (bekannt:
+   `spa_or_asset`-Annotation; prettier-Entscheidung s.u.).
+3. Keine Runtime-/Image-Regression: `task build` bleibt erfolgreich und das
+   Image behält seine Deps (`--no-dev`); `task run/status/stop` unverändert.
+
+**Prüfkommandos**: `uv run ruff check .`; `uv run ruff format --check .`;
+`uv run mypy`; `cd web && npm run lint`; `npx prettier --check .` (falls
+verdrahtet); `task test`; `task build`; `grep -n "no-dev" Dockerfile`.
+
+**Entscheidungen im Plan** (für Reviewer):
+- mypy: `strict = true` für `server/` + `tests/`; dokumentierter Fallback:
+  strict nur für `server/`, Tests per Override gelockert — falls der
+  Strict-Lauf eine Flut an Findings in Test-Fixtures liefert.
+- ruff: Start-Regelsatz `E,F,I,UP,B` (inkl. Import-Sortierung); einmaliger
+  Normalisierungs-Commit erlaubt. `ruff format --check` als Gate nur nach
+  einmaliger `ruff format`-Normierung (Konsistenz schlägt Churn).
+- prettier (3.8.1 ist installiert, aber ungenutzt — kein Config, kein
+  Script): Entweder verdrahten (`.prettierrc` mit `singleQuote`,
+  `format`/`format:check`-Scripts, `--check` als Gate, einmalige
+  Normierung) oder entfernen. Planung tendiert zu **verdrahten**
+  (Formatierungs-Gate, N07); Reviewer entscheiden.
+- eslint: angular-eslint 22.x (Kompatibilität zu Angular 22.3.4),
+  Flat-Config, recommended + template-recommended; eslint explizit als
+  Dev-Dep (Peer von angular-eslint).
+- Kein separates `tsc --noEmit`: `ng build` prüft Typen inkl. Templates
+  (`strictTemplates` bereits an) — der Build ist das Typprüfungs-Gate;
+  eslint deckt die Specs ab. (Reviewer können `tsc --noEmit` als zusätzliches
+  billiges Gate fordern.)
+- Gate-Reihenfolge in `task test`: billigster Check zuerst
+  (ruff → mypy → pytest → eslint → build → Playwright); `|| exit 1` je Gate.
+
+**Teilaufgaben**:
+- B06.1 Python: Dev-Deps + Config + uv.lock + Erstlauf + Fixes (+ einmalige
+  ruff-format-Normierung, falls Gate übernommen).
+- B06.2 Frontend: eslint-Config + Deps + Script (+ prettier-Entscheidung) +
+  Fixes.
+- B06.3 Wiring: task-test-Gates + `task test` grün + `task build`-Check +
+  ANFORDERUNGEN §S4-Sync + STATUS.
+
+**Planreview**: ausstehend (zwei kritische Reviewer parallel).
 
 ### C01 · Simulator hinter dem Gerätevertrag — wechselnder Status, reproduzierbarer Abbruch, Modus-Kennzeichnung — GEPRÜFT (Rev 2)
 
