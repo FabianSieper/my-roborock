@@ -27,7 +27,8 @@ lint.select = ["E", "F", "I", "UP", "B"]
 lint.flake8-bugbear.extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.mypy]
-# Strict für den gesamten Bestand (server + tests); ein Fallback nur auf
-# server/ ist nötig, falls die Tests strengen Typisierungen nicht halten.
+# Strict für den gesamten Bestand (server + tests + Root-Conftest); ein
+# Fallback nur auf server/ ist nötig, falls die Tests strengen Typisierungen
+# nicht halten.
 strict = true
-files = ["server", "tests"]
+files = ["server", "tests", "conftest.py"]

@@ -22,9 +22,10 @@
  committed (`73ab4aa` B06.1, `aa8b798` B06.2, `538682f` B06.3); `task test`
   grün mit allen Gates (ruff check → format --check → mypy strict → pytest 20
   → lock-aware npm ci → eslint → build → prettier --check → Playwright 52).
-  **Abschlussreview läuft** (zwei kritische Subagenten parallel); `task build`
-  (Docker) durch — Image gebaut, `--no-dev` belegt (Dockerfile Z. 21). Danach:
-  Urteile eintragen, Befunde ggf. beheben, B06 → GEPRÜFT.
+  **Abschlussreview**: R1 **FREIGABE (eng)**, F1/F2 adoptiert + gefixt
+  (typescript-eslint direkt gepinnt, conftest.py im mypy-Scope); `task build`
+  durch — Image gebaut, `--no-dev` belegt (Dockerfile Z. 21). R2 läuft.
+  Danach: R2-Urteil eintragen, ggf. Befunde beheben, B06 → GEPRÜFT.
 - **C01 abgeschlossen — GEPRÜFT**: C01.1 (`137377f`), C01.2 (`2afa31f`),
   C01.3 (`79a8685`). Abschlussreview R1 **ÄNDERN (eng)** + R2 **FREIGABE**
   (Bedingung: Zähler + veraltete Übergabe beim Abschluss korrigieren).
@@ -72,7 +73,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| B06 | AKTIV | Coding-Standards-Werkzeuge verankern (N07/S4): ruff (+mypy) für Python, eslint für Angular; `task test` führt Lint + Typprüfung aus. Akzeptanz: `task test` grün mit Lint-Schritt; Bestand zeigt keine neuen Fehler (oder Fehler zuerst beheben). — Plan Rev 2 FREIGEGEBEN (`0d4b32b`); Umsetzung committed (`73ab4aa`/`aa8b798`/`538682f`): ruff+mypy verankert, eslint+prettier verdrahtet, Gates verdrahtet. `task test` grün (ruff/format/mypy/pytest 20/eslint/build/prettier/Playwright 52); `task build` grün; Akzeptanzfall 3 (`--no-dev` via Dockerfile Z. 21) belegt. **Abschlussreview läuft** (zwei kritische Subagenten parallel); danach Urteile eintragen → GEPRÜFT. |
+| B06 | AKTIV | Coding-Standards-Werkzeuge verankern (N07/S4): ruff (+mypy) für Python, eslint für Angular; `task test` führt Lint + Typprüfung aus. Akzeptanz: `task test` grün mit Lint-Schritt; Bestand zeigt keine neuen Fehler (oder Fehler zuerst beheben). — Plan Rev 2 FREIGEGEBEN (`0d4b32b`); Umsetzung committed (`73ab4aa`/`aa8b798`/`538682f`): ruff+mypy verankert, eslint+prettier verdrahtet, Gates verdrahtet. `task test` grün (ruff/format/mypy/pytest 20/eslint/build/prettier/Playwright 52); `task build` grün; Akzeptanzfall 3 (`--no-dev` via Dockerfile Z. 21) belegt. Abschlussreview: R1 **FREIGABE (eng)** (F1/F2 adoptiert + gefixt: typescript-eslint direkt gepinnt, conftest.py im mypy-Scope); R2 läuft. Danach → GEPRÜFT. |
 | C01 | GEPRÜFT | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — C01.1 (137377f), C01.2 (2afa31f), C01.3 (79a8685); Abschlussreview R1 ÄNDERN (eng) + R2 FREIGABE (Bedingung), alle Befunde umgesetzt (57576d2); `task test` 66 passed. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
@@ -234,16 +235,18 @@ Korrekturen oben adopted; **FREIGEGEBEN ohne Vollreview**.
 - B06.1 (`73ab4aa`): ruff 0.17.8 + mypy 2.5.0 gepinnt; `[tool.ruff]`
   lint.select = E,F,I,UP,B + `extend-immutable-calls = ["fastapi.Depends"]`
   (B008-Falsch-Positiv, kommentiert); `[tool.mypy]` strict=true,
-  `files=["server","tests"]` (Fallback nicht nötig — strict läuft).
+  `files=["server","tests"]` (Fallback nicht nötig — strict läuft);
+  R1-F2-Nachtrag: `conftest.py` im Scope (7 Dateien).
   `RobotState` → `StrEnum` (UP042); Return-Annotationen
   `RobotStatusResponse | JSONResponse` / `FileResponse | JSONResponse`;
   `response_model=None` bei `spa_or_asset` (FastAPI-Annotation); Test-
   Funktionen typisiert; einmalige Format-Normierung (7 Dateien).
 - B06.2 (`aa8b798`): angular-eslint 22.9.0 + eslint 10.17.0 exakt
-  gepinnt; `eslint.config.js` Flat-Config (tsRecommended +
-  templateRecommended, files-Patterns explizit gesetzt, da premade
-  Configs kein `files` tragen — sonst kippt eslint.config.js selbst auf
-  den Template-Parser); `lint`/`format`/`format:check`-Scripts;
+  gepinnt; R1-F1-Nachtrag: typescript-eslint 8.79.0 zusätzlich direkt als
+  Dev-Dep gepinnt (war transitiv; npm deduped auf eine Kopie).
+  `eslint.config.js` Flat-Config (tsRecommended + templateRecommended,
+  files-Patterns explizit gesetzt, da premade Configs kein `files` tragen
+  — sonst kippt eslint.config.js selbst auf den Template-Parser); `lint`/`format`/`format:check`-Scripts;
   `.prettierignore`; einmalige Prettier-Normierung (20 Dateien, nur
   Formatierung — Build + 52 Playwright danach grün).
 - B06.3 (`538682f`): `task test` verdrahtet (Reihenfolge wie Akzeptanz-
@@ -265,8 +268,15 @@ Korrekturen oben adopted; **FREIGEGEBEN ohne Vollreview**.
   unverändert. Staleness-Zweig der npm-ci-Bedingung manuell geprüft:
   `package-lock.json -nt node_modules/.package-lock.json` → ZUEFF,
   `npm ci` läuft dann.
-- **Abschlussreview**: zwei kritische Subagenten parallel laufen
-  (R1: Code gegen Akzeptanz + §S; R2: Frisch-Klon/Lock/Röbenheit).
+- **Abschlussreview R1 (2026-12-30)**: **FREIGABE (eng)** — Reviewer fuhr
+  alle Gates selbst erneut; StrEnum ohne semantische Tragweite (Belege:
+  `str()`-Diff, Equality, Pydantic-JSON); D00-Normierung nur Umbrüche;
+  Doku wortweise synchron; Image-Beleg `--no-dev` (kein node/pytest im
+  Image). Befunde adoptiert: **F1** typescript-eslint war transitiv — jetzt
+  direkt als Dev-Dep `8.79.0` gepinnt (npm deduped: eine Kopie, angular-eslint
+  nutzt dieselbe); **F2** `conftest.py` in mypy-`files` ergänzt (7 Dateien,
+  strict grün). Fix-Commit separat; kein erneuter Vollreview nötig (R1-Bedingung).
+- **Abschlussreview R2**: läuft (Frisch-Klon/Lock-Awareness/Gate-Robustheit).
 
 ### D01.1 · F01 „Veraltete Werte sichtbar machen" (Veraltet-Banner) — ENTWURF (Plant, Review folgt nach B06)
 

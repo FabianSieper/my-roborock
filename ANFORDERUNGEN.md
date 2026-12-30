@@ -165,7 +165,7 @@ Befunde mit Stelle, Gegenbeispiel und Schweregrad.
   STATUS.md stehen.
 - **Belegter Stand 2026-12-30 (B06 gelandet)**: Angular strict + Templates
   sind durch den Build erzwungen; Python hat ruff (`E,F,I,UP,B` + Format-Gate)
-  und mypy strict (`server/` + `tests/`); Angular hat eslint
+  und mypy strict (`server/` + `tests/` + Root-`conftest.py`); Angular hat eslint
   (angular-eslint 22.9.0, recommended + template-recommended) und prettier.
   Alle Gates laufen fail-fast in `task test` (Reihenfolge: ruff check →
   ruff format --check → mypy → pytest → lock-aware npm ci → eslint → build →
