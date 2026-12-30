@@ -15,12 +15,12 @@
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: C01.1-Umsetzung (TDD: `tests/test_robot.py` zuerst, dann
-  `server/robot.py` + `/api/status` + compose.yaml). Danach C01.2 UI-Entwurf +
-  zwei UI-Reviewer.
+- Nächste Aktion: C01.2 UI-Entwurf (Statuskarte, Badge-Platzierung nach B01a,
+  Banner-Koexistenz) → zwei UI-Reviewer parallel → Implementierung +
+  Playwright robot.spec.ts + Munim/Safari-Durchlauf. Danach C01.3.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: B05-Korrekturen (README, playwright.config.ts,
-  Taskfile.yml, STATUS.md) — Commit folgt. Nächster Test: C01-Planreview.
+- Letzter stabiler Stand: C01.1 Backend (137377f, committed + gepusht,
+  Arbeitsbaum sauber). Nächster Test: C01.2 UI-Entwurf + UI-Review.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -40,7 +40,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2: beide Planreviewer ÄNDERN, alle Befunde übernommen); C01.1 Backend in Umsetzung. |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2); C01.1 Backend fertig (137377f, pytest 18/18); C01.2 UI-Entwurf als Nächstes. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
@@ -207,7 +207,9 @@ Vollreview implementationfreigabefähig):
 - Kein Befund verworfen; Rev 2 übernimmt die Korrekturen wörtlich. Beide Reviewer
   stufen den Stand nach Übernahme als ohne Vollreview implementationfreigabefähig ein.
 
-**Status**: **GEPRÜFT (Rev 2)** — Umsetzung C01.1 (TDD).
+**Status**: **GEPRÜFT (Rev 2)** — C01.1 Backend fertig (137377f, pytest 18/18,
+Muster 200×4/503/200 live belegt, `device`-Startup-Fehler live); C01.2 UI-Entwurf
+als Nächstes.
 
 ### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 
@@ -1475,3 +1477,39 @@ Nach F1-Korrektur ohne Vollreview freigabefähig.
   dort E2E_BASE_URL-Handling prüfen).
 
 **Urteil**: Alle Befunde überführt, Regressionen grün → **B05 GEPRÜFT**.
+
+### C01.1-Prüfprotokoll (2026-12-30, Backend-Umsetzung TDD)
+
+**TDD-Belege**:
+- Rot: `tests/test_robot.py` zuerst geschrieben → `ImportError: cannot import
+  name 'build_provider' from 'server.app'` (erwarteter Grund: Implementierung
+  fehlt).
+- Grün nach Implementierung: `uv run pytest -q` → **18/18** (Health 4 +
+  Robot 14; der einzige Zwischenschritt war der Clamp-Lauf, der in den
+  Default-Abbruch lief → Test nutzt jetzt `interrupt_every=0`, Semantik
+  dokumentiert in `robot.py`).
+- Live-Muster (frischer Provider, 6 Aufrufe): `[(200, cleaning), (200,
+  returning_home), (200, charging), (200, idle), (503, robot_unreachable),
+  (200, cleaning)]` — exakt das Akzeptanzmuster.
+- `device`-Startup-Fehler live: `ROBOROCK_MODE=device uv run python -c
+  "import server.app"` → `RuntimeError: ROBOROCK_MODE=device ist bekannt,
+  folgt aber mit C02 (reales Gerät).` (fail fast beim Import, kein Fallback).
+- Leitplanke: `/api/status` besteht den geteilten Socket-Block-Test
+  (`outgoing_sockets_blocked` jetzt in `conftest.py` für Health + Robot
+  geteilt) — kein Cloud-Connect zur Laufzeit.
+
+**Umgesetzte Dateien**: `server/robot.py` (Vertrag + SimulatedRobot),
+`server/app.py` (`/api/status`, `resolve_mode`, `build_provider`,
+Dependency-Override-Punkt `get_provider`), `conftest.py` (Fixture-Teilung),
+`tests/test_robot.py` (14 Fälle), `tests/test_health.py` (Fixture entfernt),
+`compose.yaml` (`ROBOROCK_MODE` + `ROBOROCK_SIMULATOR_INTERRUPT_EVERY`
+verdrahtet).
+
+**Offene Punkte**: kein Lint-/Type-Checker im Repo konfiguriert (nur pytest) —
+bewusst offener Punkt, beim ersten Infra-Schritt nachziehen; `.env`
+(ROBOROCK_USER/PASS) bleibt in C01 bewusst ungelesen (Lücke für C02, im
+README-Modus-Abschnitt zu markieren — C01.3).
+
+**Commit**: `137377f` (committed + gepusht).
+
+**Nächste Aktion**: C01.2 UI-Entwurf → zwei UI-Reviewer parallel.
