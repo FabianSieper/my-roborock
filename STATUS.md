@@ -3,13 +3,12 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B01a — UI-Gesamtentwurf (AKTIV). Entwurf `docs/ui-entwurf.md` geschrieben
-  (Start/Karte/Einstellungen, Smartphone + Desktop, Abläufe A1–A9, abgeleitete Tests).
-- Nächste Aktion: zwei kritische UI/UX-Subagenten parallel auf den Entwurf; Befunde bewerten →
-  Freigabe oder Überarbeitung → dann Umsetzung in B02 (Angular) mit Playwright-Suite und
-  Munim/Safari-Durchlauf.
+- Aktive Aufgabe: B01a — UI-Gesamtentwurf (AKTIV). Entwurf `docs/ui-entwurf.md` Revision 2:
+  beide UI-Reviewer (je ÄNDERN, alle Befunde übernommen) → Re-Review der geänderten Abschnitte.
+- Nächste Aktion: Re-Review-Urteile abwarten → bei FREIGABE B01a auf GEPRÜFT; dann Umsetzung in
+  B02 (Angular) mit Playwright-Suite und Munim/Safari-Durchlauf.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 67a5fc1 (B01 GEPRÜFT). Uncommitet: docs/ui-entwurf.md + STATUS-Aktualisierung. Nächster Test: UI-Review-Urteile.
+- Letzter stabiler Stand: Commit bf0ca74 (Entwurfsstand Rev 1). Uncommitet: Revision 2 + STATUS. Nächster Test: Re-Review-Urteile.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -380,6 +379,48 @@ Urteil je Reviewer in STATUS.md. Umsetzung (B02ff.) bringt Playwright-Suite + Mu
 **Entwurfsstand**: 2026-12-30 — `docs/ui-entwurf.md` geschrieben (Globales Farbschema/Navigation,
 Start-/Karten-/Einstellungen-Ansatz, 9 Bedienabläufe A1–A9, 7 abgeleitete Tests, offene Punkte).
 UI-Review: zwei Subagenten laufen parallel.
+
+**UI-Review 1** (frischer kritischer UI/UX-Subagent, nur lesend): Urteil **ÄNDERN** — sieben
+Befunde, keiner erzwingt Neuaufbau:
+- B1: Fortsetzen fehlt als Ablauf/Ansicht/Test (F03 „pausieren **und fortsetzen**") → Skizze
+  Run/Pause-Zustand + A2b + Test ergänzen. → übernommen.
+- B2: Saug-/Wasser-Semantik widersprüchlich (A7 „nächster Auftrag" vs. §5 „sofort") →
+  Semantik trennen: Auftragsparameter lokal bis Start, Geräteeinstellungen sofort; Test zählt
+  Befehle je Zustand. → übernommen.
+- B3: Banner-Farben ohne Text/Hintergrund-Paare; Kontrast nachgerechnet (bestätigt: Warnung
+  3,2:1, Erfolg 3,3:1 auf Weiß < 4,5:1) → Paare definieren; „Sim."-Badge → Volltext + Outline.
+  → übernommen.
+- B4: „Reinigung starten" sagt keinen Umfang → Label „Ganze Wohnung reinigen" + Test
+  (Start ohne Raum-IDs vs. Karte mit IDs). → übernommen.
+- B5: Karten-Skizze zeigt Namen, Text sagt IDs → Skizze auf IDs/Platzhalter. → übernommen.
+- B6: Tastaturbedienung fehlt → Fokus-Ring, Tab-Reihenfolge, Escape + Playwright-Test.
+  → übernommen.
+- B7: Zoom-Koordinaten-Test und A5-Auswahl-Erhalt-Test fehlen → ergänzt. → übernommen.
+
+**UI-Review 2** (zweiter kritischer UI/UX-Subagent nach Zwei-Reviewer-Regel, frischer Kontext,
+nur lesend): Urteil **ÄNDERN** — vier substanzielle Befunde + Minor-Korrekturen:
+- R2-1: Settings-Zeilenmuster inkonsistent (Status-only/Hinweis/Runtime-Bits undefiniert,
+  F27 fehlt, Gruppe 3 zu dicht) → drei Zeilen-Varianten + Hide-Policy für fehlende runtime-Bits
+  + F27 eigene Zeile + Gruppen-Split („Gerät & Sicherheit" / „Komfort & Sensorik").
+  → übernommen.
+- R2-2: Banner-Überlappung undefiniert (Offline + Veraltet), Idle-Staleness offen,
+  Desktop-Badge-Position fehlt → Priorität Offline > Veraltet, Veraltet auch bei idle,
+  Badge = Modus-Kennzeichnung mit Position in beiden Viewports. → übernommen.
+- R2-3: §6-Tabelle 5-Spalten-Header vs. 6 Zellen; A7 ohne Befehl; „gilt ab nächstem Auftrag"
+  unbelegt → Header auf 6 Spalten, A7 = Auftragsparameter (kein Befehl, Gerätetest-Offenpunkt).
+  → übernommen (gemeinsam mit R1-B2: Semantik §3b in zwei Klassen).
+- R2-4: Tastaturbedienung fehlt (deckt sich mit R1-B6) → §2b: Tab-Reihenfolge, focus-visible,
+  Escape, Raum-Keyboard-Alternative unter der Karte. → übernommen.
+- Minor: F09-Kombinationen als offener Punkt; F31-Wortlaut „Lücke" (nicht unklar); F29
+  erscheint nicht (Modellbeleg); F31-Hinweis in Gruppe 7; A5-Banner nennt IDs; F26
+  „falls runtime-Bit". → alle übernommen.
+- Fehlende Ansicht: Einstellungen-Skizze (Smartphone + Desktop) → nachgereicht.
+
+**Überarbeitung**: `docs/ui-entwurf.md` auf Revision 2 gehoben (§2/§2b Banner-Priorität +
+Tastatur, §3 Idle/Run/Pause-Skizzen + „Ganze Wohnung reinigen" + Semantik §3b, §4 IDs +
+Keyboard-Alternative, §5 Zeilen-Varianten/Policy/Gruppen-Split/F27 + Skizzen, §6 6-Spalten-
+Tabelle + A2b/A7/A10, §7 Tests 1–14, §8 offene Punkte). Re-Review der geänderten Abschnitte
+läuft (beide Reviewer als Fortsetzung).
 
 ## Entscheidungen und Quellen
 

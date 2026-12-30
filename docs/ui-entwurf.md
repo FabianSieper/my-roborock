@@ -1,88 +1,147 @@
 # Roborock Local · UI-Gesamtentwurf (B01a, vor erstem UI-Code)
 
-Entwurfsstand: 2026-12-30. Kein Produktivcode; nur Entwurf. Ziel: erste Gesamtabsicht der
-App für Smartphone und Desktop plus Bedienabläufe, daraus Ableitung der Abnahmetests.
-Grundlage: Funktionsmatrix F01–F34 (STATUS.md), belegte Gerätefähigkeiten (docs/funktionen.md),
-Leitplanken (AGENTS.md).
+Entwurfsstand: 2026-12-30, Revision 2 (nach UI-Review 1 + 2, je ÄNDERN; alle Befunde
+übernommen). Kein Produktivcode; nur Entwurf. Ziel: erste Gesamtabsicht der App für
+Smartphone und Desktop plus Bedienabläufe, daraus Ableitung der Abnahmetests.
+Grundlage: Funktionsmatrix F01–F34 (STATUS.md), belegte Gerätefähigkeiten
+(docs/funktionen.md), Leitplanken (AGENTS.md).
 
 ## 1. Nutzerziel und Rahmen
 
 Fabian steuert seinen Qrevo Pro vom Handy oder Desktop im LAN: Status sehen, Reinigung
-starten/pausieren/stoppen, gezielt Räume reinigen, Gerät einstellen. Deutsche Oberfläche,
-keine Cloud zur Laufzeit. Der Simulator wird jederzeit sichtbar gekennzeichnet (C01).
+starten/pausieren/fortsetzen/stoppen, gezielt Räume reinigen, Gerät einstellen. Deutsche
+Oberfläche, keine Cloud zur Laufzeit. Der Simulator wird jederzeit sichtbar gekennzeichnet
+(C01).
 
 **Ehrliche Grenzen des Entwurfs** (was noch nicht belegbar ist):
 - Raum-Namen kommen aus der Cloud (`rooms.py`) → Karte zeigt zuerst Raum-IDs; Namen erst wenn
   Weg geklärt (offener Punkt, keine Erfindung).
 - Kartenweg offen (C03): Karte kann zunächst ohne echte Karte erscheinen (Platzhalter mit
   Räumeliste als Fallback-Entwurf).
-- Dock-Funktionen (F14–F17) nur bei tatsächlich vorhandenem Dock-Typ (runtime) → Bereich
-  wird erst eingeblendet, wenn der Status es belegt.
-- F28 Routinen = Cloud-LÜCKE; F30/F31 unklar → erscheinen als „verfügbar nach Gerätetest"-Hinweis,
-  nicht als aktiver Schalter.
+- Dock-Funktionen (F14–F17) nur bei tatsächlich vorhandenem Dock-Typ (runtime) → Zeilen werden
+  erst gerendert, wenn der Status es belegt (Policy §5).
+- F28 Routinen = Cloud-LÜCKE; F30 Zeitplan = LÜCKE/unklar; F31 Mop-Lifting = LÜCKE (automatisch,
+  kein lokaler Befehl) → Hinweis-Zeilen, keine toten Schalter.
+- F29 Hindernisfotos = nicht unterstützt (Modellbeleg `device_features.py:738-745`) → erscheint
+  nirgends.
 
 ## 2. Globale Gestaltung
 
 - **Sprache:** Deutsch. **Schrift:** System-Font-Stack. Größen: Titel 20 px, Fließtext 15–16 px,
   Labels 13 px. **Kontrast:** Text `#1a1d21` auf `#ffffff`/`#f7f8fa` (WCAG-AA), Sekundärtext
-  `#5b6472`.
-- **Farben:** Akzent Blau `#2563eb` (Hauptaktionen), Erfolg `#16a34a`, Warnung `#d97706`
-  (veraltete Daten, Verbindung), Fehler `#dc2626`. Kein Rot für normale Zustände.
+  `#5b6472` (≈ 6:1).
+- **Farben:** Akzent Blau `#2563eb` (≈ 5,1:1, Hauptaktionen). Zustände als **Hintergrund-/Text-Paare**
+  (rechnerisch geprüft, beide ≥ 4,5:1):
+  - Erfolg: BG `#dcfce7`, Text `#166534`.
+  - Warnung/Veraltet: BG `#fef3c7`, Text `#92400e`.
+  - Offline: BG `#e5e7eb`, Text `#374151`.
+  - Fehler: BG `#fee2e2`, Text `#991b1b`.
 - **Abstände:** Basis-Gutter 16 px (Smartphone), 24 px (Desktop). Karten mit 12 px Radius,
   1 px Rahmen `#e4e7ec`. Touch-Ziele ≥ 44 × 44 px.
 - **Navigation Smartphone:** Bottom-Tab-Leiste mit drei Tabs **Start · Karte · Einstellungen**
-  (Icon + Label, aktiver Tab in Akzentfarbe). **Desktop:** linke Seitenleiste mit denselben
-  drei Einträgen + App-Titel „Roborock Local".
-- **Zustandsbanner (global, oben unter der Titelzeile):**
-  - `Offline` (grau): „Keine Verbindung zum Roboter — letzter bekannter Stand: HH:MM".
-  - `Veraltet` (amber): Daten älter als 60 s während laufendem Auftrag (F01/F13).
-  - `Simulator` (blau, diskret): Badge rechts neben dem Titel, nur im Simulator-Modus (C01).
+  (Icon + Label, aktiver Tab in Akzentfarbe). **Desktop:** linke Seitenleiste (220 px) mit
+  denselben drei Einträgen + App-Titel „Roborock Local".
+- **Zustandsbanner (oben unter der Titelzeile, genau eines gleichzeitig):**
+  - Priorität: `Offline` > `Veraltet`.
+  - `Offline` (BG `#e5e7eb`): „Keine Verbindung zum Roboter — letzter bekannter Stand: HH:MM".
+  - `Veraltet` (BG `#fef3c7`): Daten älter als 60 s — **auch bei idle** (Matrix F01 verlangt
+    „Veraltete Werte sichtbar machen" allgemein; bei idle ist der Wert trotzdem ehrlich zu
+    datieren, der Timestamp in der Statuskarte bleibt zusätzlich).
+  - `Simulator`-Badge ist **kein Banner**, sondern Modus-Kennzeichnung: Volltext „Simulator",
+    grauer Outline-Badge (nicht akzentfarben, wirkt nicht klickbar). Smartphone: rechts in der
+    Titelzeile. Desktop: unter dem App-Titel in der Seitenleiste. Nur im Simulator-Modus
+    sichtbar (C01).
 - **Rückmeldung je Befehl:** Button geht in `_ busy`-Zustand (Label „Startet…", disabled —
   verhindert Doppelklick/Auftragsdoppelung, F02), danach Erfolgs-Banner („Reinigung gestartet")
   oder Fehler-Banner mit Klartext + „Erneut versuchen". Keine stille Erfolgsmeldung.
 
+### 2b. Tastaturbedienung (Pflicht, beide Viewports)
+
+- **Tab-Reihenfolge:** Navigation → Statuskarte (nur lesbar) → Primäraktion → Sekundäraktionen →
+  Picker/Slider → „Räume reinigen"-Link. Keine verwirrenden Sprünge.
+- **Fokus sichtbar:** `focus-visible`-Ring 2 px in Akzentfarbe `#2563eb`, Offset 2 px — auf
+  jedem fokussierbaren Element (Buttons, Tabs, Segment-Picker, Slider, Raum-Elemente).
+- **Bestätigungen (A3 „Wirklich stoppen?"):** Bestätigung ist ein inline-Dialog mit Fokus
+  hinein; **Escape** verwirft sie ohne Befehl; Enter bestätigt.
+- **Karte per Tastatur:** SVG-Flächen sind nicht fokussierbar → Liste der Räume **unter der
+  Karte** ist die Keyboard-Alternative (Buttons, Tab/Enter/Space schalten Auswahl, identischer
+  Auswahlzähler). Mouse/Touch bleibt direkt auf der Karte.
+
 ## 3. Ansicht „Start" (Hauptansicht)
 
-### Smartphone (390 × 844, Hochformat)
+### Smartphone im Zustand Idle (390 × 844, Hochformat)
 
 ```
 ┌───────────────────────────────┐
-│ Roborock Local        [Sim.]  │  Titelzeile + Simulations-Badge
+│ Roborock Local    [Simulator] │  Titelzeile + grauer Outline-Badge
 ├───────────────────────────────┤
 │ ┌───────────────────────────┐ │
 │ │  ● Basis · Geladen   🔋87%│ │  Statuskarte
 │ │  Stand: vor 3 s           │ │  Aktualität (F01)
 │ └───────────────────────────┘ │
 │ ┌───────────────────────────┐ │
-│ │      Reinigung starten     │ │  Primäraktion, vollbreite
-│ │      (48 px hoch)          │ │  Button
-│ └───────────────────────────┘ │
-│  [Zur Basis]     [Stopp]      │  Sekundäraktionen (nur bei Auftrag)
+│ │  Ganze Wohnung reinigen    │ │  Primäraktion, vollbreite, 48 px.
+│ │                           │ │  Label nennt den Umfang (B4):
+│ └───────────────────────────┘ │  ohne Raumauftrag.
 │ ┌───────────────────────────┐ │
 │ │ Saugleistung              │ │  Segment-Picker, nur belegte Stufen
-│ │ [Leise][Normal][Turbo][Max]│
-│ │ Wasserfluss  ○ ──●── ○     │  Slider 0–100 % (F09)
+│ │ [Leise][Normal][Turbo][Max]│  (F08;Auftragsparameter, §3b)
+│ │ Wasserfluss  ○ ──●── ○     │  Slider 0–100 % (F09; Auftragsparameter)
 │ └───────────────────────────┘ │
-│        Räume reinigen →       │  Link zur Karte
+│        Räume reinigen →       │  Link zur Karte (gezielter Umfang)
+└───────────────────────────────┘
+```
+
+### Smartphone im Zustand „Reinigt" bzw. „Pausiert" (B1)
+
+```
+┌───────────────────────────────┐
+│ ┌───────────────────────────┐ │
+│ │  ● Reinigt Küche     🔋74%│ │  Statuskarte: Tätigkeit + Raum(-ID)
+│ │  Stand: vor 2 s · 14 min  │ │  Laufzeit + Aktualität
+│ └───────────────────────────┘ │
+│ ┌───────────────────────────┐ │
+│ │        Fortsetzen          │ │  Reinigt:  Primär = „Pausieren"
+│ │        (Pausiert: Fortsetzen│  Pausiert: Primär = „Fortsetzen"
+│ └───────────────────────────┘ │  (beide 48 px, je ein Befehl)
+│  [Stopp]         [Zur Basis]  │  Sekundäraktionen
+│ ┌───────────────────────────┐ │
+│ │ Saugstufe aktiv: Normal   │ │  Picker zeigt die aktive Stufe;
+│ │ [Leise][Normal▮][Turbo][Max]│  Wechsel wirkt ab dem NÄCHSTEN Auftrag
+│ └───────────────────────────┘ │  (§3b; kein Sofort-Befehl)
 └───────────────────────────────┘
 ```
 
 ### Desktop (1280 × 800)
 
-Seitenleiste links (220 px, drei Nav-Einträge + Titel). Rechts: Startansicht als zweispaltige
-Karte — links Statuskarte (größer, Batterie als Balken), rechts Spalte mit Primäraktion,
-Saugleistung/Wasser, „Räume reinigen". Gleiche Inhalte, gleiche Reihenfolge wie Smartphone;
-nur Breite/Navigation ändert sich.
+Seitenleiste links (220 px: App-Titel, darunter ggf. „Simulator"-Badge, drei Nav-Einträge).
+Rechts: Startansicht als zweispaltige Karte — links Statuskarte (größer, Batterie als Balken),
+rechts Spalte mit Primäraktion, Saugleistung/Wasser, „Räume reinigen". Gleiche Inhalte und
+Reihenfolge wie Smartphone; nur Breite/Navigation ändern sich.
 
 ### Zustände der Statuskarte (F01)
 
 | Zustand | Anzeige |
 |---|---|
 | Geladen/an Basis | „Basis · Geladen" + Battery-Prozent |
-| Reinigt | „Reinigt {Raum}" + verstrichene Zeit |
-| Pausiert | „Pausiert" + Fortsetzen-Button prominent |
+| Reinigt | „Reinigt {Raum-ID}" + verstrichene Zeit |
+| Pausiert | „Pausiert" + Fortsetzen als Primärbutton |
 | Dockt (Rückfahrt) | „Dockt…" — bewusst eigener Zustand (F04) |
+| Gedockt | „Basis · Geladen" (erst nach Bestätigung am Gerät) |
 | Verbindung verloren | Statuskarte ausgegraut, Banner `Offline`, letzter Stand sichtbar |
+
+### 3b. Semantik der Einstellungen (B2/R2-3: eine Semantik, keine Widersprüche)
+
+Zwei Klassen, klar getrennt:
+1. **Auftragsparameter** (Saugleistung F08, Wasserfluss F09, Durchgänge F10, Routenart F11,
+   Modus F12, benutzerdefinierter Modus F27): lokale Auswahl, **wird mit dem Start-Befehl
+   übertragen** (F08: „übertragen und wirksame Einstellung prüfen"). Wechsel im Idle sendet
+   **keinen** Befehl; Wechsel während eines Auftrags ändert den laufenden Auftrag **nicht**
+   (wirkt ab dem nächsten Start). Ob das Gerät die Stufe beim Start exakt übernimmt, ist
+   Gerätetest-Offener Punkt (F08-Abnahme) — keine Behauptung vorab.
+2. **Geräte-/Dock-Einstellungen** (Lautstärke F20, LED F25, Kindersicherung F18, DND F19,
+   Kollisionsvermeidung F24, Wischtrocknung/Wäsche/Staubentleerung F14–F17, Timer F26):
+   **sofortiger Befehl** mit busy-Zustand und Bestätigung wie §2.
 
 ## 4. Ansicht „Karte"
 
@@ -90,73 +149,151 @@ nur Breite/Navigation ändert sich.
 ┌───────────────────────────────┐
 │ Karte                 [+][−]  │  Zoom-Buttons oben rechts
 │ ┌───────────────────────────┐ │
-│ │   (SVG-Karte mit          │ │  Räume als Flächen, IDs als Label
-│ │   Raumflächen)            │ │  Auswahl = Akzent-Rahmen + Häkchen
-│ │  ▓ Küche   ▓ Flur         │ │
-│ │  ░ Schlaf  ░ Bad          │ │
+│ │   (SVG-Karte mit          │ │  Räume als Flächen; Label = Raum-ID
+│ │    Raumflächen)           │ │  (Namenweg/Cloud offen → IDs, R2-B5);
+│ │  ▓ 101   ▓ 102            │ │  Auswahl = Akzent-Rahmen + Häkchen
+│ │  ░ 103   ░ 104            │ │
 │ └───────────────────────────┘ │
 │ 2 Räume ausgewählt            │  Auswahlzähler
 │ [      Reinigen (2)      ]    │  Primäraktion; 0 ausgewählt →
 │                               │  disabled + Hinweis „Raum antippen"
+│ ┌───────────────────────────┐ │
+│ │ Keyboard-Alternative:     │ │  Räumeliste (Buttons) für Tab/Enter;
+│ │ [✓ 101] [ 102] [ 103] …   │ │  identischer Zähler (B6/R2-4)
+│ └───────────────────────────┘ │
 └───────────────────────────────┘
 ```
 
-- Tap auf Raum: umschaltet Auswahl (F06). Mehrfachauswahl erlaubt. Abwahl des letzten Raums
-  deaktiviert „Reinigen" — **niemals stillschweigend ganze Wohnung** (AGENTS-Beispiel).
-- Zoom: Buttons + Mausrad (Desktop), Pinch (Touch); Verschieben per Drag. Koordinaten bleiben
-  korrekt nach Zoom/Verschieben (F07-Vorbedingung für Zonen, Zonen selbst später).
-- Raum-Namen: erst Raum-IDs (Cloud-Weg offen); Legende unter der Karte listet IDs.
+- Tap auf Raum (oder Keyboard-Button): umschaltet Auswahl (F06). Mehrfachauswahl erlaubt.
+  Abwahl des letzten Raums deaktiviert „Reinigen" — **niemals stillschweigend ganze Wohnung**
+  (AGENTS-Beispiel, A6).
+- Zoom: Buttons + Mausrad (Desktop), Pinch (Touch); Verschieben per Drag. Raum-ID unter einem
+  festen Screen-Punkt bleibt nach Zoom/Verschieben dieselbe (Test §7-9; F07-Vorbedingung).
+- Bestätigungstext bei A5 nennt **Raum-IDs** (keine erfundenen Namen): „Reinigung 101, 102
+  gestartet".
 
 ## 5. Ansicht „Einstellungen"
 
-Gruppierte Liste (Disclosure-Gruppen, Smartphone; auf Desktop als Cards):
+**Drei Zeilen-Varianten** (jeder Eintrag hat genau eine):
+- `Steuerung` — Label + Steuerung (Switch/Select/Stepper); sofortiger Befehl (§3b-Klasse 2).
+- `Status-only` — Label + Wert, **kein** Schalter, kein Befehl (F32 Wassernachfüllung,
+  F33 FlexiArm-Verhalten).
+- `Hinweis` — Label + Text „verfügbar nach Gerätetest" bzw. „nicht unterstützt", kein Befehl
+  (F30, F28, F31).
 
-1. **Reinigung** — Saugleistung, Wasserfluss, Durchgänge (F10), Routenart (F11), Modus
-   (Saug/Wisch/Kombi, F12), Schmutzerkennung (F34, falls runtime-Bit).
-2. **Dock** — nur wenn Dock-Typ im Status belegt: Wischtrocknung (F14), Wäsche (F15),
-   Smart-Wash (F16), Staubentleerung (F17), Wassernachfüllung (F32, Status-only).
+**Policy für fehlende runtime-Bits** (F18, F23, F24, F25, F26, F34): Zeile wird **nicht
+gerendert**, wenn das Bit/der Wert im Status fehlt — kein disable-but-visible, kein toter
+Schalter. Dock-Zeilen (F14–F17) analog: nur bei belegtem Dock-Typ.
+
+```
+Smartphone (Einstellungen, gruppierte Listen):      Desktop (gleiche Gruppen als Cards):
+┌───────────────────────────────┐                   ┌───────────────────────────────┐
+│ Reinigung                      │                   │ Reinigung        │ Geräte     │
+│  Saugleistung      [Normal ▾]  │                   │  Saugleistung…   │  Lautstärke│
+│  Wasserfluss          ○─●─○    │                   │  …               │  Kindersic.│
+│  Durchgänge            1 2 3   │                   │                 │  Nicht-St. │
+│  Modus            [Saug ▾]     │                   │ ─────────────── │  Beleucht. │
+│  Eigener Modus (F27)  [Switch] │                   │ Komfort &       │  Kollis.-V.│
+│ ─────────────────────────────  │                   │ Sensorik        │  Kamera    │
+│ Dock (nur wenn Dock-Typ belegt)│                   │  Kollisionsv.   │  FlexiArm* │
+│  Wischtrocknung     [Switch]   │                   │  Kamera         │  Timer     │
+│  Staubentleerung     [Switch]  │                   │  FlexiArm* (Status)          │
+│ ─────────────────────────────  │                   │ ─────────────── │            │
+│ Gerät & Sicherheit             │                   │ Verbrauchsmat.  │ Historie   │
+│  Kindersicherung    [Switch]   │                   │  Filter ▓▓▓░ 58%│  28.12. …  │
+│  Nicht-stören       [Switch]   │                   │  [Zurücksetzen] │  27.12. …  │
+│  Lautstärke           ○───●    │                   │                 │            │
+│  Beleuchtung (LED)   [Switch]  │                   │ Zeitplan & Routinen (Hinweise)│
+│ ─────────────────────────────  │                   │  Zeitplan: Gerätetest offen  │
+│ Komfort & Sensorik             │                   │  Routinen: Cloud-Lücke       │
+│  Kollisionsvermeidung [Switch] │                   │  Mop-Lift: automatisch       │
+│  Kamera (Video)      [Switch]  │                   │                 │            │
+│  FlexiArm (nur Status)         │                   │ * = Status-only/Hinweis      │
+│ ─────────────────────────────  │                   └───────────────────────────────┘
+│ Verbrauchsmaterial              │
+│  Filter ▓▓▓░ 58% [Zurücksetzen] │
+│ ─────────────────────────────  │
+│ Historie                        │
+│  28.12. · 34 min · 41 m²        │
+│ ─────────────────────────────  │
+│ Zeitplan & Routinen (Hinweise)  │
+│  Zeitplan: Gerätetest offen     │
+│  Routinen: Cloud-Lücke          │
+│  Mop-Lift: automatisch          │
+└───────────────────────────────┘
+```
+
+Gruppenzuordnung (max. ~5 Zeilen pro Gruppe, R2-Befund 1):
+1. **Reinigung** — Saugleistung (F08), Wasserfluss (F09), Durchgänge (F10), Modus (F12),
+   eigener Modus Clean-then-Mop/Segment (F27, `Steuerung`), Schmutzerkennung (F34, runtime-Bit).
+2. **Dock** (nur bei belegtem Dock-Typ) — Wischtrocknung (F14), Wäsche (F15), Smart-Wash (F16),
+   Staubentleerung (F17), Wassernachfüllung (F32, `Status-only`).
 3. **Gerät & Sicherheit** — Kindersicherung (F18), Nicht-stören (F19), Lautstärke (F20),
-   Beleuchtung (F25), Kollisionsvermeidung (F24), Kamera (F23, runtime-Bit), FlexiArm-
-   Anzeige (F33, nur Status, kein Befehl), Timer (F26, falls Command-Beleg).
-4. **Verbrauchsmaterial** — Balken je Material + „Zurücksetzen" (F21).
-5. **Historie** — Liste der Aufträge: Datum, Dauer, Fläche (F22).
-6. **Zeitplan & Routinen** — F30/F28 als ehrlicher Hinweis („noch nicht am Gerät belegt"),
-   keine toten Schalter.
-
-Jede Zeile: Label links, aktueller Wert rechts, Steuerung (Switch/Select/Stepper) — Änderung
-geht sofort als Befehl, mit busy-Zustand und Bestätigung wie in §2.
+   Beleuchtung (F25).
+4. **Komfort & Sensorik** — Kollisionsvermeidung (F24), Kamera (F23), FlexiArm (F33,
+   `Status-only`), Timer (F26, runtime-Bit; Commands im Enum belegt `roborock_typing.py:69,139,212`).
+5. **Verbrauchsmaterial** — Balken je Material + „Zurücksetzen" (F21).
+6. **Historie** — Auftragsliste: Datum, Dauer, Fläche (F22).
+7. **Zeitplan & Routinen** — F30 (`Hinweis`), F28 (`Hinweis`, Cloud-Lücke), F31 (`Hinweis`:
+   automatisch, Lücke).
+F29 erscheint nicht (Modellbeleg). F09-Kombinationsprüfung („unzulässige Kombinationen
+verhindern", z. B. Wasser × Modus):combination-Regeln folgen mit der Umsetzung als eigener
+Prüfschritt (offener Punkt, §8).
 
 ## 6. Bedienabläufe (Ausgangszustand → Eingabe → sichtbare Reaktion → Befehl → Rückmeldung)
 
-| # | Ablauf | Befehl | Erfolg | Fehler |
-|---|---|---|---|---|
-| A1 | Idle → „Reinigung starten" tippen | Button „Startet…" disabled | `start` | Banner „Reinigung gestartet", Status „Reinigt …" | Button zurück, Fehler-Banner, kein Statuswechsel |
-| A2 | Reinigt → „Pausieren" | Button „Pausiert…" | `pause` | Status „Pausiert", Fortsetzen prominent | Selbes wie A1 |
-| A3 | Reinigt → „Stopp" | Bestätigung inline („Wirklich stoppen?") | `stop` | Status „Basis · Geladen" | Abbruch ohne Befehl |
-| A4 | Beliebiger Zustand → „Zur Basis" | Button „Dockt…" | `return_dock` | „Rückkehr zur Basis" → danach „Basis · Geladen" (F04: Dockt ≠ Gedockt) | Fehler-Banner |
-| A5 | Karte: 2 Räume wählen → „Reinigen (2)" | Button busy | `start` mit Raum-IDs | Banner „Reinigung {Räume} gestartet" | Auswahl bleibt erhalten |
-| A6 | Karte: letzten Raum abwählen | — | — | Button disabled + „Raum antippen" (kein Befehl) | — |
-| A7 | Saugstufe wählen | sofort | — | Stufe als aktiv markiert, gilt ab nächstem Auftrag | Bei Fehler: Stufe zurück |
-| A8 | Verbindung fällt während A1 aus | — | Banner `Offline`, Statuskarte ausgegraut | Wiederverbindung ohne doppelten Auftrag (F13) | — |
-| A9 | Simulator-Modus | — | Badge „Simulator" sichtbar, alle Aktionen simuliert | Keine echte Befehlsvermutung | — |
+| # | Ablauf | Sichtbare Reaktion | Befehl | Erfolg | Fehler |
+|---|---|---|---|---|---|
+| A1 | Idle → „Ganze Wohnung reinigen" tippen | Button „Startet…" disabled | `start` (ohne Raum-IDs) | Banner „Reinigung gestartet", Status „Reinigt …" | Button zurück, Fehler-Banner, kein Statuswechsel |
+| A2 | Reinigt → „Pausieren" | Button „Pausiert…" | `pause` | Status „Pausiert", Fortsetzen prominent | Wie A1 |
+| A2b | Pausiert → „Fortsetzen" | Button „Fortsetzt…" | `start`/Fortsetzen-Befehl (genau einer) | Status „Reinigt …", Banner | Wie A1; Auswahl/Einstellungen bleiben |
+| A3 | Reinigt → „Stopp" | Inline-Bestätigung („Wirklich stoppen?"), Fokus in Dialog | `stop` (nach Bestätigung) | Status „Basis · Geladen" | Escape/Abbruch ohne Befehl |
+| A4 | Beliebiger Zustand → „Zur Basis" | Button „Dockt…" | `return_dock` | „Rückkehr zur Basis" → „Basis · Geladen" (F04: Dockt ≠ Gedockt) | Fehler-Banner |
+| A5 | Karte: 2 Räume wählen → „Reinigen (2)" | Button busy | `start` **mit Raum-IDs** | Banner „Reinigung 101, 102 gestartet" (IDs, keine Namen); Auswahl bleibt gesetzt | Fehler-Banner; Auswahl bleibt erhalten |
+| A6 | Karte: letzten Raum abwählen | — | — (kein Befehl) | Button disabled + „Raum antippen" | — |
+| A7 | Saugstufe/Wasser/Durchgänge wählen (Idle oder laufend) | Stufe als aktiv markiert; **kein Befehl** (Auftragsparameter, §3b) | — (wird mit A1/A5 übertragen) | Gilt ab nächstem Start; Übernahme am Gerät = Gerätetest (F08) | Bei Geräteablehnung beim Start: Fehler-Banner, Stufe zurück |
+| A8 | Verbindung fällt während A1 aus | Banner `Offline`, Statuskarte ausgegraut | — | Wiederverbindung ohne doppelten Auftrag (F13) | — |
+| A9 | Simulator-Modus | Badge „Simulator" sichtbar (beide Viewports), alle Aktionen simuliert | — | Keine echte Befehlsvermutung | — |
+| A10 | Geräteeinstellung (z. B. Lautstärke) ändern | Slider/Switch busy | sofortiger Befehl (§3b) | Wert bestätigt (Bestätigung am Gerät, F20) | Fehler-Banner, alter Wert zurück |
 
 ## 7. Daraus abgeleitete Abnahmetests (für die Umsetzung)
 
-1. Doppelklick auf „Reinigung starten" löst genau einen Auftrag aus (F02; Test zählt gesendete
-   Befehle).
+1. Doppelklick auf „Ganze Wohnung reinigen" löst genau einen Auftrag aus (F02; Test zählt
+   gesendete Befehle).
 2. Nach Abwahl des letzten Raums ist „Reinigen" disabled und sendet keinen Befehl (A6).
-3. „Zur Basis" unterscheidet „Rückfahrt" und „Gedockt" sichtbar (F04; Test prüft beide Zustände).
-4. Verbindungsausfall während eines Auftrags zeigt Banner + veraltete Standzeit; Wiederverbindung
-   ohne doppelten Auftrag (F13).
-5. Simulator-Badge ist in jedem Modus sichtbar bzw. verborgen konsistent (C01).
+3. „Zur Basis" unterscheidet „Rückfahrt" und „Gedockt" sichtbar (F04; Test prüft beide
+   Zustände).
+4. Verbindungsausfall während eines Auftrags zeigt Banner + veraltete Standzeit;
+   Wiederverbindung ohne doppelten Auftrag (F13).
+5. Simulator-Badge: in beiden Viewports sichtbar/im Simulator-Modus, sonst verborgen; grauer
+   Outline-Look, kein Banner (Testmatrix §7-13).
 6. Touch-Ziele ≥ 44 px und keine überlappenden Buttons im schmalen Viewport (Playwright,
    390 px Breite); Desktop-Viewport 1280 px mit Seitenleiste.
 7. Alle sichtbaren Werte stammen aus dem Geräte-/Simulator-Status; keine erfundenen Felder
-   (Vertragstest wie B01).
+   (Vertragstest wie B01); Karten-Labels/Legende stammen aus dem Raum-Feld des Vertrags.
+8. **Fortsetzen** sendet genau einen Befehl; Status wechselt auf „Reinigt" (A2b, F03).
+9. Saugstufe-Wechsel im Idle sendet 0 Befehle; während eines Auftrags ebenfalls 0 (wirkt ab
+   nächstem Start); der Start-Befehl enthält die gewählte Stufe (A7, F08).
+10. „Ganze Wohnung reinigen" sendet Befehl **ohne** Raum-IDs; „Reinigen (2)" von der Karte
+    sendet Befehl **mit** den gewählten IDs (A1 vs. A5, B4).
+11. Tastatur: Tab erreicht Primäraktion; Enter löst A1 aus; `focus-visible`-Ring sichtbar;
+    ein Raum per Keyboard-Alternative wählbar → Zähler „1 Raum ausgewählt", „Reinigen" aktiv;
+    Escape verwirft die A3-Bestätigung ohne Befehl (B6).
+12. Zoom/Verschieben: Raum-ID unter festem Screen-Punkt bleibt dieselbe (Simulatorkarte, §7-9
+    in §4, F07-Vorbedingung); A5-Erfolg → Auswahl bleibt gesetzt.
+13. Banner-Testmatrix {idle, Auftrag} × {online-frisch, online-alt, offline} → genau ein
+    Banner-Zustand (Offline > Veraltet) + Badge-Konsistenz; Kontrast der vier
+    BG/Text-Paare ≥ 4,5:1 (rechnerisch im Test).
+14. Zeilen-Mapping: Bei simuliertem Status ohne runtime-Bit ist die Zeile nicht gerendert;
+    jede gerenderte Zeile hat genau eine Variante (Steuerung/Status-only/Hinweis);
+    Matrix-F-IDs ↔ gerenderte Zeilen als Mapping-Test.
 
 ## 8. Offene Punkte (ehrlich)
 
 - Kartenweg/Room-Namen: C03 bzw. Cloud-Entscheidung offen → Entwurf zeigt IDs + Fallback.
+- F08-Übernahme der Stufe am Gerät beim Start: Gerätetest offen (A7).
+- F09-Kombinationsregeln („unzulässige Kombinationen verhindern"): eigener Prüfschritt bei
+  Umsetzung; im Entwurf nur Slider/Picker, keine erfundene Regel.
 - Dunkles Thema: nicht enthalten (kein Bedarf belegt).
 - Zonen-Zeichnen (F07): Karte zuerst mit Raumauswahl; Zonen-Overlay folgt als eigener Schritt.
 - Icons: einfache eigene SVGs (keine Fremdlizenz nötig).
