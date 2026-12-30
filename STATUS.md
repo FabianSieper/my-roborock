@@ -77,7 +77,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D00 | GEPRÜFT | UI-Grundrichtung per Nutzeranforderung 2026-12-30 neu festlegen: modernes, dichtetes, übersichtliches UI mit farbigen Akzenten, Dark-Mode-only, mobil zuerst. — Entwurf Rev 3 FREIGEGEBEN; Umsetzung `0132447` + border-box-Fix `5d1f3f2` + Review-Fixes `892c5cb`; Abschlussreview R1 FREIGABE (eng) + R2 ÄNDERN (eng), Judge-Adoption umgesetzt; `task test` → 72 passed; Safari-Durchlauf beide Breakpoints per DOM-Beleg (Compositing-Blocker dokumentiert). |
-| D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
+| D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. — Erster Teilschritt **D01.1 (F01 Veraltet-Banner)**: Planentwurf steht (Aktueller Plan); Planreview + UI-Review folgen nach B06-Abschluss. |
 | E01 | OFFEN | Gesamte Mindestbedienung auf Smartphone und Desktop im LAN durchspielen. Alle Geräteaktionen am tatsächlichen Ergebnis prüfen. |
 | E02 | OFFEN | Offline-Kaltstart auf dem Pi mit lokalem Image, Neustart des Roboters, Wiederverbindung und fehlenden Internetzugriff prüfen. Netzwerkziele des eigenen Dienstes kontrollieren. |
 | E03 | OFFEN | Vollständigen App-Abgleich wiederholen. Offene Abweichungen bearbeiten. Installationsanleitung aus sauberem Zustand nachspielen. Abschlussreview durchführen. |
@@ -267,6 +267,35 @@ Korrekturen oben adopted; **FREIGEGEBEN ohne Vollreview**.
   `npm ci` läuft dann.
 - **Abschlussreview**: zwei kritische Subagenten parallel laufen
   (R1: Code gegen Akzeptanz + §S; R2: Frisch-Klon/Lock/Röbenheit).
+
+### D01.1 · F01 „Veraltete Werte sichtbar machen" (Veraltet-Banner) — ENTWURF (Plant, Review folgt nach B06)
+
+**Beobachtbares Ergebnis**: Ist der letzte erfolgreiche Roboter-Stand älter
+als 60 s und der Roboter nicht offline, erscheint der Veraltet-Banner mit
+relativer Zeit — **auch bei idle** (F01-Matrix). Priorität Offline > Veraltet:
+es gibt genau einen Roboter-Zustandsbanner. Der Stand-Zeitstempel in der Karte
+bleibt (absolut). Farbvokabular: `--warn`-Token (styles.css, „ab D01"),
+Dark-Paar mit geprüftem Kontrast (D00-Regeln).
+
+**Betroffene Dateien (vermutet)**: `web/src/app/app.ts` (Vergangenheits-Signal
++ tickender Timer für relative Zeit), `app.html` (Banner im banner-area),
+`app.css` (Warn-Paar Dark), `web/tests/robot.spec.ts` (neue Tests,
+`page.clock` für Determinismus), STATUS.md + F01-Matrixzeile. Backend
+unverändert (Veraltet ist reine Client-Sicht auf `robotStand`).
+
+**Akzeptanzfälle (Vorentwurf, max. 3)**:
+1. Erfolg + `page.clock` >60 s ohne neuen Erfolg → Veraltet-Banner mit
+   relativer Zeit sichtbar, Karte nicht ausgegraut; ein 503 danach →
+   Offline-Banner übernimmt (genau ein Zustandsbanner, Priorität belegt).
+2. Idle-Fall: stale Daten bei `idle` zeigen den Banner (Matrix F01 „allgemein").
+3. Erholung: neuer 200-Response räumt den Banner ab und setzt die
+  _relative Zeit_ neu.
+
+**Offene Punkte für den Planreview**: Wortlaut des Banners (deutsch, ohne
+„veraltet"-Jargon-Konflikt mit §S5-Vokabular); Tick-Intervall (1 s?) und
+Leak-Handling; `role` des Banners (alert vs. status); ob relative Zeit auch
+den Offline-Banner verbessert („letzter bekannter Stand: vor 2 Min") oder
+der absolut Timestamp bleibt (C01-Entscheidungsgründe).
 
 ### D00 (GEPRÜFT) — Plan extern: `docs/ui-richtung-d00.md` Rev 3 (FREIGEGEBEN)
 
