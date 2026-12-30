@@ -160,6 +160,28 @@ test('Banner gestapelt: Roboter oben, Health darunter, je eigener Text/Button (�
   expect(healthBox!.y - (robotBox!.y + robotBox!.height)).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.robot-banner button')).toHaveCount(0);
   await expect(page.locator('.banner-error').getByRole('button', { name: 'Erneut versuchen' })).toBeVisible();
+
+  // §7.1 Worst Case: beide Banner + Karte passen ohne Scrollen in den Viewport.
+  // Regressionssicherung für den Dichte-Versprechen von D00 (Abschlussreview
+  // R1-F1/R2-F1): wächst z. B. die Bottom-Leiste über die 64px-Luft, überdeckt
+  // sie Inhalte, ohne dass ein Test rot wird.
+  const overflow = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollHeight,
+    client: document.documentElement.clientHeight,
+  }));
+  expect(overflow.scroll, 'Seite scrollt im Worst Case').toBe(overflow.client);
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+  if (viewport!.width < 768) {
+    // Mobil: Karte und Bottom-Leiste vollständig im Viewport (390×844).
+    for (const selector of ['.status-card', '.nav']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, `${selector} ohne Box`).not.toBeNull();
+      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport!.height + 1);
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width + 1);
+    }
+  }
 });
 
 // Test 5 — Modus-Signal persistiert: 503 räumt das Badge nie ab (kein Fallback).
@@ -382,4 +404,36 @@ test('Kerndaten-Karte bleibt auf allen Tabs sichtbar (R2-F3, D00 §6.3d)', async
     await expect(page.getByText('Batterie 42 %', { exact: true })).toBeVisible();
     await expect(page.locator('.status-card__stand')).toBeVisible();
   }
+});
+
+// Test 14 — Poll-Ordnung (Abschlussreview R2-F2): ein Tick während eines
+// laufenden Abrufs wird übersprungen, damit ein spät eingehender alter Poll
+// einen neueren Zustand nie überschreibt. Beleg: erster Response hängt über
+// ein Intervall (5 s) hinaus — der Tick in dieser Zeit darf den Aufrufzähler
+// nicht erhöhen; nach Freigabe läuft das Polling fort.
+test('Poll-Ordnung: laufender Abruf blockiert den nächsten Tick (R2-F2)', async ({ page }) => {
+  let releaseFirst!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  let calls = 0;
+  await page.route(statusUrl, async (route) => {
+    calls += 1;
+    if (calls === 1) {
+      await gate; // erster Abruf hängt über ein Interval hinaus
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(CLEANING),
+    });
+  });
+  await page.goto('/');
+
+  // Tick bei ~5 s fällt in den laufenden ersten Abruf → muss übersprungen sein.
+  await page.waitForTimeout(6_000);
+  expect(calls, 'Tick während laufendem Abruf übersprungen').toBe(1);
+
+  releaseFirst();
+  await expect.poll(() => calls, { timeout: 8_000 }).toBeGreaterThanOrEqual(2);
 });

@@ -20,6 +20,8 @@
   --border: #2a3140; /* Karten-/Trennlinien */
   --text: #e6e9ef; /* Primärtext (≈ 15,6:1 auf --bg) */
   --text-2: #9aa4b2; /* Sekundärtext, idle-/Offline-Grau */
+  --neutral-off: #9aa4b2; /* Alias von --text-2 (§1-Vollständigkeit, R1-F2):
+                             Off-/Inaktiv-Grau — bewusst identisch, kein eigener Ton. */
   --accent: #3b82f6; /* Fokus-Ring, Primär-Button-Fläche, Zustands-Punkte */
   --accent-text: #60a5fa; /* Akzent-Text auf --surface-2 (aktive Nav-Einträge) */
   --ok: #34d399; /* Erfolg (Dienst ok, Lädt) */

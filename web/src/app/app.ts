@@ -74,19 +74,32 @@ export class App {
     setInterval(() => this.pollRobot(), 5_000);
   }
 
+  /** true, solange ein /api/status-Abruf läuft (R2-F2): ein Tick übersprungen,
+   *  damit ein spät eingehender alter Poll einen neueren Zustand nie überschreibt. */
+  private robotPollRunning = false;
+
   private pollRobot(): void {
-    this.robot.poll().subscribe((result) => {
-      // Modus-Signal: nur setzen, nie ändern — Fehler räumen es nie ab.
-      if (result.mode !== null && this.robotMode() === null) {
-        this.robotMode.set(result.mode);
-      }
-      if (result.outcome === 'online') {
-        this.robotStatus.set(result.status);
-        this.robotStand.set(new Date());
-        this.robotOffline.set(false);
-      } else {
-        this.robotOffline.set(true);
-      }
+    if (this.robotPollRunning) {
+      return;
+    }
+    this.robotPollRunning = true;
+    this.robot.poll().subscribe({
+      next: (result) => {
+        // Modus-Signal: nur setzen, nie ändern — Fehler räumen es nie ab.
+        if (result.mode !== null && this.robotMode() === null) {
+          this.robotMode.set(result.mode);
+        }
+        if (result.outcome === 'online') {
+          this.robotStatus.set(result.status);
+          this.robotStand.set(new Date());
+          this.robotOffline.set(false);
+        } else {
+          this.robotOffline.set(true);
+        }
+      },
+      complete: () => {
+        this.robotPollRunning = false;
+      },
     });
   }
 
@@ -100,14 +113,32 @@ export class App {
     return this.robotOffline() ? '#9aa4b2' : STATE_DOT_COLORS[this.robotStatus()!.state];
   }
 
-  /** Punktfarbe des Header-Punkts (D00 §2): ok grün, Fehler rot. */
+  /** Punktfarbe des Header-Punkts (D00 §2): ok grün, Fehler rot. null fällt
+   *  nicht still auf Rot zurück (R2-F3): der Template-Guard
+   *  (@if serviceState() !== null) schließt null aus; ein künftiger Guard-
+   *  Verlust wirft hier laut statt „Dienst gestört" zu erfinden. */
   protected serviceDotColor(): string {
-    return this.serviceState() === 'ok' ? SERVICE_DOT_COLORS.ok : SERVICE_DOT_COLORS.error;
+    const state = this.serviceState();
+    if (state === 'ok') {
+      return SERVICE_DOT_COLORS.ok;
+    }
+    if (state === 'error') {
+      return SERVICE_DOT_COLORS.error;
+    }
+    throw new Error('serviceDotColor nur hinter Guard (@if serviceState() !== null) gerufen');
   }
 
-  /** Visible Label des Header-Punkts (D00 §2) — zugleich accessible Name. */
+  /** Visible Label des Header-Punkts (D00 §2) — zugleich accessible Name.
+   *  Null-Falle wie serviceDotColor (R2-F3). */
   protected serviceLabel(): string {
-    return this.serviceState() === 'ok' ? SERVICE_LABELS.ok : SERVICE_LABELS.error;
+    const state = this.serviceState();
+    if (state === 'ok') {
+      return SERVICE_LABELS.ok;
+    }
+    if (state === 'error') {
+      return SERVICE_LABELS.error;
+    }
+    throw new Error('serviceLabel nur hinter Guard (@if serviceState() !== null) gerufen');
   }
 
   /** Banner-Satz: ohne bekannten Stand nennt er keinen Zeitstempel (P5 —

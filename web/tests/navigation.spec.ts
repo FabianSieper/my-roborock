@@ -42,6 +42,23 @@ test('Layout-Form je Viewport: Smartphone Bottom-Leiste, Desktop Seitenleiste (�
     await expect(nav).toHaveCSS('position', 'static');
     await expect(page.locator('.app')).toHaveCSS('display', 'grid');
     await expect(page.locator('.app')).toHaveCSS('grid-template-columns', /^220px/);
+
+    // D00 §3/§7.2 + Abschlussreview R1-F1: aktives Eintrag-Paar (Fläche
+    // --surface-2 / Text --accent-text), Kartengrenze max. 640px und der
+    // Dienst-Punkt innerhalb des Viewports. Die letzte Assert ist zugleich
+    // Regressionstest für den border-box-Fix (5d1f3f2): ohne ihn rutscht der
+    // Footer mit margin-top:auto um 16px unter den Break.
+    const active = page.locator('.nav-item[aria-current="page"]');
+    await expect(active).toHaveCSS('color', 'rgb(96, 165, 250)');
+    await expect(active).toHaveCSS('background-color', 'rgb(31, 36, 48)');
+    const cardBox = await page.locator('.status-card').boundingBox();
+    expect(cardBox, 'status-card ohne Box').not.toBeNull();
+    expect(cardBox!.width).toBeLessThanOrEqual(641);
+    const serviceBox = await page.locator('.service-state--desktop:visible').boundingBox();
+    expect(serviceBox, 'service-state--desktop ohne Box').not.toBeNull();
+    const viewport = page.viewportSize();
+    expect(viewport).not.toBeNull();
+    expect(serviceBox!.y + serviceBox!.height).toBeLessThanOrEqual(viewport!.height + 1);
   } else {
     await expect(nav).toHaveCSS('position', 'fixed');
     await expect(nav).toHaveCSS('bottom', '0px');
