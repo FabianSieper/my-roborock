@@ -305,19 +305,23 @@ pytest, httpx; requires-python >= 3.11), `uv.lock` (determinierter Install für 
 
 **Akzeptanzfälle** (max. 3):
 1. `GET /api/health` liefert 200 mit `{"status": "ok"}` — Test besteht ohne Roboter, ohne
-   Netzwerk-Fixture und ohne Geräteanmeldung (TestClient direkt auf die App).
+   Geräteanmeldung (TestClient direkt auf die App) **und mit blockierten ausgehenden Sockets**
+   (`socket.connect`/`socket.create_connection` per monkeypatch raising): „ohne Internet" wird
+   geprüft statt angenommen.
 2. Health enthält keinen Gerätezustand: Antwort-Schlüssel sind genau `{"status"}`; kein
    `device`/`mode`-Feld (Geräteverbindung separat, C01/B02).
 3. `uv sync --frozen && uv run pytest` läuft reproduzierbar aus dem Repo ohne globale Pakete
-   (`uv.lock` gepinnt, auch für den späteren Image-Build); Fehlerfall sichtbar:
-   vor Implementierung schlägt der Test fehl (404 statt 200).
+   (`uv.lock` gepinnt, auch für den späteren Image-Build). Rot-zweistufig: erster Lauf scheitert
+   beim Import (`ModuleNotFoundError`, Modul existiert nicht); nach leerem FastAPI-Stub an
+   404 ≠ 200; nach Implementierung grün — jeweils aus dem erwarteten Grund.
 
 **Prüfkommandos**:
 - `uv run pytest -q` → alle Tests grün (nach Implementierung).
 - `uv run uvicorn server.app:app --port 8000` im Hintergrund + `curl -sf localhost:8000/api/health`
   → `{"status": "ok"}` (Einstiegspunkt-Smoke für B03/B04; kein Compose, keine UI).
 - `uv run python -c "import fastapi, httpx"` → Abhängigkeiten im Venv verfügbar.
-- Rot-Prüfung vor Implementierung: `uv run pytest -q` → Fehlschlag mit 404-Assertion.
+- Rot-Prüfung vor Implementierung: `uv run pytest -q` → `ModuleNotFoundError: server.app`;
+  nach stub: Fehlschlag mit 404-Assertion.
 
 **Grenzen**: Kein Compose, kein Taskfile, keine Angular-App, kein Gerätecode, keine UI (B03/B04/B01a).
 Keine Cloud-Zugriffe im Test. Simulator kommt mit C01.
@@ -332,6 +336,19 @@ Akzeptanzfall gekippt:
 - Befund 3: `.gitignore` behauptet Ergänzungen, die bereits vorhanden sind (verifiziert:
   `__pycache__/`, `*.pyc`, `.venv/`, `.pytest_cache/` alle da) → Formulierung korrigiert.
   → **übernommen**.
+
+**Planreview 2** (zweiter kritischer Reviewer nach Zwei-Reviewer-Regel, frischer Kontext, nur lesend):
+Urteil **ÄNDERN** — drei Korrekturen, kein Akzeptanzfall gekippt:
+- Befund 1: Rot-Test schlägt aus falschem Grund fehl (Import-Fehler statt 404-Assertion, da
+  `server/app.py` nicht existiert) → Akzeptanzfall 3 auf zweistufigen Rot umformuliert
+  (erst `ModuleNotFoundError`, nach Stub 404 ≠ 200, dann grün). → **übernommen**.
+- Befund 2: „ohne Internet" nur behauptet, nicht getestet (TestClient öffnet keine Sockets) →
+  Akzeptanzfall 1 ergänzt um Socket-Block-Fixture (monkeypatch raising). → **übernommen**.
+- Befund 3: `.gitignore`-Angabe veraltet — bereits durch Reviewer-1-Korrektur erledigt
+  („braucht keine Änderung, Einträge vorhanden"). → **erledigt**.
+- Bestätigt: `/api/health`-Prefix konsistent zur Leitplanke, `.venv` = Python 3.11.18 passt,
+  keine Kollision mit B03/B04. „Nach Korrekturen implementationfreigabefähig ohne erneuten
+  Vollreview."
 
 ### B01a · UI-Gesamtentwurf (vor erstem UI-Code)
 
