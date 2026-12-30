@@ -3,18 +3,21 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **C01 (Simulator)** — **Plan gefasst, Planreview offen**
-  (zwei kritische Subagenten parallel). Vertrag `RobotProvider` + Simulator mit
-  deterministischem Zustandszyklus pro Abruf + Abbruch alle 5. Abrufe; UI:
-  Statusanzeige + „Simulator"-Badge (B01a-Platzierung); Modus via `ROBOROCK_MODE`
-  (Default simulator, kein Auto-Fallback). Teilaufgaben C01.1–C01.3.
+- Aktive Aufgabe: **C01 (Simulator)** — **Plan GEPRÜFT (Rev 2)**, C01.1 Backend
+  in Umsetzung. Beide Planreviewer ÄNDERN (eng), alle Befunde übernommen:
+  `returning_home` + Battery-None (Geräte-Vokabular v7.42.4), eine Datei
+  `server/robot.py`, persistiertes Modus-Signal (Badge bleibt bei 503), Polling
+  ohne Retry-Button, gestapelte Banner, Veraltet-Banner auf D01/F01 verschoben,
+  `ROBOROCK_MODE` in compose verdrahtet (Gültigmenge {simulator}, `device` →
+  Startup-Fehler mit C02-Verweis, `.env`-Lücke markiert). Teilaufgaben C01.1–C01.3.
   **B05 GEPRÜFT** (4963286: LAN-Smoke 10/10, arch=arm64, README-Abschnitt,
   Review-Korrekturen). **B04 GEPRÜFT** (f5bf0e8).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: C01-Planreview — zwei kritische Subagenten parallel (Plan oben,
-  betroffene Dateien, Akzeptanzfälle, Entscheidungsliste). Danach C01.1-Umsetzung.
+- Nächste Aktion: C01.1-Umsetzung (TDD: `tests/test_robot.py` zuerst, dann
+  `server/robot.py` + `/api/status` + compose.yaml). Danach C01.2 UI-Entwurf +
+  zwei UI-Reviewer.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
 - Letzter stabiler Stand: B05-Korrekturen (README, playwright.config.ts,
   Taskfile.yml, STATUS.md) — Commit folgt. Nächster Test: C01-Planreview.
@@ -37,7 +40,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan gefasst, Planreview offen. |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2: beide Planreviewer ÄNDERN, alle Befunde übernommen); C01.1 Backend in Umsetzung. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
@@ -92,73 +95,119 @@ Details, Belege und Gate-Ebenen je Funktion: `docs/funktionen.md` (A03).
 
 Hier nur den nächsten kleinen Schritt ausarbeiten. Ziel, Dateien, Fälle, Prüfkommandos, Planreview und Änderungen eintragen.
 
-### C01 · Simulator hinter dem Gerätevertrag — wechselnder Status, reproduzierbarer Abbruch, Modus-Kennzeichnung
+### C01 · Simulator hinter dem Gerätevertrag — wechselnder Status, reproduzierbarer Abbruch, Modus-Kennzeichnung — GEPRÜFT (Rev 2)
 
 **Beobachtbares Ergebnis**: `GET /api/status` liefert `{mode:"simulator", robot:{state, battery_percent}}`
-(200). Der Simulator schreitet bei jedem Abruf deterministisch fort (Zustandszyklus
-idle → cleaning → returning → charging; Batterie senkt sich bei cleaning/returning,
-steigt bei charging, bleibt bei idle gleich, geklemmt auf 0–100). Reproduzierbarer
-Verbindungsabbruch: jeder 5. Abruf → 503 `robot_unreachable`, der 6. erholt sich
-(der Zähler schreitet bei jedem Abruf fort, auch bei fehlschlagenden). UI: die
-Start-Anzeige zeigt Roboter-Zustand + Batterie; graues „Simulator"-Badge (Modus-
-Kennzeichnung nach B01a-Entwurf) in beiden Viewports nur im Simulator-Modus; bei
-Abbruch Fehlerbanner „Roboter nicht erreichbar", der nächste Poll erholt sich.
-Simulator ist explizit konfiguriert (`ROBOROCK_MODE`, Default `simulator`) und
-aktiviert sich nie automatisch bei Verbindungsfehlern; „device" ist im Vertrag
-vorbereitet, wird aber erst mit C02 implementiert.
+(200). Der Simulator startet mit Initialzustand aus dem Konstruktor (Default `idle`,
+Batterie 100) und schreitet pro Abruf deterministisch fort: Zyklus
+idle → cleaning → returning_home → charging (Zustandsnamen aus `RoborockStateCode`,
+Beleg v7.42.4 `v1_code_mappings.py:449–465`); Batterie −1 bei cleaning/returning_home,
++2 bei charging, 0 bei idle, Clamp 0–100. Reproduzierbarer Verbindungsabbruch: jeder
+5. Abruf → 503 `{mode, error:"robot_unreachable"}` (Zähler schreitet bei jedem Abruf
+fort, auch bei fehlschlagenden; der fehlschlagende Abruf lässt den Zyklus stehen),
+der 6. erholt sich. UI: Statuskarte (Zustand + Batterie + Stand-Zeitstempel des
+letzten Erfolgs); graues „Simulator"-Badge (B01a-Platzierung) aus einem persistierten
+Modus-Signal — bleibt bei 503 sichtbar (jeder Body, auch der 503, trägt `mode`);
+Roboter-Fehlerbanner „Roboter nicht erreichbar — letzter bekannter Stand: HH:MM:SS"
+ohne Retry-Button (Polling läuft alle 5 s weiter, erholt sich automatisch — bewusste
+Vertragsteilung zu B02); Health-Banner und Roboter-Banner koexistieren gestapelt
+(Roboter-Banner oben, Entwurf-Position). Veraltet-Banner (>60 s): bewusst auf
+D01/F01 verschoben — mit 5-s-Polling ist >60 s im Normalbetrieb unerreichbar; die
+Stand-Zeile deckt das Mockup ab, Offline hat Vorrang (Entwurf §2).
 
 **Betroffene Dateien**:
-- Neu: `server/robot/__init__.py`, `server/robot/models.py`, `server/robot/contract.py`,
-  `server/robot/simulator.py`; `web/src/app/robot.ts`, `web/src/app/robot.service.ts`;
-  `web/tests/robot.spec.ts`; `tests/test_robot.py`.
-- Geändert: `server/app.py` (`/api/status` + Modus-Verdrahtung), `web/src/app/app.ts`,
-  `app.html`, `app.css` (Statusanzeige + Badge), `README.md` (Modus-Doku), STATUS.md.
+- Neu: `server/robot.py` (Modelle + `RobotProvider`-Protocol + `SimulatedRobot` —
+  eine Datei statt vier Modulen, Befund R1-F3; Aufsplitten erst bei echtem Bedarf
+  ab C02/D01); `web/src/app/robot.ts`, `web/src/app/robot.service.ts` (spiegelt
+  health.ts/health.service.ts); `web/tests/robot.spec.ts`; `tests/test_robot.py`.
+- Geändert: `server/app.py` (`/api/status`, Modus-Verdrahtung, Startup-Validierung),
+  `compose.yaml` (`environment: ROBOROCK_MODE` — Regler im Container-Pfad erreichbar),
+  `web/src/app/app.ts`, `app.html`, `app.css` (Statuskarte + Badge + Roboter-Banner),
+  `README.md` (Modus-Doku + `.env`-Lücke), STATUS.md (F01-Zeile).
 
 **Akzeptanzfälle** (max. 3):
 1. Backend-Vertrag (pytest, `tests/test_robot.py`): 200 `{mode:"simulator",
-   robot:{state, battery_percent}}`; vier aufeinanderfolgende Abrufe → vier
-   unterschiedliche Zustände (idle→cleaning→returning→charging) mit Batterierichtung
-   (−1 bei cleaning/returning, +2 bei charging, 0 bei idle; Clamp 0–100); jeder
-   5. Abruf → 503 `{mode:"simulator", error:"robot_unreachable"}`, 6. → 200;
-   zwei Instanzen teilen keinen Zustand (pro Instanz eigener Zähler).
+   robot:{state, battery_percent}}`; ab Initial idle/100 vier aufeinanderfolgende
+   Abrufe → cleaning/99, returning_home/98, charging/100, idle/100; 5. Abruf →
+   503 `{mode:"simulator", error:"robot_unreachable"}`, 6. → 200 cleaning/99
+   (Zyklus steht nach dem Abbruch); Clamp: 20 Abrufe ab Initial 100 bzw. 1 →
+   Batterie immer in [0,100], erster cleaning-Abruf ab Initial 1 → 0; zwei
+   Instanzen haben unabhängige Zähler/Zustände; Modus-Validierung: Default
+   `simulator`, `device` → Startup-Fehler mit C02-Verweis, unbekannter Wert →
+   Startup-Fehler (Tests nutzen den Konstruktor, nicht die Env-Var).
 2. UI (Playwright, touch-390 + desktop-1280, `/api/status` gemockt wie health.spec):
    Badge „Simulator" in beiden Viewports sichtbar (Smartphone: rechts in der
    Titelzeile; Desktop: Seitenleiste unter dem App-Titel — B01a-Platzierung);
-   Statuskarte zeigt Zustand + Batterie; gemockter 503 → Fehlerbanner „Roboter
-   nicht erreichbar", Erholung ab dem nächsten Erfolg; gemocktes `mode:"device"`
-   → kein Badge (ehrlicher Modus-Marker, Vorbereitung C02).
-3. Modus-Ehrlichkeit: Badge nur bei `mode==="simulator"`; fehlgeschlagener Abruf
-   wechselt den Modus nie (Modus kommt aus der Konfiguration, kein Fallback —
-   pytest: der Fehlerpfad ändert nichts am mode-Feld); `ROBOROCK_MODE` mit Default
-   `simulator` in README dokumentiert; ungültiger Moduswert kippt beim Start
-   (fail fast statt stiller Fallback).
+   Statuskarte zeigt Zustand + Batterie + Stand-Zeitstempel; gemockter 503 →
+   Roboter-Banner „Roboter nicht erreichbar" mit letztem bekannten Stand, Badge
+   bleibt sichtbar (Explizit-Assert), kein Retry-Button, gemockter Erfolg räumt
+   das Banner ab; gemocktes `mode:"device"` → kein Badge; Health-Banner +
+   Roboter-Banner koexistieren gestapelt (beide Fehler gemockt).
+3. Modus-Ehrlichkeit: Badge nur bei `mode==="simulator"`, Modus stammt aus dem
+   Response-Body (nie ein Fehler-Fallback); `ROBOROCK_MODE` in compose.yaml
+   verdrahtet und im README dokumentiert; `.env` (ROBOROCK_USER/PASS) bewusst
+   ungelesen in C01 (Lücke für C02, explizit markiert); F01-Matrixzeile:
+   C01 liefert Status/Akku/Tätigkeit/Verbindungszustand + Stand-Zeitstempel,
+   Aktualitäts-/Veraltet-Banner bleibt offen → D01/F01.
 
 **Prüfkommandos**: `uv run pytest -q`; `curl -s localhost:8000/api/status` sechs
-× (Muster 200×4, 503, 200); `cd web && npx playwright test tests/robot.spec.ts`;
-`task test`; Munim/Safari-Durchlauf: Start öffnen, Badge + wechselnde Werte +
-Abbruchbanner am echten Stack beobachten.
+× (Muster cleaning, returning_home, charging, idle, 503, cleaning);
+`cd web && npx playwright test tests/robot.spec.ts`; `task test`; Munim/Safari-
+Durchlauf am echten Stack (Badge + wechselnde Werte + Abbruchbanner); für die
+kurze Nachstellung des Abbruchs im Browser `ROBOROCK_SIMULATOR_INTERRUPT_EVERY=2`
+(default 5 → Abbruch erst alle 25 s bei 5-s-Polling).
 
 **Entscheidungen im Plan** (für Reviewer):
-- Zyklus **pro Abruf** (deterministisch) statt Wanduhrzeit — testbar, reproduzierbar,
-  kein Timing-Raten.
-- Abbruch alle 5. Abrufe, `ROBOROCK_SIMULATOR_INTERRUPT_EVERY` (Default 5);
-  Zähler schreitet bei jedem Abruf fort, auch bei fehlschlagenden → strikt periodisch.
-- Status-Polling 5 s (wechselnder Status ist Kernaussage von C01; Health-Pfad behält
-  manuellen Retry bei B02 — bewusst unterschiedliche Verträge, kein Auto-Retry-Verstoß).
-- Modus via `ROBOROCK_MODE` (Default `simulator`; `device` erst ab C02 gültig —
-  heute kippt ein unbekannter Wert beim Start).
-- Vertrag = `RobotProvider`-Protocol mit `status()`; Befehle kommen erst mit D01/F-ID
-  (keine erfundenen Kommandos jetzt).
-- Fehlerform: 503 `{mode, error:"robot_unreachable"}`; Frontend-Regel spiegelt B02
-  (alles außer 200 + gültigem Body → Fehlerpfad).
+- Zyklus pro Abruf (deterministisch) statt Wanduhrzeit; Initialzustand, Batterie
+  und Abbruchintervall als Konstruktionsparameter (Testbarkeit).
+- Zustandsnamen = `RoborockStateCode` (returning_home statt erfundenem returning);
+  deutscher UI-Text (Vorschlag: idle „Bereit", cleaning „Reinigt",
+  returning_home „Rückkehr zur Basis", charging „Lädt") final im C01.2-UI-Entwurf.
+- `battery_percent` im Vertrag = int 0–100; echtes Gerät liefert `StatusV2.battery`
+  als `int | None` (Beleg `v1_containers.py:118`) — None-Mapping ist C02-Aufgabe,
+  in `robot.py` dokumentiert. Simulator liefert nie None.
+- Abbruch alle 5. Abrufe (`ROBOROCK_SIMULATOR_INTERRUPT_EVERY`, Default 5);
+  Zähler schreitet bei jedem Abruf fort (auch fehlschlagenden) → strikt periodisch;
+  der fehlschlagende Abruf lässt den Zyklus stehen (bewusst: unbekannte Antwort).
+- Status-Polling 5 s; Roboter-Banner ohne Retry-Button, Polling läuft im Fehlerfall
+  weiter (bewusste Vertragsteilung zu B02 — dort bleibt der manuelle Retry).
+- Badge aus persistiertem Modus-Signal (200- und 503-Body tragen beide `mode`);
+  vor dem ersten Response kein Badge; bei 503 bleibt es sichtbar („jederzeit
+  gekennzeichnet", Entwurf Zeile 13).
+- Banner-Koexistenz: Health- und Roboter-Banner gestapelt, Roboter-Banner oben
+  (Entwurf-Position); final im C01.2-UI-Entwurf prüfen.
+- Veraltet-Banner (>60 s, auch idle) auf D01/F01 verschoben (Begründung oben).
+- Backend eine Datei `server/robot.py` (R1-F3); Frontend robot.ts + robot.service.ts
+  spiegelt health (belegtes Muster).
+- Modus: Gültigmenge heute `{simulator}`; `device` ist bekannt-but-unimplementiert
+  → eigener Startup-Fehler mit C02-Verweis; `compose.yaml` verdrahtet
+  `ROBOROCK_MODE` (Default simulator); `.env` in C01 bewusst nicht gelesen.
 
 **Teilaufgaben**:
-- C01.1 Backend: Vertrag + Simulator + `/api/status` + pytest.
-- C01.2 UI-Entwurf (Platzierung nach B01a) + zwei UI-Reviewer → Implementierung +
-  Playwright (robot.spec.ts, beide Viewports) + Munim/Safari-Durchlauf.
+- C01.1 Backend: `server/robot.py` (Vertrag + Simulator) + `/api/status` +
+  Modus-Verdrahtung + Startup-Validierung + compose.yaml + pytest.
+- C01.2 UI-Entwurf (Statuskarte, Badge-Platzierung nach B01a, Banner-Koexistenz) +
+  zwei UI-Reviewer → Implementierung + Playwright (robot.spec.ts, beide Viewports) +
+  Munim/Safari-Durchlauf.
 - C01.3 Abschlussreview (zwei kritische Subagenten parallel) + STATUS/README.
 
-**Status**: Plan gefasst; **Planreview offen** (zwei kritische Subagenten parallel).
+**Planreview** (beide Urteile: ÄNDERN, eng; Korrekturen übernommen → ohne
+Vollreview implementationfreigabefähig):
+- Reviewer 1: F1 Fehlerpfad-UX (Badge bei 503, Polling-Verhalten, Banner-Koexistenz)
+  → übernommen (persistiertes Modus-Signal, Polling läuft weiter, kein Retry-Button,
+  gestapelte Banner). F2 Startzustand unpinned, F01-Bezug fehlt, „returning" erfunden
+  → übernommen (Konstruktionsparameter, F01-Zeile, `returning_home`). F3 Backend-Paket
+  überzogen → eine Datei übernommen.
+- Reviewer 2: F1 Veraltet/Frische fehlt trotz Entwurf → teilweise übernommen:
+  Stand-Zeile + Offline-Banner („letzter bekannter Stand") jetzt, Veraltet-Banner
+  bewusst auf D01/F01 (Option b, vom Reviewer zugelassen). F2 „returning" erfunden +
+  Battery-None-Fall → übernommen. F3 `ROBOROCK_MODE` unverdrahtet, „device"-Gültigkeit
+  mehrdeutig, `.env`-Lücke still → übernommen (Gültigmenge {simulator}, eigener
+  Startup-Fehler für device, compose-Verdrahtung, Lücke markiert).
+- Kein Befund verworfen; Rev 2 übernimmt die Korrekturen wörtlich. Beide Reviewer
+  stufen den Stand nach Übernahme als ohne Vollreview implementationfreigabefähig ein.
+
+**Status**: **GEPRÜFT (Rev 2)** — Umsetzung C01.1 (TDD).
 
 ### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 
