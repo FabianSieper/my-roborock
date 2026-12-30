@@ -3,20 +3,18 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: **C01 (Simulator)** — als nächste Aufgabe zu starten. B05 ist
-  **GEPRÜFT**: LAN-Smoke 10/10 via `E2E_BASE_URL`-Override (Default-Regression
-  22/22 unverändert), curl+lsof-Belege, `arch=arm64`, README-Abschnitt
-  „Architektur und Testumgebung"; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1
-  x86-Überbehauptung) — alle Korrekturen umgesetzt (README-Wortlaut, `.trim()`,
-  `E2E_BASE_URL=`-Guard im task test; Belege im B05-Abschlussreview-Protokoll).
-  **B04 GEPRÜFT** (f5bf0e8: Taskfile run/stop/status/test/build + README).
+- Aktive Aufgabe: **C01 (Simulator)** — **Plan gefasst, Planreview offen**
+  (zwei kritische Subagenten parallel). Vertrag `RobotProvider` + Simulator mit
+  deterministischem Zustandszyklus pro Abruf + Abbruch alle 5. Abrufe; UI:
+  Statusanzeige + „Simulator"-Badge (B01a-Platzierung); Modus via `ROBOROCK_MODE`
+  (Default simulator, kein Auto-Fallback). Teilaufgaben C01.1–C01.3.
+  **B05 GEPRÜFT** (4963286: LAN-Smoke 10/10, arch=arm64, README-Abschnitt,
+  Review-Korrekturen). **B04 GEPRÜFT** (f5bf0e8).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: **C01-Plan** (Simulator: wechselnder Status, reproduzierbarer
-  Verbindungsabbruch, UI kennzeichnet den Modus) — Planentwurf fassen, zwei
-  kritische Subagenten parallel (Planreview). Danach C02/C03 (reales Gerät;
-  C03 entscheidet den Kartenweg).
+- Nächste Aktion: C01-Planreview — zwei kritische Subagenten parallel (Plan oben,
+  betroffene Dateien, Akzeptanzfälle, Entscheidungsliste). Danach C01.1-Umsetzung.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
 - Letzter stabiler Stand: B05-Korrekturen (README, playwright.config.ts,
   Taskfile.yml, STATUS.md) — Commit folgt. Nächster Test: C01-Planreview.
@@ -39,7 +37,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | OFFEN | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan gefasst, Planreview offen. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
@@ -93,6 +91,74 @@ Details, Belege und Gate-Ebenen je Funktion: `docs/funktionen.md` (A03).
 ## Aktueller Plan
 
 Hier nur den nächsten kleinen Schritt ausarbeiten. Ziel, Dateien, Fälle, Prüfkommandos, Planreview und Änderungen eintragen.
+
+### C01 · Simulator hinter dem Gerätevertrag — wechselnder Status, reproduzierbarer Abbruch, Modus-Kennzeichnung
+
+**Beobachtbares Ergebnis**: `GET /api/status` liefert `{mode:"simulator", robot:{state, battery_percent}}`
+(200). Der Simulator schreitet bei jedem Abruf deterministisch fort (Zustandszyklus
+idle → cleaning → returning → charging; Batterie senkt sich bei cleaning/returning,
+steigt bei charging, bleibt bei idle gleich, geklemmt auf 0–100). Reproduzierbarer
+Verbindungsabbruch: jeder 5. Abruf → 503 `robot_unreachable`, der 6. erholt sich
+(der Zähler schreitet bei jedem Abruf fort, auch bei fehlschlagenden). UI: die
+Start-Anzeige zeigt Roboter-Zustand + Batterie; graues „Simulator"-Badge (Modus-
+Kennzeichnung nach B01a-Entwurf) in beiden Viewports nur im Simulator-Modus; bei
+Abbruch Fehlerbanner „Roboter nicht erreichbar", der nächste Poll erholt sich.
+Simulator ist explizit konfiguriert (`ROBOROCK_MODE`, Default `simulator`) und
+aktiviert sich nie automatisch bei Verbindungsfehlern; „device" ist im Vertrag
+vorbereitet, wird aber erst mit C02 implementiert.
+
+**Betroffene Dateien**:
+- Neu: `server/robot/__init__.py`, `server/robot/models.py`, `server/robot/contract.py`,
+  `server/robot/simulator.py`; `web/src/app/robot.ts`, `web/src/app/robot.service.ts`;
+  `web/tests/robot.spec.ts`; `tests/test_robot.py`.
+- Geändert: `server/app.py` (`/api/status` + Modus-Verdrahtung), `web/src/app/app.ts`,
+  `app.html`, `app.css` (Statusanzeige + Badge), `README.md` (Modus-Doku), STATUS.md.
+
+**Akzeptanzfälle** (max. 3):
+1. Backend-Vertrag (pytest, `tests/test_robot.py`): 200 `{mode:"simulator",
+   robot:{state, battery_percent}}`; vier aufeinanderfolgende Abrufe → vier
+   unterschiedliche Zustände (idle→cleaning→returning→charging) mit Batterierichtung
+   (−1 bei cleaning/returning, +2 bei charging, 0 bei idle; Clamp 0–100); jeder
+   5. Abruf → 503 `{mode:"simulator", error:"robot_unreachable"}`, 6. → 200;
+   zwei Instanzen teilen keinen Zustand (pro Instanz eigener Zähler).
+2. UI (Playwright, touch-390 + desktop-1280, `/api/status` gemockt wie health.spec):
+   Badge „Simulator" in beiden Viewports sichtbar (Smartphone: rechts in der
+   Titelzeile; Desktop: Seitenleiste unter dem App-Titel — B01a-Platzierung);
+   Statuskarte zeigt Zustand + Batterie; gemockter 503 → Fehlerbanner „Roboter
+   nicht erreichbar", Erholung ab dem nächsten Erfolg; gemocktes `mode:"device"`
+   → kein Badge (ehrlicher Modus-Marker, Vorbereitung C02).
+3. Modus-Ehrlichkeit: Badge nur bei `mode==="simulator"`; fehlgeschlagener Abruf
+   wechselt den Modus nie (Modus kommt aus der Konfiguration, kein Fallback —
+   pytest: der Fehlerpfad ändert nichts am mode-Feld); `ROBOROCK_MODE` mit Default
+   `simulator` in README dokumentiert; ungültiger Moduswert kippt beim Start
+   (fail fast statt stiller Fallback).
+
+**Prüfkommandos**: `uv run pytest -q`; `curl -s localhost:8000/api/status` sechs
+× (Muster 200×4, 503, 200); `cd web && npx playwright test tests/robot.spec.ts`;
+`task test`; Munim/Safari-Durchlauf: Start öffnen, Badge + wechselnde Werte +
+Abbruchbanner am echten Stack beobachten.
+
+**Entscheidungen im Plan** (für Reviewer):
+- Zyklus **pro Abruf** (deterministisch) statt Wanduhrzeit — testbar, reproduzierbar,
+  kein Timing-Raten.
+- Abbruch alle 5. Abrufe, `ROBOROCK_SIMULATOR_INTERRUPT_EVERY` (Default 5);
+  Zähler schreitet bei jedem Abruf fort, auch bei fehlschlagenden → strikt periodisch.
+- Status-Polling 5 s (wechselnder Status ist Kernaussage von C01; Health-Pfad behält
+  manuellen Retry bei B02 — bewusst unterschiedliche Verträge, kein Auto-Retry-Verstoß).
+- Modus via `ROBOROCK_MODE` (Default `simulator`; `device` erst ab C02 gültig —
+  heute kippt ein unbekannter Wert beim Start).
+- Vertrag = `RobotProvider`-Protocol mit `status()`; Befehle kommen erst mit D01/F-ID
+  (keine erfundenen Kommandos jetzt).
+- Fehlerform: 503 `{mode, error:"robot_unreachable"}`; Frontend-Regel spiegelt B02
+  (alles außer 200 + gültigem Body → Fehlerpfad).
+
+**Teilaufgaben**:
+- C01.1 Backend: Vertrag + Simulator + `/api/status` + pytest.
+- C01.2 UI-Entwurf (Platzierung nach B01a) + zwei UI-Reviewer → Implementierung +
+  Playwright (robot.spec.ts, beide Viewports) + Munim/Safari-Durchlauf.
+- C01.3 Abschlussreview (zwei kritische Subagenten parallel) + STATUS/README.
+
+**Status**: Plan gefasst; **Planreview offen** (zwei kritische Subagenten parallel).
 
 ### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 
