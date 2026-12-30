@@ -3,18 +3,19 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B02 — **B02.1 Scaffold fertig** (commit folgt): `web/` mit Angular 22.3.4
-  (zoneless, `@angular/build` 22.3.2), TS 6.0.3, rxjs 7.8.2, Playwright 1.66.1; `outputPath:
-  "dist"` → Artefakte deterministisch in `web/dist/browser`; Playwright-Config (touch-390 +
-  desktop-1280, webServer = uvicorn); roter Test „Dienst ok" (2/2 Viewports rot, Grund:
-  Anzeige fehlt — korrekt). `uv run pytest -q` grün, auch ohne Dist.
-- Nächste Aktion: B02.2 — `server/app.py` Mount-Funktion (nur bei existierendem
-  `web/dist/browser`, nach den `/api`-Routen, tmp_path-Test) + App-Shell mit typed
-  `HealthResponse`, Erfolg/Fehler-Pfade je Viewport + exakte deutsche Sätze.
+- Aktive Aufgabe: B02 — **B02.1 + B02.2 fertig**. B02.2: Mount-Funktion in `server/app.py`
+  (nur bei existierendem Dist, nach den `/api`-Routen; 3 Tests mit tmp_path) + App-Shell mit
+  typed `HealthResponse`-Vertrag; Erfolg „Dienst ok" / Fehler „Dienst nicht erreichbar" +
+  „Erneut versuchen" (manuell). 10/10 Playwright-Tests grün (5 Fälle × 2 Viewports: Erfolg,
+  Route-Abort, 500, fremder Body, Retry). `uv run pytest -q` 5 passed, auch ohne Dist.
+  Smoke: `/` = gebaute App (`lang="de"`), `/api/health` = `{"status":"ok"}`.
+- Nächste Aktion: B02.3 — Shell-Navigation (Smartphone Bottom-Tabs vs. Desktop-Seitenleiste)
+  + Tastaturbedienung (§2b) mit Tests je Viewport; Platzhalter ohne erfundene
+  Geräteinhalte; Simulator-Badge versteckt bis C01.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 7dc2d0d (B02-Planrevision). Uncommitet: B02.1 Scaffold
-  (`web/`, package-lock, playwright.config, tests/health.spec.ts). Nächster Test: `npm run
-  build` + `npx playwright test` nach B02.2.
+- Letzter stabiler Stand: Commit e93715c (B02.1 Scaffold). Uncommitet: B02.2
+  (`server/app.py`, `tests/test_frontend_mount.py`, `web/src/*`, `web/tests/health.spec.ts`).
+  Nächster Test: `npm run build` + `npx playwright test` nach B02.3.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -799,3 +800,17 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
   (Anzeige fehlt — korrekter Grund). `npm run build` → `web/dist/browser`.
 - Python-Regression: `uv run pytest -q` → 2 passed, auch nach `rm -rf web/dist`.
 - Nächste Aktion: B02.2 (Mount-Funktion + Health-Anzeige + Fehlerpfad).
+
+2026-12-30 / B02.2 Mount + Health-Anzeige (TDD rot → grün)
+- Rot zuerst: `tests/test_frontend_mount.py` (ImportError mount_frontend) →
+  `mount_frontend(app, dist_dir)` in `server/app.py`: Catch-All nach den /api-Routen,
+  nur bei existierendem Dist, Asset-Lieferung mit Traversal-Schutz
+  (`is_relative_to`), SPA-Fallback auf index.html. 5 pytest passed (auch ohne Dist).
+- Frontend: typed `HealthResponse {status:'ok'}` + Laufzeit-Prüfung (`health.ts`),
+  `HealthService` (wirft außerhalb des Vertrags), App-Shell mit Signal-Zustand
+  (null/ok/error), Erfolg „Dienst ok" (BG #dcfce7/Text #166534), Fehlerbanner
+  „Dienst nicht erreichbar" + „Erneut versuchen" (BG #fee2e2/Text #991b1b, manuell,
+  bleibt bis erfolgreiche Antwort). index.html `lang="de"`, Titel „Roborock Local".
+- Playwright: 10/10 grün (Erfolg, Route-Abort, 500, fremder Body, Retry je Viewport).
+- Smoke: uvicorn + curl `/` (gebaute App) + `/api/health` (`{"status":"ok"}`).
+- Nächste Aktion: B02.3 Navigation + Tastatur.
