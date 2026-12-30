@@ -3,24 +3,23 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B05 (Pi-arm64-Image + LAN-Check) — **Umsetzung + Akzeptanztests
-  bestanden, Abschlussreview offen**. Fälle 1+2 belegt: LAN-Smoke **10/10** via
-  `E2E_BASE_URL`-Override (Default-Regression 22/22 unverändert), curl+lsof-Belege,
-  `arch=arm64`, README-Abschnitt „Architektur und Testumgebung"; Fall 3 (Pi-Test)
-  zurückgestellt per Nutzerentscheid 2026-12-30 („lokal entwickeln mit Pi im
-  Hinterkopf", Pi-Voraussetzungen als README-Annahmen). Planreview: R1 + R2 jeweils
-  ÄNDERN → alle Befunde überführt, freigabefähig ohne Vollreview. **B04 GEPRÜFT**
-  (f5bf0e8: Taskfile run/stop/status/test/build + README).
+- Aktive Aufgabe: **C01 (Simulator)** — als nächste Aufgabe zu starten. B05 ist
+  **GEPRÜFT**: LAN-Smoke 10/10 via `E2E_BASE_URL`-Override (Default-Regression
+  22/22 unverändert), curl+lsof-Belege, `arch=arm64`, README-Abschnitt
+  „Architektur und Testumgebung"; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1
+  x86-Überbehauptung) — alle Korrekturen umgesetzt (README-Wortlaut, `.trim()`,
+  `E2E_BASE_URL=`-Guard im task test; Belege im B05-Abschlussreview-Protokoll).
+  **B04 GEPRÜFT** (f5bf0e8: Taskfile run/stop/status/test/build + README).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: B05-Abschlussreview — zwei kritische Subagenten parallel (Diff:
-  `web/playwright.config.ts`, `README.md`, `STATUS.md`; Akzeptanzfälle +
-  Testergebnisse im B05-Prüfprotokoll). Danach nächste Aufgabe: C01 (Simulator).
+- Nächste Aktion: **C01-Plan** (Simulator: wechselnder Status, reproduzierbarer
+  Verbindungsabbruch, UI kennzeichnet den Modus) — Planentwurf fassen, zwei
+  kritische Subagenten parallel (Planreview). Danach C02/C03 (reales Gerät;
+  C03 entscheidet den Kartenweg).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: Commit 30a26b5 (B05-Umsetzung, gepusht). Arbeitsbaum
-  clean (diese Hash-Zeile wird mit dem Übergabe-Finalisierungs-Commit nachgezogen).
-  Nächster Test: B05-Abschlussreview (zwei kritische Subagenten parallel).
+- Letzter stabiler Stand: B05-Korrekturen (README, playwright.config.ts,
+  Taskfile.yml, STATUS.md) — Commit folgt. Nächster Test: C01-Planreview.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -39,7 +38,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B02 | GEPRÜFT | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
-| B05 | AKTIV | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. (Umsetzung + Akzeptanztests bestanden; Abschlussreview offen.) |
+| B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
 | C01 | OFFEN | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
@@ -1327,3 +1326,37 @@ durchgehend (`task status` ✓).
 
 **Nächste Aktion**: Abschlussreview — zwei kritische Subagenten parallel (Diff:
 playwright.config.ts, README.md, STATUS.md; Akzeptanzfälle oben; Testergebnisse).
+
+### B05-Abschlussreview (2026-12-30, zwei kritische Subagenten parallel)
+
+**Reviewer 1** (Abnahme-Diff, Live-Belege): **FREIGABE**. Alle Akzeptanzfälle
+belegt und live gegengeprüft (curl/lsof/Titel/Asset/arch; Override neutral für
+Default/CI — `||`-Fallback, kein CI-Workflow existiert; webServer-Reuse bei
+laufendem Stack testet den Container-Dist, konsistent mit README; README ↔
+Taskfile ↔ compose konsistent; Nutzerentscheid ehrlich dokumentiert). Minor:
+N1 (niedrig) — Whitespace-only `E2E_BASE_URL=" "` wäre truthy und als baseURL
+„ " durchgereicht, obwohl der Kommentar „nicht leer" verspricht.
+
+**Reviewer 2** (Betriebs-/Ehrlichkeits-Perspektive): **ÄNDERN** (enger Schnitt).
+F1 (mittel): README behauptet auf x86 mehr als belegt („funktionsgleich, aber
+langsamer" ohne x86-Lauf; Leitplanke „keine Behauptung über nicht getestete
+Plattformen"; interner Widerspruch zur älteren Zeile „grundsätzlich").
+F2 (niedrig, optional): webServer-Probe bleibt 127.0.0.1 bei Override;
+versehentlich exportiertes E2E_BASE_URL könnte die dauerhafte Suite still
+umlenken → Absicherung im `task test`-Task. F3 (niedrig, optional): „CI bleibt
+127.0.0.1" erst wahr, wenn CI die Variable nicht selbst setzt (kein CI existiert).
+Nach F1-Korrektur ohne Vollreview freigabefähig.
+
+**Meine Bewertung + Korrekturen** (alle drei mitgenommen):
+- README-F1: „funktionsgleich, aber langsamer" → „auf x86 **nicht getestet**;
+  zu erwarten ist funktionsgleiches, aber langsamer Verhalten".
+- playwright.config.ts N1: `process.env.E2E_BASE_URL?.trim() || …` —
+  Semantic-Beleg (node): unset/„"/„ " → Default; echte URL → Override.
+- Taskfile F2: `task test` setzt `E2E_BASE_URL= npx playwright test` (explizit
+  leer) — Beleg: `E2E_BASE_URL=http://192.168.178.132:8000 task test` →
+  pytest 5 + Playwright **22/22** (Guard neutralisiert die exportierte Variable;
+  dauerhafte Suite bleibt deterministisch).
+- F3: bewusst offen (kein CI existiert; beim ersten CI-Schritt nachziehen —
+  dort E2E_BASE_URL-Handling prüfen).
+
+**Urteil**: Alle Befunde überführt, Regressionen grün → **B05 GEPRÜFT**.

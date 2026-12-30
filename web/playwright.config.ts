@@ -8,9 +8,11 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     // B05 Fall 1 (LAN-Check): einmaliger Abnahmelauf gegen die echte LAN-IP via
-    // E2E_BASE_URL-Override. Default und CI bleiben 127.0.0.1; der Override wird
-    // nur gesetzt, wenn E2E_BASE_URL nicht leer ist.
-    baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:8000',
+    // E2E_BASE_URL-Override. Default und CI bleiben 127.0.0.1; unset, leer und
+    // Whitespace-only fallen alle auf den Default zurück (Trim, R1-N1). `task test`
+    // setzt E2E_BASE_URL= explizit leer (R2-F2): die dauerhafte Suite bleibt
+    // deterministisch, auch wenn die Shell-Variable versehentlich exportiert ist.
+    baseURL: process.env.E2E_BASE_URL?.trim() || 'http://127.0.0.1:8000',
     trace: 'retain-on-failure',
   },
   projects: [

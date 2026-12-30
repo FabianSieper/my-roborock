@@ -144,7 +144,9 @@ tasks:
         npm run build || exit 1
         # Idempotent: vorhandener Browser-Cache macht den Schritt billig, ohne Netz möglich.
         npx playwright install chromium || exit 1
-        npx playwright test
+        # E2E_BASE_URL= leer erzwingen: dauerhafte Suite testet immer den Default
+        # (127.0.0.1), auch wenn die Shell die Variable versehentlich exportiert (R2-F2).
+        E2E_BASE_URL= npx playwright test
 
   build:
     desc: Baut das Runtime-Image gezielt neu (Tag roborock-local:latest).

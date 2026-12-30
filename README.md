@@ -54,8 +54,9 @@ angebunden. Bis dahin läuft der Dienst ohne Geräteverbindung.
 
 - **Image**: linux/arm64, nativ gebaut auf Apple Silicon (Beleg B03/B05:
   `docker image inspect roborock-local:latest` → `arch=arm64`). Auf x86-Hosts läuft
-  dasselbe Image unter Emulation (QEMU) — funktionsgleich, aber langsamer. Der Pi
-  bekommt dasselbe arm64-Image ohne Emulation.
+  dasselbe Image unter Emulation (QEMU) — auf x86 **nicht getestet**; zu erwarten ist
+  funktionsgleiches, aber langsamer Verhalten. Der Pi bekommt dasselbe arm64-Image
+  ohne Emulation.
 - **Testumgebung Mac/Colima (arm64)**: Alle bis hier belegten Werte (Health,
   Lebenszyklus, Playwright-Läufe) stammen aus einer Colima-VM auf einem
   Apple-Silicon-Mac. Der Host-Zugriff läuft über den Colima-ssh-Mux-Proxy
