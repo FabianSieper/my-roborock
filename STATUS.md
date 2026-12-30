@@ -3,19 +3,17 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B02 — **B02.1 + B02.2 fertig**. B02.2: Mount-Funktion in `server/app.py`
-  (nur bei existierendem Dist, nach den `/api`-Routen; 3 Tests mit tmp_path) + App-Shell mit
-  typed `HealthResponse`-Vertrag; Erfolg „Dienst ok" / Fehler „Dienst nicht erreichbar" +
-  „Erneut versuchen" (manuell). 10/10 Playwright-Tests grün (5 Fälle × 2 Viewports: Erfolg,
-  Route-Abort, 500, fremder Body, Retry). `uv run pytest -q` 5 passed, auch ohne Dist.
-  Smoke: `/` = gebaute App (`lang="de"`), `/api/health` = `{"status":"ok"}`.
-- Nächste Aktion: B02.3 — Shell-Navigation (Smartphone Bottom-Tabs vs. Desktop-Seitenleiste)
-  + Tastaturbedienung (§2b) mit Tests je Viewport; Platzhalter ohne erfundene
-  Geräteinhalte; Simulator-Badge versteckt bis C01.
+- Aktive Aufgabe: B02 — **B02.1–B02.3 fertig**. B02.3: Shell-Navigation nach Entwurf §2
+  (Smartphone Bottom-Tab-Leiste Start·Karte·Einstellungen; Desktop-Seitenleiste 220px ab
+  768px — Breakpoint ist Implementierungsdetail) + Tastatur §2b (Tab-Reihenfolge
+  Navigation zuerst, Enter aktiviert, focus-visible-Ring 2px `#2563eb`). Ehrliche
+  Platzhalter ohne Geräteinhalte; Simulator-Badge versteckt bis C01. 18/18 Playwright
+  (9 Fälle × 2 Viewports), pytest 5 passed.
+- Nächste Aktion: B02.4 — Munim/Safari-Durchlauf am finalen Stand (breit + schmal,
+  vor/nach Aktion, Grenzfall) → dann Abschlussreview mit zwei kritischen Subagenten.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit e93715c (B02.1 Scaffold). Uncommitet: B02.2
-  (`server/app.py`, `tests/test_frontend_mount.py`, `web/src/*`, `web/tests/health.spec.ts`).
-  Nächster Test: `npm run build` + `npx playwright test` nach B02.3.
+- Letzter stabiler Stand: Commit b091d9f (B02.2). Uncommitet: B02.3
+  (`web/src/app/app.*`, `web/tests/navigation.spec.ts`). Nächster Test: Safari-Durchlauf.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -814,3 +812,19 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
 - Playwright: 10/10 grün (Erfolg, Route-Abort, 500, fremder Body, Retry je Viewport).
 - Smoke: uvicorn + curl `/` (gebaute App) + `/api/health` (`{"status":"ok"}`).
 - Nächste Aktion: B02.3 Navigation + Tastatur.
+
+2026-12-30 / B02.3 Navigation + Tastatur (TDD rot → grün)
+- Rot zuerst: `web/tests/navigation.spec.ts` (kein #tab-start) → Implementation:
+  Shell mit drei Tabs (Start/Karte/Einstellungen, Signal-basiert, kein Router),
+  Smartphone Bottom-Tab-Leiste (fixiert, 48px-Ziele), Desktop-Seitenleiste 220px ab 768px
+  (Breakpoint = Implementierungsdetail; Entwurf nennt keine px), Titel zeilenweise
+  umgeschaltet (smartphone Oben / desktop Seitenleiste). aria-current auf aktivem Tab.
+- §2b Tastatur: Navigation zuerst im Tab-Verlauf (DOM-Reihenfolge), Enter/Space
+  aktivieren nativ, focus-visible-Ring 2px `#2563eb` Offset 2px auf allen Buttons.
+- Platzhalter ehrlich: „Roboter-Anzeige folgt mit C01." / „Karte folgt mit C03." /
+  „Einstellungen folgen ab D01." — keine erfundenen Geräteinhalte. Badge versteckt.
+- Tests: 18/18 grün (9 Fälle × 2 Viewports: drei Einträge + aktiv, Klick-Wechsel,
+  Tab-Reihenfolge + Enter, focus-visible-Ring, plus 5 Health-Fälle). pytest 5 passed.
+- Kein neuer UI-Review nötig: B02.3 setzt den freigegebenen Entwurf Rev 3 um
+  (Navigation §2, Tastatur §2b) — keine Bedienentscheidung geändert.
+- Nächste Aktion: B02.4 Munim/Safari-Durchlauf am finalen Stand.

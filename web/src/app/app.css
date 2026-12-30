@@ -1,4 +1,4 @@
-/* Globale Gestaltung nach Entwurf §2 (Rev 3). */
+/* Globale Gestaltung nach Entwurf §2 (Rev 3): Farben, Abstände, Navigation. */
 
 body {
   margin: 0;
@@ -6,6 +6,66 @@ body {
   font-size: 15px;
   color: #1a1d21;
   background: #ffffff;
+}
+
+.app {
+  min-height: 100dvh;
+}
+
+/* --- Fokus sichtbar (§2b): Ring 2px Akzentfarbe, Offset 2px, auf jedem
+   fokussierbaren Element. --- */
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* --- Navigation ---
+   Smartphone: Bottom-Tab-Leiste (fixiert unten). Desktop (>= 768px):
+   linke Seitenleiste 220px mit App-Titel (§2). Breakpoint 768px =
+   Implementierungsdetail (Entwurf nennt Smartphone/Desktop ohne px). */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: #ffffff;
+  border-top: 1px solid #e4e7ec;
+  z-index: 10;
+}
+
+.nav-title {
+  display: none; /* Smartphone: App-Titel steht in der Titelzeile oben. */
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px; /* Touch-Ziel >= 44px (§2). */
+  padding: 8px 4px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: #5b6472; /* Sekundärtext ≈ 6:1. */
+  cursor: pointer;
+}
+
+.nav-item[aria-current='page'] {
+  color: #2563eb; /* Aktiver Tab in Akzentfarbe (§2). */
+}
+
+.nav-item svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* --- Hauptspalte --- */
+.main-column {
+  padding-bottom: 64px; /* Platz für die fixierte Bottom-Leiste. */
 }
 
 .title-bar {
@@ -18,6 +78,10 @@ body {
   font-size: 20px;
 }
 
+.banner-area {
+  padding: 16px 16px 0;
+}
+
 .content {
   padding: 16px;
   display: flex;
@@ -25,8 +89,8 @@ body {
   gap: 12px;
 }
 
-/* Zustands-Paare (Entwurf §2): Erfolg BG #dcfce7/Text #166534,
-   Fehler BG #fee2e2/Text #991b1b — beide >= 4,5:1. */
+/* --- Zustands-Paare (§2): Erfolg BG #dcfce7/Text #166534, Fehler
+   BG #fee2e2/Text #991b1b — beide >= 4,5:1 (rechnerisch geprüft). --- */
 .banner {
   border-radius: 12px;
   padding: 12px 16px;
@@ -58,7 +122,59 @@ body {
   cursor: pointer;
 }
 
-.banner button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.placeholder {
+  margin: 0;
+  color: #5b6472;
+}
+
+/* --- Desktop ab 768px: Seitenleiste 220px (§2). --- */
+@media (min-width: 768px) {
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+  }
+
+  .nav {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-height: 100dvh;
+    padding: 16px;
+    border-top: none;
+    border-right: 1px solid #e4e7ec;
+  }
+
+  .nav-title {
+    display: block;
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+
+  .title-bar {
+    display: none; /* Desktop: App-Titel steht in der Seitenleiste. */
+  }
+
+  .main-column {
+    padding-bottom: 0;
+  }
+
+  .banner-area {
+    padding: 24px 24px 0;
+  }
+
+  .content {
+    padding: 24px;
+  }
 }
