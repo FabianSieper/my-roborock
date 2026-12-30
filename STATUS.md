@@ -4,23 +4,25 @@
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
 - Aktive Aufgabe: **C01 (Simulator)** — **Plan GEPRÜFT (Rev 2)**, C01.1 Backend
-  in Umsetzung. Beide Planreviewer ÄNDERN (eng), alle Befunde übernommen:
-  `returning_home` + Battery-None (Geräte-Vokabular v7.42.4), eine Datei
-  `server/robot.py`, persistiertes Modus-Signal (Badge bleibt bei 503), Polling
-  ohne Retry-Button, gestapelte Banner, Veraltet-Banner auf D01/F01 verschoben,
-  `ROBOROCK_MODE` in compose verdrahtet (Gültigmenge {simulator}, `device` →
-  Startup-Fehler mit C02-Verweis, `.env`-Lücke markiert). Teilaufgaben C01.1–C01.3.
+  fertig. C01.2 UI-Entwurf Rev 2committed (`1ce92ca`): beide UI-Reviewer ÄNDERN
+  (eng), **alle 10 Befunde übernommen** (Gating `serviceState() || robotOffline()`,
+  Ausgrau-Hook `status-card--offline` + Punktfarbe `#9ca3af`, Wording
+  „Keine Verbindung zum Roboter", Banner-Persistenz = ein Element, Tests 9–11,
+  Desktop volle Breite). **Re-Check-Kurzzüge an beide Reviewer laufen** (Befund-
+  für-Befund-Nachweis, kein Vollreview). Teilaufgaben C01.1–C01.3.
   **B05 GEPRÜFT** (4963286: LAN-Smoke 10/10, arch=arm64, README-Abschnitt,
   Review-Korrekturen). **B04 GEPRÜFT** (f5bf0e8).
 - B03 GEPRÜFT (CMD `/app/.venv/bin/uvicorn` als PID 1; Offline-Start `--network none`
   → 200 ok, `import pytest` → ModuleNotFoundError, arch=arm64, kein __pycache__,
   no-node, Smoke same-origin, down×2 idempotent, Container healthy).
-- Nächste Aktion: C01.2 UI-Entwurf (Statuskarte, Badge-Platzierung nach B01a,
-  Banner-Koexistenz) → zwei UI-Reviewer parallel → Implementierung +
-  Playwright robot.spec.ts + Munim/Safari-Durchlauf. Danach C01.3.
+- Nächste Aktion: Re-Check-Ergebnisse abwarten → bei FREIGABE Implementierung
+  C01.2 (`web/src/app/robot.ts` + `robot.service.ts`, 5-s-Polling + persistiertes
+  Modus-Signal in `app.ts`, Badge/Karte/Banner in `app.html`/`app.css`,
+  `web/tests/robot.spec.ts` beide Viewports) + Munim/Safari-Durchlauf. Danach
+  C01.3 (Abschlussreview + Taskfile-Modus-Lücke).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet). Pi-Zugriff: drei Pi-OUIs im ARP (.135 = b8:27:eb, SSH alive/Permission denied; .106/.108 = dc:a6:32) — für den zurückgestellten Pi-Test später konkret zu klären.
-- Letzter stabiler Stand: C01.1 Backend (137377f, committed + gepusht,
-  Arbeitsbaum sauber). Nächster Test: C01.2 UI-Entwurf + UI-Review.
+- Letzter stabiler Stand: C01.2 Entwurf Rev 2 (`1ce92ca`, committed + gepusht,
+  Arbeitsbaum sauber). Nächster Test: Re-Check-Reviewer → Implementierung.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -40,7 +42,7 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | B03 | GEPRÜFT | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | GEPRÜFT | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | GEPRÜFT | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. — LAN-Smoke 10/10, arch=arm64, README-Abschnitt; Abschlussreview R1 FREIGABE + R2 ÄNDERN (F1 x86-Überbehauptung) → alle Korrekturen umgesetzt, B05 GEPRÜFT. |
-| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2); C01.1 Backend fertig (137377f, pytest 18/18); C01.2 UI-Entwurf steht (acf843d) + README-Modus-Doku (23ff8fa), zwei UI-Reviewer parallel. |
+| C01 | AKTIV | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. — Plan GEPRÜFT (Rev 2); C01.1 Backend fertig (137377f, pytest 18/18); C01.2 UI-Entwurf Rev 2 (`1ce92ca`), alle 10 Review-Befunde übernommen, Re-Check-Kurzzüge an beide Reviewer laufen. |
 | C02 | OFFEN | Lokale Einrichtung für Zielmodell prüfen. Ersten echten Status bei gesperrtem Internet lesen. Keine Bewegung auslösen. |
 | C03 | OFFEN | Früh prüfen, ob eine aktuelle echte Karte samt Raum-IDs direkt abrufbar ist. Mit Gerätebeleg oder konkreter Lücke dokumentieren. |
 | D01 | OFFEN | Für jede F-ID eigene kleine Aufgaben für Bedienung mit Simulator und reale Integration anlegen. Mit F01 beginnen. Nach jedem Schritt Nachweise eintragen. |
@@ -209,8 +211,11 @@ Vollreview implementationfreigabefähig):
 
 **Status**: **GEPRÜFT (Rev 2)** — C01.1 Backend fertig (137377f, pytest 18/18,
 Muster 200×4/503/200 live belegt, `device`-Startup-Fehler live). C01.2:
-UI-Entwurf `docs/ui-entwurf-c01-status.md` geschrieben (acf843d), **zwei
-kritische UI-Reviewer parallel laufen**; README-Modus-Doku fertig (23ff8fa).
+UI-Entwurf `docs/ui-entwurf-c01-status.md` Rev 2committed (`1ce92ca`);
+UI-Review 1+2 (zwei kritische Subagenten parallel, frischer Kontext): beide
+**ÄNDERN** (eng), **alle 10 Befunde übernommen** — Details im Entwurf §7 und im
+C01.2-Prüfprotokoll unten. README-Modus-Doku fertig (23ff8fa).
+**Re-Check-Kurzzüge** an beide Reviewer laufen (Befund-für-Befund-Nachweis).
 **Offener Punkt für C01.3**: `task status` zeigt den Modus noch als Platzhalter
 (Taskfile.yml Zeile ~119) — Verdrahtung auf echten Modus nachziehen (Taskfile
 steht nicht im freigegebenen C01-Dateumfang, daher hier als Lücke markiert).
@@ -1517,3 +1522,42 @@ README-Modus-Abschnitt zu markieren — C01.3).
 **Commit**: `137377f` (committed + gepusht).
 
 **Nächste Aktion**: C01.2 UI-Entwurf → zwei UI-Reviewer parallel.
+
+### C01.2-Prüfprotokoll (2026-12-30, UI-Review vor Implementierung)
+
+**Entwurfsstand**: Rev 1 `acf843d` → Review → Rev 2 `1ce92ca` (alle Befunde
+übernommen). Re-Check-Kurzzüge laufen.
+
+**Review 1+2** (zwei kritische UI/UX-Subagenten parallel, frischer Kontext,
+nur lesend): beide **ÄNDERN** (eng), kein Befund verworfen.
+
+Reviewer 1 (Schwerpunkte: visuelle Ruhe/Konsistenz + Bedienabläufe):
+- R1-1 (mittel): Banner-Bereich-Gating ließ P5 „Banner sofort" platzen →
+  §2c Gating `serviceState() !== null || robotOffline()`, P6 + Test 11.
+- R1-2 (mittel): „ausgegraut" ohne prüfbaren Vertrag → Hook
+  `status-card--offline`, ausgegraute Punktfarbe `#9ca3af`, Test 3.
+- R1-3 (niedrig): Retry-Button-Assert unscharf gescort → Test 3 nur innerhalb
+  Roboter-Banner-Container; Test 4 prüft Health-Banner-Button.
+- R1-4 (niedrig): P5 verschwand das Badge → P5-Zeile ergänzt, Test 1.
+- R1-5 (niedrig): gestapelte Banner ohne Abstand → Stack `gap: 12px`, Test 4
+  (Abstand ≥ 8 px + Y-Ordnung).
+
+Reviewer 2 (Schwerpunkte: Eindeutigkeit der Zustände + Umsetzungstauglichkeit):
+- R2-F1 (mittel): Fehlerpfad enger als Backend-Vertrag → §2c spiegelt B02
+  (alles außer 200 + gültigem Body), Modus-Signal nur aus gültigem Body, Test 10.
+- R2-F2 (mittel): P2-Sprung/P3-Erholung/P5 ohne Test → Tests 3/9/10.
+- R2-F3 (mittel): Banner-Text-Abweichung undeklariert + Wortverwechslung
+  Roboter/Dienst → Wording „Keine Verbindung zum Roboter" wie Gesamtentwurf,
+  HH:MM:SS in §5 deklariert, exakter Satz in Tests 3/4.
+- R2-F4 (niedrig): Banner-Persistenz/Screenreader-Spam → ein persistentes
+  Element, kein Re-Erzeugen pro Poll, `role="alert"` nur beim Zustandswechsel,
+  Test 6 (Anzahl-Assert).
+- R2-F5 (niedrig): Desktop-Kartenbreite unklar → C01 volle Breite,
+  Zweispaltigkeit mit D01 (§2b/§5).
+
+**Verifiziert ohne Befund (R1)**: Badge-Kontrast ≈ 10,3:1, Badge-Passform
+390 px, Desktop-Anker `.nav-title`, alle Belege stimmen.
+
+**Urteil nach Übernahme**: R2 = ohne Vollreview freigabefähig; R1 forderte
+„erneut vorlegen" und R1-1/R1-2 tragen geändertes Verhalten → Kurzzug an beide
+Reviewer (Befund-für-Befund-Nachweis), Urteil ausstehend.
