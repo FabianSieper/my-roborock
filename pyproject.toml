@@ -1,0 +1,16 @@
+[project]
+name = "roborock-local"
+version = "0.1.0"
+description = "Lokaler Microservice für den Roborock Qrevo Pro — LAN-only, ohne Cloud zur Laufzeit."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.170.5",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "httpx2==2.18.4",
+]

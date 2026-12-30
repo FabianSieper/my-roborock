@@ -3,10 +3,10 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B01 — Health-Endpoint (erster Code-Task). A01–A03 GEPRÜFT (`docs/datenwege.md`, `docs/architektur.md`, `docs/funktionen.md` F14–F34 + Matrix F01–F34).
-- Nächste Aktion: B01-Plan steht (Health-Endpunkt, siehe Aktueller Plan). Zwei kritische Planreviewer laufen parallel. Nach FREIGABE: TDD (erst rotender Test `tests/test_health.py`), dann Implementierung, Abschlussreview mit zwei Reviewern. Danach B01a (UI-Entwurf).
+- Aktive Aufgabe: B01 — Health-Endpunkt (AKTIV). Implementierung fertig, Tests grün (2 passed, Socket-Block), Uvicorn-Smoke besteht (`{"status":"ok"}`), `uv sync --frozen` ok.
+- Nächste Aktion: Abschlussreview mit zwei kritischen Reviewern gegen den Diff; Befunde bewerten → B01 GEPRÜFT + Commit/Push → dann B01a (UI-Gesamtentwurf: zwei UI/UX-Reviewer, Munim/Safari, Playwright).
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 6cd662c (A03 GEPRÜFT, gepusht zu origin/main). Arbeitsbaum sauber. Nächster Test: B01-Health-Test (pytest, rot zuerst).
+- Letzter stabiler Stand: Commit 7d423cc (B01-Planreview 2). Uncommitet: B01-Code (pyproject.toml, uv.lock, conftest.py, server/, tests/) + STATUS-Aktualisierung. Nächster Test: B01-Abschlussreview.
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -297,7 +297,8 @@ Geräteverbindung HTTP 200 mit JSON-Body `{"status": "ok"}`. Der Health-Check pr
 Ein pytest-Test prüft die Antwort automatisiert (rot → grün).
 
 **Betroffene Dateien** (alle neu): `pyproject.toml` (Dependencies gepinnt: fastapi, uvicorn,
-pytest, httpx; requires-python >= 3.11), `uv.lock` (determinierter Install für B03/B05, committet),
+pydantic; requires-python >= 3.11; Dev-Gruppe: pytest, httpx2), `uv.lock` (determinierter Install
+für B03/B05, committet), `conftest.py` (Repo-Wurzel in sys.path, damit `server` importierbar ist),
 `server/__init__.py`, `server/app.py`
 (HTTP-API-Schicht; Gerätekommunikation/Fachlogik bleiben leer bis C01), `tests/test_health.py`.
 `.gitignore` braucht keine Änderung — alle Python-Einträge (`__pycache__/`, `*.pyc`, `.venv/`,
@@ -511,3 +512,19 @@ Pro Schritt eine kompakte Zeile oder einen kurzen Block ergänzen.
 - Ergebnis: A03 → **GEPRÜFT**. Commit + Push folgen.
 - Qualitätsurteil: ehrlich und prüfbar; schwächster Punkt = Roboter-Firmware weiterhin offen
   (C03), daher mehrere „unklar"-Einstufungen erst per Gerätetest auflösbar — bewusst so geparkt.
+
+2026-12-30 / B01 / 7d423cc + Arbeitsstand / pyproject.toml (neu), uv.lock (neu), conftest.py (neu),
+server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATUS.md
+- Planreviews: zwei kritische Reviewer parallel, je **ÄNDERN**, alle Befunde übernommen
+  (Uvicorn-Smoke-Prüfung, `uv.lock` + `uv sync --frozen`, `.gitignore`-Wortlaut, zweistufiger
+  Rot-Grund, Socket-Block-Fixture für „ohne Internet").
+- TDD: Rot-Stufe 1 = `ModuleNotFoundError: No module named 'server'` (erwarteter Grund: Modul
+  existiert nicht). Implementation minimal + typisiert (`Health` mit `Literal["ok"]`,
+  `response_model`). Root-`conftest.py` nötig, damit Pytest die Repo-Wurzel in sys.path prependet.
+- Tests: `uv run pytest -q` → **2 passed** (Health 200 `{"status":"ok"}` mit blockierten
+  Sockets; Schlüsselmenge genau `{"status"}`). `uv sync --frozen` ✓.
+- Einstiegspunkt-Smoke: `uv run uvicorn server.app:app --port 8017` + `curl -sf .../api/health`
+  → `{"status":"ok"}` (echter Server, kein TestClient).
+- Dev-Dependency httpx → httpx2==2.18.4 (Starlette-1.11.2-Deprecation-Warnung beseitigt);
+  pydantic==2.14.4 als direkte Dependency gepinnt.
+- Nächste Aktion: Abschlussreview mit zwei kritischen Reviewern; dann GEPRÜFT + B01a (UI-Entwurf).
