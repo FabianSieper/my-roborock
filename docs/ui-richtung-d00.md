@@ -8,7 +8,7 @@ optisch modern, farbige Akzente, Dark-Mode-only.
 Rev 2 (`9ba2e99`) → UI-Review R2 (gegen Rev 1) = ÄNDERN (F1/F2 Pflicht vor
 Umsetzung, F3–F5 Ergänzungen) → **Rev 3** übernimmt die offenen R2-Befunde.
 Rev 2 hatte R1-F1 bereits erledigt (vollständiges Test-Inventar); R2-F4/F5
-reffen das hier mit dem aktuellen Teststand (C01-Abschluss: robot.spec
+werden hier mit dem aktuellen Teststand (C01-Abschluss: robot.spec
 jetzt 12 Fälle) fortgeschrieben.
 
 **Geltungsbereich**: visuelle Grundrichtung für die gesamte App (Shell + alle
@@ -194,24 +194,30 @@ Label (reine Anzeige). „Erneut versuchen" bleibt der einzige Button.
 3. **Test-Impact (vollständig, R1-F1; Stand nach C01-Abschluss, R2-F4)** —
    aktuell: pytest 20 + Playwright 46 (robot 12 + navigation 6 + health 5
    Fälle × 2 Viewports). Betroffen:
-   - **Far-Assertions (4 Stellen)**: idle-Dot + Offline-Dot
-     (`rgb(156,163,175)` → `rgb(154,164,178)`), cleaning-Dot
+   - **Far-Assertions (3 Stellen, gezählt im Bestand)**:
+     Offline-Dot in `robot.spec.ts` (`rgb(156,163,175)` →
+     `rgb(154,164,178)`; idle-Dot nutzt dasselbe Grau — eine
+     Assert-Stelle), cleaning-Dot in `robot.spec.ts`
      (`rgb(37,99,235)` → `rgb(59,130,246)`), Fokus-Ring in
-     `navigation.spec.ts` (→ `rgb(59,130,246)`).
+     `navigation.spec.ts` (`rgb(37,99,235)` → `rgb(59,130,246)`).
    - **„Dienst ok"-Banner-Weg (3 Tests)**: `health.spec.ts` Test 1
      („gesunde Antwort zeigt Dienst-ok-Zustand") und Test 5 („Retry löst
      neuen Abruf aus") + `robot.spec.ts` Test 11 (P5-Verhalten:
      `toHaveCount(0)` → sichtbar). Alle drei prüfen den **Header-Punkt +
      visible Label** statt des Banners.
-   - **Neu (4 Fälle)**: (a) vor erstem Response kein Punkt (beide
-     Viewports); (b) ok = grün + Label „Dienst ok" (beide Viewports);
-     (c) Fehler = rot + Label „Dienst gestört"; (d) Karten-Persistenz:
-     zu „Karte" und „Einstellungen" wechseln, Karte mit Label/Batterie/
-     Stand bleibt sichtbar (R2-F3).
+   - **Neu (4 Fälle, davon 2 neue Testinstanzen × 2 Viewports)**:
+     (a) vor erstem Response kein Punkt/Label → **health.spec Test 6**
+     (beide Viewports); (b) ok = grün + Label „Dienst ok" → im
+     umgebauten health.spec Test 1 (kein eigener Fall); (c) Fehler =
+     rot + Label „Dienst gestört" → in der Fehlerphase des umgebauten
+     health.spec Test 5 (kein eigener Fall); (d) Karten-Persistenz:
+     zu „Karte" und „Einstellungen" wechseln, Karte mit Label/
+     Batterie/Stand bleibt sichtbar → **robot.spec Test 13** (beide
+     Viewports, R2-F3).
    Alle übrigen Tests unverändert (robot.spec Test 12 pinnt Labels,
    keine Farben — unberührt).
 4. **Kerndaten-Karte wird Shell-Inhalt (R2-F3)** — strukturelle Änderung:
-   sie sitzt heute im `@switch` (nur auf „Start"). Rev 3zieht sie aus dem
+   sie sitzt heute im `@switch` (nur auf „Start"). Rev 3 zieht sie aus dem
    View-Slot heraus; DOM-Verträge und Tests der Karte bleiben gültig.
    Begründung: „so viel wie möglich gleichzeitig" + D01-Bedarf.
 
@@ -250,9 +256,10 @@ Label (reine Anzeige). „Erneut versuchen" bleibt der einzige Button.
   Breakpoints); Erfolgs-Banner entfällt; **Kerndaten-Karte aus dem
   `@switch` in die Shell** (außerhalb des View-Slots); DOM-Struktur/
   Klassen der Karte bleiben.
-- Tests: gelistete Far-Assertions (4 Stellen), „Dienst ok"-Umbau in
-  health.spec Tests 1+5 und robot.spec Test 11, vier neue Fälle (§6.3:
-  drei Punktfälle + Karten-Persistenz). Zielstand: pytest 20 +
-  Playwright 50 (robot 13 + navigation 6 + health 5 × 2 Viewports).
+- Tests: gelistete Far-Assertions (3 Stellen), „Dienst ok"-Umbau in
+  health.spec Tests 1+5 und robot.spec Test 11, zwei neue Testfälle
+  (health.spec Test 6 + robot.spec Test 13, §6.3). Zielstand: pytest 20
+  + Playwright 50 (robot 13 + navigation 6 + health 6 Fälle × 2
+  Viewports = 25 × 2).
 - Kein Backend-Change, kein Taskfile-Change, keine README-Änderung nötig
   (README nennt keine Farben).
