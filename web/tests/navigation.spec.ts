@@ -32,6 +32,32 @@ test('Tastatur: Tab erreicht Navigation der Reihenfolge nach, Enter aktiviert (�
   await expect(page.getByText('Einstellungen folgen ab D01.')).toBeVisible();
 });
 
+test('Layout-Form je Viewport: Smartphone Bottom-Leiste, Desktop Seitenleiste (§2)', async ({ page }) => {
+  // Abschlussreview B02 (Reviewer 1 F1): die Layout-Form selbst muss dauerhaft
+  // geprüft werden — sonst darf z. B. der Media-Block fehlen, ohne dass ein Test rot wird.
+  await page.goto('/');
+  const nav = page.locator('.nav');
+  const isDesktop = (page.viewportSize()?.width ?? 0) >= 768;
+  if (isDesktop) {
+    await expect(nav).toHaveCSS('position', 'static');
+    await expect(page.locator('.app')).toHaveCSS('display', 'grid');
+    await expect(page.locator('.app')).toHaveCSS('grid-template-columns', /^220px/);
+  } else {
+    await expect(nav).toHaveCSS('position', 'fixed');
+    await expect(nav).toHaveCSS('bottom', '0px');
+  }
+});
+
+test('Start-Anzeige ehrlich: Platzhalter sichtbar, kein erfundener Gerätezustand, Badge verborgen (§2)', async ({ page }) => {
+  // Abschlussreview B02 (Reviewer 1 F2 + Reviewer 2 F1): Akzeptanzfall 2 verlangt
+  // „kein erfundener Gerätezustand" und „Badge verborgen" — jetzt als Repo-Test,
+  // nicht nur als Bau-/Safari-Beleg. Der Badge-Slot kippt, sobald C01 ihn einführt.
+  await page.goto('/');
+  await expect(page.getByText('Roboter-Anzeige folgt mit C01.')).toBeVisible();
+  await expect(page.getByText(/Simulator|Akku|Basis|Modus/)).toHaveCount(0);
+  await expect(page.locator('.sim-badge')).toHaveCount(0);
+});
+
 test('focus-visible-Ring 2px Akzentfarbe auf Tabs (§2b)', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');

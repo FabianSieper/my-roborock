@@ -1,0 +1,21 @@
+# Alles, was der Image-Build nicht braucht — hält den Build-Kontext klein.
+.git
+.gitignore
+.dockerignore
+.env
+.venv
+.pytest_cache
+__pycache__
+.references
+docs
+tests
+STATUS.md
+AGENTS.md
+README.md
+compose.yaml
+Taskfile.yml
+web/node_modules
+web/dist
+web/.angular
+web/test-results
+web/playwright-report

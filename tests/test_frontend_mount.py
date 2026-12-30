@@ -68,6 +68,10 @@ def test_serves_index_health_spa_fallback_and_assets(tmp_path):
         assert traversal.status_code == 200
         assert "<app-root>" in traversal.text
 
+        # Unbekannte /api-Pfade bleiben API-Fehler (404), keine SPA-Antwort.
+        api_unknown = client.get("/api/irgendwas")
+        assert api_unknown.status_code == 404
+
 
 def test_real_app_serves_frontend_when_built():
     """Echte App: mit Build liefert / die App, ohne Build 404 (kein Crash)."""

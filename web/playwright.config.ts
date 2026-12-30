@@ -29,6 +29,9 @@ export default defineConfig({
   webServer: {
     command: 'cd .. && uv run uvicorn server.app:app --port 8000',
     url: 'http://127.0.0.1:8000/api/health',
+    // Determinismus (Abschlussreview B02, Reviewer 2 F3): vor `npx playwright test`
+    // `npm run build` ausführen; ein vorhandener uvicorn wird sonst wiederverwendet
+    // — bei altem/fehlendem Dist dann alter Stand bzw. 404 auf /.
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

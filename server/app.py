@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 #: Repo-Root/web/dist/browser — deterministisch durch angular.json `outputPath: "dist"`.
@@ -52,7 +52,11 @@ def mount_frontend(app: FastAPI, dist_dir: Path) -> None:
     index_html = dist_root / "index.html"
 
     @app.get("/{spa_path:path}", include_in_schema=False)
-    def spa_or_asset(spa_path: str) -> FileResponse:
+    def spa_or_asset(spa_path: str):
+        # Unbekannte /api-Pfade sind API-Fragen, keine SPA-Routen: ehrliches 404
+        # statt index.html (Abschlussreview B02, Reviewer 2 F5).
+        if spa_path == "api" or spa_path.startswith("api/"):
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
         candidate = (dist_root / spa_path).resolve()
         if spa_path and candidate.is_file() and candidate.is_relative_to(dist_root):
             return FileResponse(candidate)

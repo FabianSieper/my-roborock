@@ -1,0 +1,24 @@
+# Mehrstufig: Stage 1 baut die Angular-App, Stage 2 liefert nur Python + statische Dateien.
+# Zielarchitektur: linux/arm64 (Pi 4/5, Raspberry Pi OS 64-bit).
+
+FROM node:22-slim AS webbuild
+WORKDIR /web
+# Nur Manifeste kopieren, damit npm ci gecacht wird, solange sich der Quellcode ändert.
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+# uv in fester Version für reproduzierbares `uv sync --frozen`.
+RUN pip install --no-cache-dir uv==0.13.4
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY server ./server
+COPY --from=webbuild /web/dist/browser ./web/dist/browser
+EXPOSE 8000
+# Kein Node-Entwicklungsserver im Laufzeitimage; Auslieferung über denselben Dienst.
+CMD ["uv", "run", "uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]

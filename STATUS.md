@@ -3,19 +3,20 @@
 ## Übergabe – diesen Block immer zuerst aktualisieren
 
 - Stand: 2026-12-30. Umgebung geprüft: git, Python 3.9.6 (System), Node v26.12.0, Docker 29.9.2, Task 3.54.0, uv 0.13.4 verfügbar. Subagenten verfügbar (explore, general). Git-Repo initialisiert, Commit 08f45c8 (nur Docs); Remote origin = github.com/FabianSieper/my-roborock (Commit+Push jederzeit erlaubt). Referenzen geklont: python-roborock@83980b0 (v7.42.4), local_roborock_server@d8f2f3f (2026-12-17), Valetudo@4552000 (2026-12-28), openclaw-roborock-cli@d0a3b40 (2026-03-15).
-- Aktive Aufgabe: B02 — **B02.1–B02.4 fertig**. B02.3: Shell-Navigation nach Entwurf §2
-  (Smartphone Bottom-Tab-Leiste Start·Karte·Einstellungen; Desktop-Seitenleiste 220px ab
-  768px — Breakpoint ist Implementierungsdetail) + Tastatur §2b. B02.4: Munim/Safari-
-  Durchlauf am finalen Build (breit 1728×1084 + schmal 430×867): Seitenleiste/Bottom-Tabs,
-  Maus-Klick auf Karte (aria-current + Platzhalterwechsel), Enter-Aktivierung per Tastatur,
-  Fehlerpfad über 503-Mock (Banner + Retry → neuer Request im Server-Log) → „Dienst ok";
-  Totalausfall → Safari-Fehlerseite (same-origin: Seite und Health teilen das Schicksal).
-  18/18 Playwright (9 Fälle × 2 Viewports), pytest 5 passed.
-- Nächste Aktion: B02-Abschlussreview mit zwei kritischen Subagenten (Diff vs. Akzeptanzfälle)
-  → dann B03 (Compose-Dienst).
+- Aktive Aufgabe: B03 — **B02 GEPRÜFT** (Abschlussreview zwei kritische Subagenten: beide
+  ÄNDERN eng; alle Befunde umgesetzt — Layout-Test je Viewport, ehrlicher-Start-Test
+  (Platzhalter sichtbar, kein Gerätezustand, Badge-Slot leer), exakte Satz-Asserts,
+  `/api`-Unbekannt → 404, Scaffold-Deps entfernt, Übergabe/Config-Kommentare).
+  22/22 Playwright (11 Fälle × 2 Viewports), pytest 5 passed. B03-Entwurf (Dockerfile
+  mehrstufig node:22-slim→python:3.11-slim+uv, compose.yaml ein Service, Python-
+  Healthcheck) liegt in STATUS.md; Prototyp-Build lokal erfolgreich (Container healthy,
+  kein node im Runtime-Image, same-origin).
+- Nächste Aktion: B03-Planreview mit zwei kritischen Subagenten → Umsetzung B03.
 - Offene Angaben: Roborock-Modell geklärt (Qrevo Pro = V1, App 4.78.02); Pi 4/5 mit Raspberry Pi OS 64-bit (arm64 bestätigt); Roboter im WLAN. Nur Roboter-Firmware offen (C03). Zugangsdaten in `.env` (nicht committet).
-- Letzter stabiler Stand: Commit 9338c02 (B02.3); B02.4-Commit folgt (app.css-Flex-Fix +
-  STATUS). Nächster Test: Playwright + pytest nach Review-Korrekturen.
+- Letzter stabiler Stand: Commit 7fd6542 (B02.4). Uncommitet: Review-Korrekturen
+  (server/app.py, tests/, web/tests/, web/package.json+lock, playwright.config.ts,
+  Dockerfile/compose.yaml/.dockerignore, STATUS.md). Nächster Test: Playwright+pytest
+  nach Review-Korrekturen (bereits grün: 22/22 + 5).
 - Blocker: keine. Reale Abnahme (C02/C03) erfordert Zugriff auf Gerät und Pi.
 
 Diese Datei ist die einzige laufende Aufgaben- und Fortschrittsliste. Aktualisiere sie bei Beginn, nach Reviews, Tests, Fehlern, Entscheidungen und vor jeder Unterbrechung. Halte die Übergabe kurz. Nenne dort immer Datum, aktuellen Schritt, genaue Dateipfade, letzten Test mit Ergebnis und nächsten ausführbaren Befehl oder Handlungsschritt. Hinterlasse keine Geheimnisse. Komprimiere alte Einträge unter Erhalt der Nachweise. Keine offenen Aufgaben löschen.
@@ -31,8 +32,8 @@ Statuswerte OFFEN, AKTIV, BLOCKIERT, GEPRÜFT. Genau eine aktive Zeile. Große Z
 | A03 | GEPRÜFT | Modellbezogene App-Funktionen erfassen. Jede weitere Funktion unten mit eigener ID und Abnahmekriterium ergänzen. |
 | B01 | GEPRÜFT | Health-Endpunkt antwortet auch ohne Roboter. Automatisierter Test prüft die Antwort. |
 | B01a | GEPRÜFT | Vor dem ersten UI-Code Gesamtentwurf für Smartphone und Desktop samt Bedienabläufen separat durch zwei kritische UI/UX-Subagenten prüfen und freigeben lassen. Weitere UI-Änderungen jeweils vor Umsetzung erneut prüfen. |
-| B02 | AKTIV | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
-| B03 | OFFEN | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
+| B02 | GEPRÜFT | Angular zeigt den echten Health-Zustand und einen verständlichen Verbindungsfehler. |
+| B03 | AKTIV | Ein Compose-Dienst liefert die gebaute Oberfläche und API aus. Browser-Smoke-Test besteht. |
 | B04 | OFFEN | Taskfile und README. Prüfe status → run → run → status → stop → stop → status und erneuten Start ohne Datenverlust. |
 | B05 | OFFEN | Zielimage für Pi bauen, starten und Oberfläche vom LAN aus prüfen. Architektur und Testumgebung angeben. |
 | C01 | OFFEN | Simulator liefert wechselnden Status und reproduzierbaren Verbindungsabbruch. UI kennzeichnet den Modus. |
@@ -90,7 +91,7 @@ Details, Belege und Gate-Ebenen je Funktion: `docs/funktionen.md` (A03).
 
 Hier nur den nächsten kleinen Schritt ausarbeiten. Ziel, Dateien, Fälle, Prüfkommandos, Planreview und Änderungen eintragen.
 
-### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — AKTIV
+### B02 · Angular: echter Health-Zustand + verständlicher Verbindungsfehler — GEPRÜFT
 
 **Beobachtbares Ergebnis**: Die Angular-App (strikt typisiertes TypeScript, deutsch) wird von
 FastAPI same-origin ausgeliefert (statische Dateien unter `/`, `/api/health` daneben — exakt wie
@@ -180,6 +181,49 @@ Smoke: `uv run uvicorn server.app:app --port 8000` + `curl -sf localhost:8000/` 
   veraltet → auf Rev 3 korrigiert; Dienst-Zustand als bewusste Erweiterung dokumentiert.
 - Urteil beider: nach diesen Korrekturen (alle im Plantext/§2, keine Codeänderung) ohne
   erneuten Vollreview **implementationfreigabefähig** → Umsetzung startet.
+
+### B03 · Compose-Dienst liefert gebaute Oberfläche und API — ENTWURF (Planreview ausstehend)
+
+**Beobachtbares Ergebnis**: `docker-compose up -d --build` aus dem Repo-Root startet einen
+einzigen Dienst. Browser auf `http://<host>:8000/` bekommt die Angular-App (same-origin),
+`/api/health` antwortet `{"status":"ok"}`, `docker-compose ps` meldet `healthy`. Kein
+Node-Entwicklungsserver, kein Broker, keine Datenbank, kein privilegierter Modus.
+
+**Betroffene Dateien**: `Dockerfile` (neu, mehrstufig: `node:22-slim` baut Angular →
+`python:3.11-slim`-Runtime mit `uv==0.13.4`, `uv sync --frozen --no-dev`), `.dockerignore` (neu),
+`compose.yaml` (neu, ein Service, Port 8000, Python-Healthcheck), STATUS.md.
+`server/app.py` und `web/` bleiben unverändert — der Mount aus B02.2 liefert im Image
+dieselbe Auslieferung.
+
+**Akzeptanzfälle** (max. 3):
+1. Build + Start: `docker-compose up -d --build` → Dienst läuft; `curl -sf
+   localhost:8000/api/health` → `{"status":"ok"}`; `curl -sf localhost:8000/` → Angular-
+   index.html (enthält „Roborock Local"); ein JS-Asset lädt vom selben Origin.
+2. Health + Form: `docker-compose ps` → `healthy` innerhalb von start_period; im Runtime-
+   Image kein node/npm; kein privilegierter Modus; keine Volumes/Broker/DB.
+3. Lebenszyklus: `docker-compose down` beendet sauber (idempotent; in B03 keine Daten);
+   erneuter Start funktioniert; `docker-compose config` validiert.
+
+**Prüfkommandos**: `docker-compose up -d --build`; `curl -sf localhost:8000/api/health`;
+`curl -sf localhost:8000/ | head`; `docker-compose ps`; `docker-compose exec
+roborock-local sh -c 'command -v node || echo no-node'`; `docker-compose down`;
+`docker-compose config -q`.
+
+**Entscheidungen im Plan** (für Reviewer):
+- Basen: `node:22-slim` (Build) + `python:3.11-slim` (Runtime), beide multi-arch arm64;
+  lokaler Docker-Daemon ist bereits aarch64 (Docker Desktop), Pi-Ziel linux/arm64.
+- `uv==0.13.4` fest via pip; `uv sync --frozen --no-dev --no-install-project` (uv.lock
+  committet; keine Dev-Abhängigkeiten im Runtime; kein build-system am Root-Projekt →
+  `--no-install-project` vermeidet setuptools-Ratespielerei).
+- Healthcheck in purem Python (urllib) — kein curl im Slim-Image; prüft 200 + `status=="ok"`.
+- Port 8000 fest (wie lokales uvicorn; B04 kapselt das in `task run/stop/status`).
+- Keine Volumes in B03 (noch keine persistenten Daten; `.env`-Zugänge/Daten kommen mit
+  C02/B04 — bewusste Lücke, nicht übersehen).
+- `docker compose`-Plugin fehlt lokal → `docker-compose`-Binary (v5.6.1); Taskfile (B04)
+  muss mit dem Vorhandenen umgehen können.
+
+**Status**: Dockerfile + .dockerignore + compose.yaml als Entwurf angelegt; Prototyp-Build
+läuft (`docker-compose up -d --build`), Ergebnis folgt im Prüfprotokoll.
 
 ### A01 · Datenwege für Status und Karte (GEPRÜFT 2026-12-30)
 
@@ -858,3 +902,47 @@ server/__init__.py (neu), server/app.py (neu), tests/test_health.py (neu), STATU
 - Urteil: **BESTANDEN** — alle B02.4-Punkte am finalen Stand beobachtet; Playwright bleibt
   die dauerhafte Abdeckung.
 - Nächste Aktion: B02-Abschlussreview (zwei kritische Subagenten parallel).
+
+2026-12-30 / B02 Abschlussreview (zwei kritische Subagenten parallel) + Korrekturen
+- Reviewer 1 (Akzeptanzfälle/Diff): **ÄNDERN** — F1 (mittel): kein dauerhafter Test
+  unterscheidet Bottom-Tabs vs. Seitenleiste (Layout-Form nie geprüft); F2 (niedrig):
+  „kein erfundener Gerätezustand"/„Badge verborgen" nur indirekt abgedeckt; F3 (niedrig):
+  Übergabe-Block veraltet (9338c02 statt 7fd6542); F4 (niedrig, optional): unbenutzte
+  Scaffold-Deps `@angular/router`/`@angular/forms`.
+- Reviewer 2 (Offline/Determinismus/Ehrlichkeit): **ÄNDERN (eng)** — F1 (mittel): Badge +
+  Start-Platzhalter ohne Repo-Test; F2 (leicht): Satz-Asserts Substring statt exakt;
+  F3 (leicht): `reuseExistingServer` gegen veralteten Server möglich; F4/F5 (sehr leicht):
+  Scaffold-Reste, Catch-All verschluckt unbekannte `/api`-Pfade (200+index.html statt 404).
+- Konsolidierte Korrekturen (alle umgesetzt):
+  1. `web/tests/navigation.spec.ts`: Layout-Form-Test je Viewport (touch: `position: fixed`,
+     `bottom: 0px`; desktop: `position: static`, `.app` grid `220px`-Spalte — computed style);
+     Start-Anzeige-Test (Platzhalter „Roboter-Anzeige folgt mit C01." sichtbar, kein
+     `/Simulator|Akku|Basis|Modus/`-Text, `.sim-badge`-Slot leer — kippt, sobald C01 ihn
+     einführt).
+  2. `web/tests/health.spec.ts`: alle Satz-Asserts mit `{ exact: true }`.
+  3. `server/app.py`: unbekannte `/api`-Pfade → 404 JSON statt index.html; Test in
+     `tests/test_frontend_mount.py` ergänzt.
+  4. `web/package.json`+Lockfile: `@angular/router`, `@angular/forms` entfernt (npm
+     uninstall); Dist neu gebaut.
+  5. `web/playwright.config.ts`: Determinismus-Kommentar (Build vor Test, ggf. Server neu
+     starten); STATUS.md-Übergabe auf 7fd6542 korrigiert.
+- Tests nach Korrekturen: `uv run pytest -q` **5 passed**; `npx playwright test`
+  **22 passed** (11 Fälle × touch-390/desktop-1280).
+- Urteil: nach diesen Korrekturen (beide Reviewer: ohne erneuten Vollreview freigabefähig)
+  → **B02 GEPRÜFT**. Nächste Aktion: B03-Planreview.
+
+2026-12-30 / B03 Prototyp-Build (vor Planreview, als Risikoreduktion)
+- `Dockerfile` (mehrstufig: `node:22-slim` → `python:3.11-slim` + `uv==0.13.4`,
+  `uv sync --frozen --no-dev --no-install-project`), `.dockerignore`, `compose.yaml`
+  (ein Service `roborock-local`, Port 8000, Python-urllib-Healthcheck, restart
+  unless-stopped, kein privilegieter Modus, keine Volumes/Broker/DB) angelegt.
+- `docker-compose config -q` validiert ✓. `docker-compose up -d --build` aus dem Repo-Root:
+  Build erfolgreich, Container startet → **healthy**.
+- Belege: `curl localhost:8000/api/health` → `{"status":"ok"}`; `/` → `<title>Roborock
+  Local</title>`; Assets (`main-*.js`, `styles-*.css`, favicon) same-origin; `docker-compose
+  exec … sh -c 'command -v node || echo no-node'` → **no-node**, kein npm; Runtime liefert
+  nur `python:3.11-slim` + uv. Lokaler Docker-Daemon: `linux/aarch64` (Docker Desktop) —
+  passt zum Pi-Ziel linux/arm64; echter Pi-Test bleibt B05.
+- Anmerkung: `docker compose`-Plugin fehlt lokal → `docker-compose`-Binary (v5.6.1);
+  B04-Taskfile muss beides umgehen können.
+- Nächste Aktion: B03-Planreview (zwei kritische Subagenten parallel).
